@@ -1,9 +1,9 @@
 import { registration, chartProjection } from './art.js';
 import { rad } from './sky.js';
 const side = 512;
-export async function loadPlates(layer, catalog) {
-    const base = 'themes/classical/';
-    const { plates } = await (await fetch(base + 'theme.json')).json();
+export async function loadPlates(layer, catalog, manifest) {
+    const base = manifest?.slice(0, manifest.lastIndexOf('/') + 1) ?? '';
+    const plates = manifest ? (await (await fetch(manifest)).json()).plates : [];
     const stars = new Map(catalog.stars.map(star => [star[0], star]));
     const pictures = plates.map(plate => {
         const { ray, center } = registration(plate.anchors.map(([hip, x, y]) => {

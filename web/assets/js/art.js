@@ -67,7 +67,8 @@ export function artLayer(figures) {
         const viewRadius = Math.atan(Math.hypot(w, h) / Math.min(w, h) * Math.tan(fov * rad / 2));
         const forward = unit(view.az, view.alt);
         ctx.save();
-        ctx.strokeStyle = 'rgba(165,193,202,.49)';
+        ctx.strokeStyle = '#a5c1ca';
+        ctx.globalAlpha = Number(document.documentElement.style.getPropertyValue('--art-opacity'));
         ctx.lineWidth = 1.25;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "guide": {
+    "purpose": "野外星图启动时读取此文件。修改后重新构建安装包。功能 ID 稳定，显示位置与功能是否启用分别配置。",
+    "features": "enabled 为 false 或删除条目即停用该功能。description 仅说明用途。已有实现可直接启用，也可在 presets 中组合已有动作。",
+    "layout": "top、readout、bottom 数组指定由上到下或由左到右的显示顺序。移动 ID 可换位置；移除 ID 仅隐藏入口。一个 ID 只放一次。也可以在 floating 加入 {\"id\":\"art\",\"xPercent\":85,\"yPercent\":65}，放在屏幕对应百分比位置。",
+    "presets": "可添加任意数量的命名按钮。例如在 presets 加入 {\"south\":{\"label\":\"看南方\",\"azimuth\":180,\"altitude\":20,\"fov\":50}}，再将 south 加入 layout.bottom。可选 offsetMinutes 以系统时间为基准。",
+    "theme": "active 取 entries 中的键。manifest 为包内主题文件，null 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。",
+    "opacity": "screenOpacity 是整屏不透明度，artOpacity 是插画层不透明度。0 为透明，1 为不透明。",
+    "preferences": "rememberPreferences 为 true 时，已有地点、亮度、星等、红光和插画偏好优先于默认值；false 使用本文件默认值。"
+  },
+  "engine": "preview",
+  "language": "auto",
+  "rememberPreferences": true,
+  "screenOpacity": 0.8,
+  "artOpacity": 0.35,
+  "theme": {
+    "active": "classical",
+    "entries": {
+      "classical": {"name": "古典铜版画", "manifest": "themes/classical/theme.json"},
+      "line": {"name": "线描", "manifest": null}
+    }
+  },
+  "view": {"azimuth": 180, "altitude": 14, "fov": 64, "minFov": 8, "maxFov": 110},
+  "observer": null,
+  "brightness": {"value": 48, "min": 20, "max": 100, "step": 1},
+  "magnitude": {"value": 3, "min": 1, "max": 6, "step": 0.1},
+  "time": {"hoursEachSide": 20, "stepMinutes": 1, "firstYear": 1800, "lastYear": 2050},
+  "native": {"nightBrightnessCap": 0.06, "gpsTimeoutMs": 45000, "sensorIntervalMs": 32},
+  "tracking": {"smoothingMs": 85, "deadbandDegrees": 0.3},
+  "features": {
+    "search": {"enabled": true, "description": "按名称或 HIP 编号搜索天体"},
+    "time": {"enabled": true, "description": "本地日期、以现在为中心的时间轴及回到现在"},
+    "location": {"enabled": true, "description": "手动设置观测地点；observer 为 null 时首次打开地点面板"},
+    "gps": {"enabled": true, "description": "地点面板内的卫星定位"},
+    "follow": {"enabled": true, "description": "举机跟随，由用户点击开启"},
+    "pan": {"enabled": true, "description": "拖动转向"},
+    "zoom": {"enabled": true, "description": "双指或滚轮缩放"},
+    "night": {"enabled": true, "initial": false, "description": "红光模式"},
+    "lines": {"enabled": true, "initial": true, "description": "星座连线"},
+    "art": {"enabled": true, "initial": false, "description": "主题星座插画"},
+    "brightness": {"enabled": true, "description": "屏幕亮度控件"},
+    "magnitude": {"enabled": true, "description": "最暗可见恒星阈值控件"},
+    "coordinates": {"enabled": true, "description": "方位与高度读数"},
+    "target": {"enabled": true, "description": "当前选中天体名称"},
+    "atmosphere": {"enabled": true, "description": "昼夜天空与日出日落辉光"},
+    "ground": {"enabled": true, "description": "山脊、地面和地平线下遮挡"},
+    "directions": {"enabled": true, "description": "地平线方位标记"},
+    "starNames": {"enabled": true, "description": "天体名称标签"}
+  },
+  "layout": {
+    "top": ["search"],
+    "readout": ["magnitude", "brightness", "target", "coordinates"],
+    "bottom": ["time", "location", "follow", "night", "lines", "art"],
+    "floating": []
+  },
+  "presets": {}
+}

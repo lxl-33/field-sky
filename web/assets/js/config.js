@@ -1,0 +1,72 @@
+import { clamp, validSite } from './sky.js';
+export async function loadConfig() {
+    const c = await (await fetch('fieldsky.config.json')).json();
+    if (c.version !== 1 || !['preview', 'stellarium'].includes(c.engine))
+        throw Error('fieldsky.config.json: version / engine');
+    if (!Object.prototype.hasOwnProperty.call(c.theme.entries, c.theme.active))
+        throw Error('theme.active');
+    if (c.observer !== null && !validSite(c.observer))
+        throw Error('observer');
+    for (const [key, r] of Object.entries({ brightness: c.brightness, magnitude: c.magnitude })) {
+        if (![r.value, r.min, r.max, r.step].every(Number.isFinite) || r.step <= 0 || r.min >= r.max || r.value < r.min || r.value > r.max)
+            throw Error(key);
+    }
+    if (!(c.time.hoursEachSide > 0 && c.time.stepMinutes > 0 && c.time.firstYear <= c.time.lastYear))
+        throw Error('time');
+    if (!(c.view.minFov > 0 && c.view.minFov <= c.view.fov && c.view.fov <= c.view.maxFov && c.view.maxFov < 180))
+        throw Error('view.fov');
+    return c;
+}
+export function rangeInput(input, r, saved) {
+    input.min = String(r.min);
+    input.max = String(r.max);
+    input.step = String(r.step);
+    const value = saved === null ? r.value : Number(saved);
+    input.value = String(Number.isFinite(value) ? clamp(value, r.min, r.max) : r.value);
+    return Number(input.value);
+}
+export function applyLayout(c, activate) {
+    const ids = { search: 'search', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night',
+        lines: 'lines', art: 'art', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
+    const controls = new Map();
+    for (const [key, id] of Object.entries(ids)) {
+        const node = document.getElementById(id);
+        node.hidden = true;
+        if (c.features[key]?.enabled)
+            controls.set(key, node);
+    }
+    for (const [key, preset] of Object.entries(c.presets)) {
+        if (key in ids || typeof preset.label !== 'string')
+            throw Error('presets.' + key);
+        const button = document.createElement('button');
+        button.textContent = preset.label;
+        button.onclick = () => activate(preset);
+        controls.set(key, button);
+    }
+    const used = new Set();
+    for (const slot of ['top', 'readout', 'bottom']) {
+        const host = document.getElementById('slot-' + slot);
+        for (const key of c.layout[slot]) {
+            const node = controls.get(key);
+            if (node && !used.has(key)) {
+                host.append(node);
+                node.hidden = false;
+                used.add(key);
+            }
+        }
+    }
+    for (const item of c.layout.floating ?? []) {
+        const node = controls.get(item.id);
+        if (!node || used.has(item.id))
+            continue;
+        const holder = document.createElement('div');
+        holder.className = 'positioned-control';
+        holder.style.left = clamp(item.xPercent, 0, 100) + '%';
+        holder.style.top = clamp(item.yPercent, 0, 100) + '%';
+        holder.style.transform = 'translate(' + (-clamp(item.xPercent, 0, 100)) + '%,' + (-clamp(item.yPercent, 0, 100)) + '%)';
+        holder.append(node);
+        document.getElementById('slot-floating').append(holder);
+        node.hidden = false;
+        used.add(item.id);
+    }
+}

@@ -1,7 +1,7 @@
 import type { Star } from './sky.js'
 
 const english = {
-    art:'Sky art', time:'Observing time', localTime:'Local date and time', scrub:'Timeline', earlier:'20 hours ago', present:'Now', later:'In 20 hours', live:'Back to now',
+    art:'Sky art', time:'Observing time', localTime:'Local date and time', scrub:'Timeline', earlier:'{hours} hours ago', present:'Now', later:'In {hours} hours', live:'Back to now',
     limit: 'Faintest visible magnitude', fewer: 'brightest only', more: 'all catalog stars', filtered: 'Hidden by star filter', brightness: 'Brightness', appName: 'Field Sky', sky: 'Live sky map', place: 'Observing site',
     search: 'Search objects', placeholder: 'Search by name or HIP number',
     freeView: 'Explore the sky', follow: 'Follow phone', night: 'Red light', lines: 'Star lines',
@@ -18,7 +18,7 @@ const english = {
 type Messages = typeof english
 export type MessageKey = keyof Messages
 const chinese: Messages = {
-    art:'星座插画',time:'观测时间',localTime:'本地日期和时间',scrub:'时间轴',earlier:'20 小时前',present:'现在',later:'20 小时后',live:'回到现在',
+    art:'星座插画',time:'观测时间',localTime:'本地日期和时间',scrub:'时间轴',earlier:'{hours} 小时前',present:'现在',later:'{hours} 小时后',live:'回到现在',
     limit: '最暗可见星等', fewer: '仅最亮恒星', more: '全部恒星', filtered: '已被星等设置隐藏', brightness: '亮度', appName: '野外星图', sky: '实时星图', place: '观测地点', search: '搜索天体', placeholder: '搜索天体名称或 HIP 编号',
     freeView: '自由观测', follow: '举机跟随', night: '红光', lines: '星座线', lat: '纬度（北纬为正）', lon: '经度（东经为正）',
     gps: '卫星定位', useSite: '使用此地点', manual: '请手动输入经纬度。', gpsTimeout: '卫星定位超时，请手动输入地点。',

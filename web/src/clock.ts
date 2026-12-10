@@ -1,17 +1,26 @@
+import type {TimeOptions} from './config.js'
 const minute = 60000
 
-export function observationClock(locale:string, redraw:()=>void) {
+export function observationClock(locale:string, options:TimeOptions, redraw:()=>void) {
     const panel = document.getElementById('time-panel')!
     const toggle = document.getElementById('time-toggle')!
     const date = document.getElementById('date') as HTMLInputElement
     const strip = document.getElementById('timeline') as HTMLInputElement
+    strip.min=String(-options.hoursEachSide*60)
+    strip.max=String(options.hoursEachSide*60)
+    strip.step=String(options.stepMinutes)
+    date.min=options.firstYear+'-01-01T00:00'
+    date.max=options.lastYear+'-12-31T23:59'
+    for(const node of Array.from(document.querySelectorAll<HTMLElement>('.time-scale [data-hours]'))){
+        node.textContent=node.textContent!.replace('{hours}',String(options.hoursEachSide))
+    }
     const output = document.getElementById('clock-value')!
     const format = new Intl.DateTimeFormat(locale,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'})
     let epoch:number|null = null
     let base = 0
     const now = () => epoch === null ? Date.now() : epoch + performance.now() - base
-    const earliest = +new Date(1800,0,1)
-    const latest = +new Date(2051,0,1)-1
+    const earliest = +new Date(options.firstYear,0,1)
+    const latest = +new Date(options.lastYear+1,0,1)-1
     const bounded = (ms:number) => Math.max(earliest,Math.min(latest,ms))
     const set = (ms:number|null) => {
         epoch = ms === null ? null : bounded(ms)
@@ -66,5 +75,5 @@ export function observationClock(locale:string, redraw:()=>void) {
         if(e.pointerId===pointer)pointer=null
     }
     document.getElementById('live')!.onclick = () => {set(null);refresh()}
-    return {now,refresh}
+    return {now,refresh,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
 }

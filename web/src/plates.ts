@@ -3,9 +3,9 @@ import {Catalog,Direction,rad,screenProject} from './sky.js'
 
 type Plate={id:string,image:string,anchors:[number,number,number,string][]}
 const side=512
-export async function loadPlates(layer:HTMLElement,catalog:Catalog){
-    const base='themes/classical/'
-    const {plates}:{plates:Plate[]}=await (await fetch(base+'theme.json')).json()
+export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:string|null){
+    const base=manifest?.slice(0,manifest.lastIndexOf('/')+1)??''
+    const plates:Plate[]=manifest?(await (await fetch(manifest)).json()).plates:[]
     const stars=new Map(catalog.stars.map(star=>[star[0],star]))
     const pictures=plates.map(plate=>{
         const {ray,center}=registration(plate.anchors.map(([hip,x,y])=>{

@@ -17,6 +17,9 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     private val locations by lazy { getSystemService(LOCATION_SERVICE) as LocationManager }
     private val timer = Handler(Looper.getMainLooper())
     private val timeout = Runnable { stopGps(); message("gpsTimeout") }
+    private val nativeSettings by lazy {
+        assets.open("fieldsky.config.json").bufferedReader().use { JSONObject(it.readText()).getJSONObject("native") }
+    }
     private var tracking = false
     private var foreground = false
     private var declination = 0.0
@@ -73,7 +76,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             val systemBrightness = android.provider.Settings.System.getInt(
                 contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS, 255
             ) / 255f
-            params.screenBrightness = if (enabled) minOf(0.06f, systemBrightness.coerceIn(0f, 1f))
+            params.screenBrightness = if (enabled) minOf(nativeSettings.getDouble("nightBrightnessCap").toFloat().coerceIn(0f,1f), systemBrightness.coerceIn(0f, 1f))
                 else android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             window.attributes = params
         }
@@ -107,7 +110,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         }
     }
     override fun onSensorChanged(event: SensorEvent) {
-        if (event.timestamp - lastSample < 32_000_000) return
+        if (event.timestamp - lastSample < nativeSettings.getLong("sensorIntervalMs") * 1_000_000L) return
         lastSample = event.timestamp
         SensorManager.getRotationMatrixFromVector(matrix, event.values)
         val axes = when (windowManager.defaultDisplay.rotation) {
@@ -133,7 +136,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         }
         try {
             locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, this)
-            timer.postDelayed(timeout, 45000)
+            timer.postDelayed(timeout, nativeSettings.getLong("gpsTimeoutMs"))
             message("gpsWaiting")
         } catch (_: SecurityException) { message("gpsPermission") }
     }
