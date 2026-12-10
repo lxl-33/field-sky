@@ -1,4 +1,4 @@
-import {registration} from './art.js'
+import {registration,chartProjection} from './art.js'
 import {Catalog,Direction,rad,screenProject} from './sky.js'
 
 type Plate={id:string,image:string,anchors:[number,number,number,string][]}
@@ -8,42 +8,35 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog){
     const {plates}:{plates:Plate[]}=await (await fetch(base+'theme.json')).json()
     const stars=new Map(catalog.stars.map(star=>[star[0],star]))
     const pictures=plates.map(plate=>{
-        const {ray}=registration(plate.anchors.map(([hip,x,y])=>{
+        const {ray,center}=registration(plate.anchors.map(([hip,x,y])=>{
             const star=stars.get('HIP '+hip)!
             return [hip,x,y,star[1],star[2]]
         }))
         const corners=([[0,0],[1,0],[0,1]] as [number,number][]).map(uv=>{
             const v=ray(uv)
-            return {ra:Math.atan2(v[1],v[0])/rad,dec:Math.atan2(v[2],Math.hypot(v[0],v[1]))/rad,length:Math.hypot(...v)}
+            return {ra:Math.atan2(v[1],v[0])/rad,dec:Math.atan2(v[2],Math.hypot(v[0],v[1]))/rad}
         })
         const image=document.createElement('img')
         image.alt=''
         image.hidden=true
         layer.append(image)
-        return {corners,image,url:base+plate.image}
+        return {corners,image,url:base+plate.image,ra:Math.atan2(center[1],center[0])/rad,dec:Math.asin(center[2])/rad}
     })
     return {
         ids:new Set(plates.map(p=>p.id)),
         draw(visible:boolean,frame:(ra:number,dec:number)=>Direction,project:ReturnType<typeof screenProject>,w:number,h:number,fov:number){
             layer.hidden=!visible
             if(!visible)return
-            const focal=Math.min(w,h)/(2*Math.tan(fov*rad/2))
-            for(const {corners,image,url} of pictures){
-                // Homogeneous coordinates keep the entire registered tangent plane in
-                // perspective, including its portions that cross the camera plane.
-                const [o,u,v]=corners.map(c=>{
-                    const p=project(frame(c.ra,c.dec))
-                    return [(w/2*p.depth+focal*p.dx)*c.length,(h/2*p.depth+focal*p.dy)*c.length,p.depth*c.length]
-                })
-                const fourth=u.map((n,i)=>n+v[i]-o[i])
-                const outside=[o,u,v,fourth]
-                image.hidden=outside.every(p=>p[2]<=0)||outside.every(p=>p[0]<0)||outside.every(p=>p[0]>w*p[2])||
-                    outside.every(p=>p[1]<0)||outside.every(p=>p[1]>h*p[2])
+            for(const {corners,image,url,ra,dec} of pictures){
+                const chart=chartProjection(frame(ra,dec),project,fov,w,h)
+                if(!chart){image.hidden=true;continue}
+                const [o,u,v]=corners.map(c=>chart(frame(c.ra,c.dec)))
+                const xs=[o.x,u.x,v.x,u.x+v.x-o.x],ys=[o.y,u.y,v.y,u.y+v.y-o.y]
+                image.hidden=Math.max(...xs)<0||Math.min(...xs)>w||Math.max(...ys)<0||Math.min(...ys)>h
                 if(image.hidden)continue
                 if(!image.hasAttribute('src'))image.src=url
-                const x=u.map((n,i)=>(n-o[i])/side)
-                const y=v.map((n,i)=>(n-o[i])/side)
-                image.style.transform='matrix3d('+[x[0],x[1],0,x[2],y[0],y[1],0,y[2],0,0,1,0,o[0],o[1],0,o[2]].join(',')+')'
+                image.style.transform='matrix('+[(u.x-o.x)/side,(u.y-o.y)/side,
+                    (v.x-o.x)/side,(v.y-o.y)/side,o.x,o.y].join(',')+')'
             }
         }
     }

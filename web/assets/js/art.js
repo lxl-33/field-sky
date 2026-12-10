@@ -1,4 +1,4 @@
-import { clamp, rad } from './sky.js';
+import { clamp, rad, screenProject } from './sky.js';
 function unit(ra, dec) {
     return [Math.cos(dec * rad) * Math.cos(ra * rad), Math.cos(dec * rad) * Math.sin(ra * rad), Math.sin(dec * rad)];
 }
@@ -50,6 +50,17 @@ export function registerPanel({ anchors, strokes }) {
     const radius = Math.max(...paths.flat().map(p => Math.acos(clamp(dot(center, unit(...p)), -1, 1))));
     return { paths, radius, register, center: [Math.atan2(center[1], center[0]) / rad, Math.asin(center[2]) / rad] };
 }
+// Anchor translation follows the sky while the local chart retains its own angular scale.
+export function chartProjection(center, project, fov, w, h) {
+    const origin = project(center);
+    if (origin.depth <= 0)
+        return null;
+    const local = screenProject(center, 0, fov, w, h);
+    return (d) => {
+        const p = local(d);
+        return { x: origin.x + p.x - w / 2, y: origin.y + p.y - h / 2, depth: p.depth };
+    };
+}
 export function artLayer(figures) {
     const panels = figures.flatMap(f => f.panels.map(registerPanel));
     return (ctx, frame, project, view, fov, w, h) => {
@@ -65,10 +76,13 @@ export function artLayer(figures) {
             const d = frame(...panel.center);
             if (dot(forward, unit(d.az, d.alt)) < Math.cos(Math.min(Math.PI, viewRadius + panel.radius)))
                 continue;
+            const chart = chartProjection(d, project, fov, w, h);
+            if (!chart)
+                continue;
             for (const path of panel.paths) {
                 let started = false;
                 for (const star of path) {
-                    const point = project(frame(...star));
+                    const point = chart(frame(...star));
                     if (point.depth < .02) {
                         started = false;
                         continue;
