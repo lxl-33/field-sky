@@ -28,25 +28,41 @@ applyBrightness();
 async function start() {
     const catalog = await (await fetch('catalog.json')).json();
     const mode = await (await fetch('mode.json')).json();
-    const engine = mode.engine === 'stellarium' ? await loadEngine(sky, catalog) : null;
+    const constellationStars = new Set();
+    for (const [a, b] of catalog.lines) {
+        constellationStars.add('HIP ' + a);
+        constellationStars.add('HIP ' + b);
+    }
+    const engine = mode.engine === 'stellarium' ? await loadEngine(sky, catalog, constellationStars) : null;
     const planets = engine?.planets ?? solarNames.map(([id, cn]) => [id, 0, 0, 0, cn, id]);
     const objects = [...planets, ...catalog.stars];
     let site = { lat: 0, lon: 0 }, view = { az: 180, alt: 14 }, fov = 64;
     let selected, following = false, lines = true, dirty = true, lastTime = 0;
-    const magnitude = el('magnitude');
+    const magnitude = field('magnitude');
     const storedLimit = Number(localStorage.getItem('limitingMagnitude') ?? 3);
-    let limit = Number.isInteger(storedLimit) && storedLimit >= 1 && storedLimit <= 6 ? storedLimit : 3;
+    let limit = storedLimit >= 1 && storedLimit <= 6 ? Math.round(storedLimit * 10) / 10 : 3;
     magnitude.value = String(limit);
-    magnitude.options[0].textContent = '1 · ' + msg.fewer;
-    magnitude.options[5].textContent = '6 · ' + msg.more;
-    let plotted = objects.filter(s => s[3] <= limit);
-    engine?.limitMagnitude(limit);
-    magnitude.onchange = () => {
-        limit = Number(magnitude.value);
-        localStorage.setItem('limitingMagnitude', String(limit));
-        plotted = objects.filter(s => s[3] <= limit);
-        engine?.limitMagnitude(limit);
+    const limitValue = el('limit-value');
+    limitValue.textContent = limit.toFixed(1);
+    const limitPanel = el('limit-panel');
+    const toggle = el('limit-toggle');
+    toggle.onclick = () => {
+        limitPanel.hidden = !limitPanel.hidden;
+        toggle.setAttribute('aria-expanded', String(!limitPanel.hidden));
+    };
+    const visible = (s) => s[3] <= limit || (lines && constellationStars.has(s[0]));
+    let plotted = [];
+    function updateVisibility() {
+        plotted = objects.filter(visible);
+        engine?.limitMagnitude(limit, lines);
         dirty = true;
+    }
+    updateVisibility();
+    magnitude.oninput = () => {
+        limit = Number(magnitude.value);
+        limitValue.textContent = limit.toFixed(1);
+        localStorage.setItem('limitingMagnitude', String(limit));
+        updateVisibility();
     };
     const directions = new Map();
     const setSite = (s) => {
@@ -121,7 +137,7 @@ async function start() {
     }
     night(localStorage.getItem('night') === 'true');
     el('night').onclick = () => night(!document.body.classList.contains('night'));
-    el('lines').onclick = () => { lines = !lines; el('lines').setAttribute('aria-pressed', String(lines)); dirty = true; };
+    el('lines').onclick = () => { lines = !lines; el('lines').setAttribute('aria-pressed', String(lines)); updateVisibility(); };
     const title = locale.name;
     field('query').oninput = () => {
         const results = el('results');
@@ -269,7 +285,7 @@ async function start() {
         }
         const d = selected ? directions.get(selected[0]) : view;
         el('coordinates').textContent = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
-        if (selected && selected[3] > limit)
+        if (selected && !visible(selected))
             el('coordinates').textContent += ' · ' + msg.filtered;
         if (selected && d.alt >= 0) {
             const p = project(d);

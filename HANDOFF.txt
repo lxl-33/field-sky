@@ -1,0 +1,39 @@
+野外星图 / Field Sky — 开发交接（2026-12-10）
+工作目录 /home/rust/stellarium
+
+一、从这里接手
+当前可测试版本为 Android 0.1.7-preview，versionCode 8，包名 org.fieldsky.app。
+Git 分支 master，HEAD 为 9a21282（0.1.4 基线），交接时没有配置远端。
+0.1.5–0.1.7 的改动保存在工作区。先运行 git status --short --branch 和 git diff --stat，再继续修改。仅克隆 HEAD 得到的是 0.1.4。
+APK 位于 build/fieldsky-0.1.7-preview.apk，build/ 被 Git 忽略。
+SHA-256  90f04e6ca01539be6a7f94512084c900eefc68201341a6118994cd56753a03b8
+用户已在宿主机用 ADB 成功安装 0.1.4；截至交接，尚未收到 0.1.7 的真机安装或体验结果。
+
+二、产品意图和要保留的体验
+目标是公开开源、可离线使用的 Android 找星应用。优先做好肉眼观测、中文搜索、举机指向。未来希望移植 iOS 和原生鸿蒙。共享逻辑使用 TypeScript，Android 的权限、卫星定位、姿态传感器和生命周期使用 Kotlin。iOS 和鸿蒙尚未实现。
+用户曾反馈画面太亮、星点太密、缺少空间感且会晕。保留可记忆的亮度滑杆、红光、地面透视参照、水平地平线、姿态防抖和默认手动浏览。
+点“最暗可见星等”展开滑杆，范围 1.0–6.0，步长 0.1，初始值 3.0。值越小，背景恒星越少；边界包含相等星等。拖动即时生效，重启恢复，旧版本保存的整数仍有效。
+开启星座线时，构成连线的恒星豁免星等过滤。关闭时回到统一阈值。搜索覆盖完整星表，被过滤的目标仍可查找。支持中文、英文和 HIP 编号；界面支持简中和英语。
+
+三、代码和引擎现状
+web/src/app.ts 负责界面、传感器事件、过滤与绘制；sky.ts 负责坐标、投影和搜索；solar.ts 计算太阳系近似位置；i18n.ts 负责翻译。语言维护细节见 web/LOCALIZATION.md。
+web/assets/catalog.json 随 APK 打包，含 5,013 个恒星条目和 690 个星座线段。生成脚本是 scripts/catalog.py。
+当前 web/assets/mode.json 使用 preview，已交付 APK 运行 Canvas 离线星图。engine.ts 是 Stellarium Web Engine 的适配层。scripts/install-engine.sh 接受本地上游源码目录，编译 JS/WASM、复制许可、记录上游提交并切换模式。该模式尚未完成真机验证。
+项目采用 AGPL v3。正式公开分发前仍要整理星表、名称及连线的逐项来源、再分发许可与署名。相关数据参考 Stellarium 26.3 的 hip_gaia3 星表和 modern 星座文化。
+
+四、构建、安装和调试
+在项目根目录运行：
+  ./dev doctor
+  tsc -p .
+  ./dev build
+  ./dev run build/fieldsky-0.1.7-preview.apk
+  ./dev logs
+
+tsc 使用 TypeScript 5.9。当前工作机也可执行 node ~/AwesomeProject/node_modules/typescript/bin/tsc -p . 。修改 web/src 后须更新 web/assets/js，Gradle 会直接打包这些 JS。./dev build 构建调试包，默认输出 app/build/outputs/apk/debug/app-debug.apk；上面的 run 命令安装已有的 0.1.7 预览包。只启动已安装版本可运行 ./dev run。
+配置为 Gradle 9.3.1、Android Gradle Plugin 9.1.0、compileSdk 36、targetSdk 35、minSdk 28。宿主机终端能访问手机；此前会话沙箱无法监听 ADB 5037 或访问 USB，Gradle 的文件锁服务也无法启动。遇到同样问题先区分沙箱和宿主机。
+当时通过 Android SDK 命令行工具离线生成和签名 APK。本机临时构建脚本是 /tmp/fieldsky-tenths-build.sh，其中有 0.1.7 的固定版本号，并依赖 /tmp 中的预览签名密钥。临时目录可能被清理。若要覆盖安装，需沿用原签名；常规 Gradle debug 构建可能采用不同证书。勿提交签名私钥。
+
+五、验证记录和下次优先项
+0.1.7 已完成 TypeScript 编译和 APK 签名验证。对 5,013 个条目核对了全部 51 个阈值的过滤逻辑；全天 2.9、3.0、3.1 等分别有 155、175、188 颗符合阈值（不含星座线例外）。中英文 DOM 测试覆盖滑杆、保存与连线行为；本机临时入口为 node /tmp/fieldsky-tenths-test.cjs zh-CN 或 en-US。
+下一步优先实测现有 APK：飞行模式首次启动、手动设地点；开关星座线，比较 2.9 / 3.0 / 3.1，并重启确认记忆；在户外用两颗亮星核对指向和跟随延迟。屏幕亮度与舒适度以用户实际体验为准。
+后续再推进 Web Engine 离线真机验证、可复现公开构建和跨平台样机。下一次会话若有新要求，以用户最新指示为准。

@@ -1,6 +1,6 @@
 import { rad, wrap } from './sky.js';
 export const solarNames = [['Sun', '太阳'], ['Moon', '月球'], ['Mercury', '水星'], ['Venus', '金星'], ['Mars', '火星'], ['Jupiter', '木星'], ['Saturn', '土星'], ['Uranus', '天王星'], ['Neptune', '海王星']];
-export async function loadEngine(canvas, catalog) {
+export async function loadEngine(canvas, catalog, constellationStars) {
     const script = document.createElement('script');
     script.src = 'engine/stellarium-web-engine.js';
     await new Promise((ok, fail) => { script.onload = () => ok(); script.onerror = fail; document.head.append(script); });
@@ -8,11 +8,14 @@ export async function loadEngine(canvas, catalog) {
         wasmFile: 'engine/stellarium-web-engine.wasm', canvas, onReady: resolve, onAbort: reject
     }));
     const objects = new Map();
-    const layers = Array.from({ length: 6 }, (_, i) => engine.createLayer({ id: 'fieldstars' + (i + 1), z: 7, visible: true }));
+    const magnitudeLayers = (prefix) => Array.from({ length: 51 }, (_, i) => engine.createLayer({ id: prefix + (10 + i), z: 7, visible: true }));
+    const background = magnitudeLayers('fieldstars');
+    const constellation = magnitudeLayers('constellationstars');
     for (const [id, ra, de, Vmag] of catalog.stars) {
         const star = engine.createObj('star', { id, names: [id], model_data: { ra, de, Vmag, epoch: 2016 } });
         star.update();
-        layers[Math.max(1, Math.ceil(Vmag)) - 1].add(star);
+        const layers = constellationStars.has(id) ? constellation : background;
+        layers[Math.max(0, Math.ceil(Vmag * 10) - 10)].add(star);
         objects.set(id, star);
     }
     const planets = [];
@@ -28,7 +31,10 @@ export async function loadEngine(canvas, catalog) {
     const observer = engine.core.observer;
     return {
         planets,
-        limitMagnitude(limit) { layers.forEach((layer, i) => { layer.visible = i + 1 <= limit; }); },
+        limitMagnitude(limit, lines) {
+            background.forEach((layer, i) => { layer.visible = (10 + i) / 10 <= limit; });
+            constellation.forEach((layer, i) => { layer.visible = lines || (10 + i) / 10 <= limit; });
+        },
         time(site, ms) { observer.latitude = site.lat * rad; observer.longitude = site.lon * rad; observer.utc = 40587 + ms / 86400000; },
         view(p, roll, fov) { observer.yaw = p.az * rad; observer.pitch = p.alt * rad; observer.roll = roll * rad; engine.core.fov = fov * rad; },
         select(id) { engine.core.selection = objects.get(id) || null; },
