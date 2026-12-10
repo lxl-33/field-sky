@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+usage() {
+    cat <<'HELP'
+./dev doctor          检查 Git、Gradle Wrapper、Android SDK 和 ADB
+./dev build           用 Gradle 构建调试 APK（使用仓库中的已生成 JS）
+./dev run [APK]       启动手机上的星图；给出 APK 时先覆盖安装
+./dev logs            查看当前星图进程日志
+多台设备同时连接时，可用 ANDROID_SERIAL 指定设备。
+HELP
+}
+
+adb_bin=adb
+if [[ -x "${ANDROID_HOME:-}/platform-tools/adb" ]]; then
+    adb_bin="$ANDROID_HOME/platform-tools/adb"
+fi
+case "${1:-help}" in
+    doctor)
+        git --version
+        if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+            git status --short --branch
+        else
+            echo '当前目录尚未纳入 Git。'
+        fi
+        [[ -x ./gradlew && -r gradle/wrapper/gradle-wrapper.jar ]] && echo 'Gradle Wrapper 已就绪'
+        if [[ -f "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/platforms/android-36/android.jar" ]]; then
+            echo 'Android SDK 36 已就绪'
+        else
+            echo '请检查 Android SDK 36 和 ANDROID_HOME'
+        fi
+        "$adb_bin" version
+        ;;
+    build) ./gradlew :app:assembleDebug ;;
+    run)
+        if [[ $# -gt 2 ]]; then usage; exit 2; fi
+        if [[ $# -eq 2 ]]; then "$adb_bin" install -r "$2"; fi
+        "$adb_bin" shell am start -W -n org.fieldsky.app/.MainActivity
+        ;;
+    logs)
+        pid=$("$adb_bin" shell pidof -s org.fieldsky.app | tr -d '\r')
+        [[ "$pid" =~ ^[0-9]+$ ]] || { echo '请先启动星图。' >&2; exit 1; }
+        exec "$adb_bin" logcat --pid="$pid"
+        ;;
+    help|-h|--help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

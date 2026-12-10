@@ -1,0 +1,302 @@
+import { clamp, localFrame, rad, screenProject, search, validSite, wrap } from './sky.js';
+import { loadEngine, solarNames } from './engine.js';
+import { solarDirections } from './solar.js';
+import { language } from './i18n.js';
+const el = (id) => document.getElementById(id);
+const sky = el('sky'), overlay = el('overlay');
+const pen = overlay.getContext('2d');
+const field = (id) => el(id);
+const report = (text) => el('status').textContent = text;
+const locale = language(window.FieldSky?.languages?.().split(',') ?? navigator.languages);
+const msg = locale.messages;
+document.documentElement.lang = locale.tag;
+document.title = msg.appName;
+for (const node of Array.from(document.querySelectorAll('[data-text]'))) {
+    node.textContent = msg[node.dataset.text];
+}
+sky.setAttribute('aria-label', msg.sky);
+field('query').placeholder = msg.placeholder;
+field('query').setAttribute('aria-label', msg.search);
+const dimmer = field('brightness');
+const storedBrightness = Number(localStorage.getItem('brightness') ?? '48');
+dimmer.value = String(Number.isFinite(storedBrightness) ? clamp(storedBrightness, 20, 100) : 48);
+function applyBrightness() {
+    document.documentElement.style.setProperty('--intensity', String(Number(dimmer.value) / 100));
+}
+dimmer.oninput = () => { applyBrightness(); localStorage.setItem('brightness', dimmer.value); };
+applyBrightness();
+async function start() {
+    const catalog = await (await fetch('catalog.json')).json();
+    const mode = await (await fetch('mode.json')).json();
+    const engine = mode.engine === 'stellarium' ? await loadEngine(sky, catalog) : null;
+    const planets = engine?.planets ?? solarNames.map(([id, cn]) => [id, 0, 0, 0, cn, id]);
+    const objects = [...planets, ...catalog.stars];
+    let site = { lat: 0, lon: 0 }, view = { az: 180, alt: 14 }, fov = 64;
+    let selected, following = false, lines = true, dirty = true, lastTime = 0;
+    const magnitude = el('magnitude');
+    const storedLimit = Number(localStorage.getItem('limitingMagnitude') ?? 3);
+    let limit = Number.isInteger(storedLimit) && storedLimit >= 1 && storedLimit <= 6 ? storedLimit : 3;
+    magnitude.value = String(limit);
+    magnitude.options[0].textContent = '1 · ' + msg.fewer;
+    magnitude.options[5].textContent = '6 · ' + msg.more;
+    let plotted = objects.filter(s => s[3] <= limit);
+    engine?.limitMagnitude(limit);
+    magnitude.onchange = () => {
+        limit = Number(magnitude.value);
+        localStorage.setItem('limitingMagnitude', String(limit));
+        plotted = objects.filter(s => s[3] <= limit);
+        engine?.limitMagnitude(limit);
+        dirty = true;
+    };
+    const directions = new Map();
+    const setSite = (s) => {
+        if (!validSite(s))
+            return;
+        site = s;
+        localStorage.setItem('observer', JSON.stringify(s));
+        window.FieldSky?.setObserver(s.lat, s.lon);
+        el('panel').hidden = true;
+        el('place').textContent = s.lat.toFixed(2) + '°, ' + s.lon.toFixed(2) + '°';
+        lastTime = 0;
+        dirty = true;
+    };
+    let saved = null;
+    try {
+        saved = JSON.parse(localStorage.getItem('observer') || 'null');
+    }
+    catch { }
+    if (validSite(saved))
+        setSite(saved);
+    else
+        el('panel').hidden = false;
+    el('place').onclick = () => { field('lat').value = String(site.lat); field('lon').value = String(site.lon); el('panel').hidden = false; };
+    el('location').onsubmit = e => { e.preventDefault(); setSite({ lat: field('lat').valueAsNumber, lon: field('lon').valueAsNumber }); };
+    el('gps').onclick = () => { if (window.FieldSky)
+        window.FieldSky.gps();
+    else
+        el('gpsStatus').textContent = msg.manual; };
+    window.addEventListener('fix', e => { if (!el('panel').hidden)
+        setSite(e.detail); });
+    window.addEventListener('gpsStatus', e => el('gpsStatus').textContent = msg[e.detail.key] ?? msg.manual);
+    let previousPoseTime = 0;
+    const track = (enabled) => {
+        following = enabled && !!window.FieldSky;
+        window.FieldSky?.follow(following);
+        el('follow').setAttribute('aria-pressed', String(following));
+        previousPoseTime = 0;
+        dirty = true;
+    };
+    el('follow').onclick = () => { track(!following); if (!window.FieldSky)
+        report(msg.drag); };
+    window.addEventListener('unavailable', () => { track(false); report(msg.noSensor); });
+    window.addEventListener('pose', e => {
+        if (!following)
+            return;
+        const p = e.detail;
+        if (![p.az, p.alt, p.roll].every(Number.isFinite))
+            return;
+        const now = performance.now();
+        if (!previousPoseTime) {
+            view = { az: p.az, alt: p.alt };
+        }
+        else {
+            const gain = 1 - Math.exp(-Math.min(100, now - previousPoseTime) / 85);
+            const yawError = wrap(p.az - view.az + 180) - 180;
+            const pitchError = p.alt - view.alt;
+            if (Math.abs(yawError) > .3)
+                view.az = wrap(view.az + gain * yawError);
+            if (Math.abs(pitchError) > .3)
+                view.alt += gain * pitchError;
+        }
+        previousPoseTime = now;
+        dirty = true;
+        report(p.lowAccuracy ? msg.calibrate : '');
+    });
+    function night(on) {
+        document.body.classList.toggle('night', on);
+        el('night').setAttribute('aria-pressed', String(on));
+        localStorage.setItem('night', String(on));
+        window.FieldSky?.setNightMode?.(on);
+        dirty = true;
+    }
+    night(localStorage.getItem('night') === 'true');
+    el('night').onclick = () => night(!document.body.classList.contains('night'));
+    el('lines').onclick = () => { lines = !lines; el('lines').setAttribute('aria-pressed', String(lines)); dirty = true; };
+    const title = locale.name;
+    field('query').oninput = () => {
+        const results = el('results');
+        results.replaceChildren();
+        const q = field('query').value;
+        for (const s of search(objects, q)) {
+            const b = document.createElement('button');
+            b.textContent = title(s) + (s[0] !== title(s) ? ' · ' + s[0] : '');
+            b.onclick = () => {
+                selected = s;
+                engine?.select(s[0]);
+                results.replaceChildren();
+                field('query').value = '';
+                field('query').blur();
+                el('target').textContent = title(s);
+                dirty = true;
+            };
+            results.append(b);
+        }
+        if (q.trim() && !results.children.length)
+            results.textContent = msg.noResults;
+    };
+    const pointers = new Map();
+    const distance = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    sky.onpointerdown = e => { sky.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+    sky.onpointermove = e => {
+        const prev = pointers.get(e.pointerId);
+        if (!prev)
+            return;
+        const before = pointers.size === 2 ? distance() : 0;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (before > 0)
+            fov = clamp(fov * before / Math.max(1, distance()), 8, 110);
+        else if (pointers.size === 1) {
+            if (following)
+                track(false);
+            const unit = fov / Math.min(sky.clientWidth, sky.clientHeight);
+            view = { az: wrap(view.az - (e.clientX - prev.x) * unit / Math.max(.2, Math.cos(view.alt * rad))), alt: clamp(view.alt + (e.clientY - prev.y) * unit, -90, 90) };
+        }
+        dirty = true;
+    };
+    sky.onlostpointercapture = e => pointers.delete(e.pointerId);
+    sky.onwheel = e => { e.preventDefault(); fov = clamp(fov * Math.exp(e.deltaY * .002), 8, 110); dirty = true; };
+    function draw(now) {
+        if (document.hidden)
+            return;
+        if (now - lastTime >= 1000 || lastTime === 0) {
+            const ms = Date.now(), frame = localFrame(site, ms);
+            engine?.time(site, ms);
+            for (const s of catalog.stars)
+                directions.set(s[0], frame(s[1], s[2]));
+            const solar = engine ? null : solarDirections(site, ms);
+            for (const p of planets)
+                directions.set(p[0], solar?.get(p[0]) ?? engine.direction(p[0]));
+            lastTime = now;
+            dirty = true;
+        }
+        const w = sky.clientWidth, h = sky.clientHeight, dpr = Math.min(devicePixelRatio, 2);
+        if (overlay.width !== Math.round(w * dpr) || overlay.height !== Math.round(h * dpr)) {
+            overlay.width = Math.round(w * dpr);
+            overlay.height = Math.round(h * dpr);
+            dirty = true;
+        }
+        if (!dirty)
+            return;
+        dirty = false;
+        engine?.view(view, 0, fov);
+        pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pen.clearRect(0, 0, w, h);
+        const project = screenProject(view, 0, fov, w, h);
+        const points = new Map();
+        for (const s of plotted) {
+            const direction = directions.get(s[0]);
+            if (direction.alt < 0)
+                continue;
+            const p = project(direction);
+            if (p.depth <= 0 || p.x < -50 || p.x > w + 50 || p.y < -50 || p.y > h + 50)
+                continue;
+            points.set(s[0], p);
+            if (!engine) {
+                // Use both size and luminance to distinguish faint stars in a dark field.
+                pen.fillStyle = s[3] < 1 ? '#cabd9e' : s[3] < 3 ? '#8997a3' : s[3] < 5 ? '#5c6874' : '#424e59';
+                pen.beginPath();
+                pen.arc(p.x, p.y, Math.max(.65, 2.7 - s[3] * .33), 0, 2 * Math.PI);
+                pen.fill();
+            }
+            if ((s[4] || s[5]) && s[3] < 1.5) {
+                pen.fillStyle = '#82969b';
+                pen.font = '12px sans-serif';
+                pen.fillText(title(s), p.x + 6, p.y - 4);
+            }
+        }
+        pen.strokeStyle = 'rgba(76,123,137,.36)';
+        pen.beginPath();
+        if (lines)
+            for (const [a, b] of catalog.lines) {
+                const u = points.get('HIP ' + a), v = points.get('HIP ' + b);
+                if (u && v) {
+                    pen.moveTo(u.x, u.y);
+                    pen.lineTo(v.x, v.y);
+                }
+            }
+        pen.stroke();
+        // With the horizon level, its perspective projection is horizontal.
+        const focal = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
+        const horizon = h / 2 + focal * Math.tan(view.alt * rad);
+        if (horizon < h) {
+            const top = Math.max(0, horizon);
+            const ground = pen.createLinearGradient(0, top, 0, h);
+            ground.addColorStop(0, '#1d2828');
+            ground.addColorStop(1, '#050909');
+            pen.fillStyle = ground;
+            pen.fillRect(0, top, w, h - top);
+            pen.strokeStyle = '#415551';
+            pen.beginPath();
+            pen.moveTo(0, horizon);
+            pen.lineTo(w, horizon);
+            pen.stroke();
+            // Ground-plane perspective references stay fixed to geographic bearings.
+            pen.strokeStyle = '#293735';
+            pen.beginPath();
+            for (let az = 0; az < 360; az += 30) {
+                let started = false;
+                for (let alt = -2; alt >= -85; alt -= 4) {
+                    const p = project({ az, alt });
+                    if (p.depth < .1) {
+                        started = false;
+                        continue;
+                    }
+                    if (started)
+                        pen.lineTo(p.x, p.y);
+                    else
+                        pen.moveTo(p.x, p.y);
+                    started = true;
+                }
+            }
+            pen.stroke();
+        }
+        for (const [i, label] of [msg.north, msg.east, msg.south, msg.west].entries()) {
+            const p = project({ az: i * 90, alt: 0 });
+            if (p.depth > .05) {
+                pen.fillStyle = '#819e95';
+                pen.fillText(label, p.x, p.y - 5);
+            }
+        }
+        const d = selected ? directions.get(selected[0]) : view;
+        el('coordinates').textContent = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
+        if (selected && selected[3] > limit)
+            el('coordinates').textContent += ' · ' + msg.filtered;
+        if (selected && d.alt >= 0) {
+            const p = project(d);
+            pen.strokeStyle = '#c59e61';
+            pen.lineWidth = 2;
+            if (p.depth > 0 && p.x > 20 && p.x < w - 20 && p.y > 20 && p.y < h - 20) {
+                pen.beginPath();
+                pen.arc(p.x, p.y, 12, 0, Math.PI * 2);
+                pen.stroke();
+            }
+            else {
+                const angle = Math.abs(p.dx) + Math.abs(p.dy) < 1e-7 ? 0 : Math.atan2(p.dy, p.dx);
+                const r = Math.min(w * .43 / Math.max(.001, Math.abs(Math.cos(angle))), h * .28 / Math.max(.001, Math.abs(Math.sin(angle))));
+                pen.save();
+                pen.translate(w / 2 + r * Math.cos(angle), h / 2 + r * Math.sin(angle));
+                pen.rotate(angle);
+                pen.beginPath();
+                pen.moveTo(-11, -8);
+                pen.lineTo(0, 0);
+                pen.lineTo(-11, 8);
+                pen.stroke();
+                pen.restore();
+            }
+            pen.lineWidth = 1;
+        }
+    }
+    function frame(time) { draw(time); requestAnimationFrame(frame); }
+    requestAnimationFrame(frame);
+}
+start().catch(err => { report(msg.loadError + ' · ' + String(err)); });

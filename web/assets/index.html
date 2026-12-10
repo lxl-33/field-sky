@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>野外星图</title><link rel="stylesheet" href="style.css"></head>
+<body><main><canvas id="sky" aria-label="实时星图"></canvas><canvas id="overlay" aria-hidden="true"></canvas>
+<header><strong data-text="appName">野外星图</strong><button id="place" data-text="place">观测地点</button></header>
+<section id="search"><input id="query" type="search" placeholder="搜索天体名称或 HIP 编号" aria-label="搜索天体"><div id="results"></div></section>
+<div id="readout"><label id="star-filter"><span data-text="limit">最暗可见星等</span>
+<select id="magnitude"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><label id="dimmer"><span data-text="brightness">亮度</span><input type="range" id="brightness" min="20" max="100" step="1" value="48"></label><b id="target" data-text="freeView">自由观测</b><div id="coordinates"></div><small id="status" role="status"></small></div>
+<footer><button id="follow" data-text="follow">举机跟随</button><button id="night" aria-pressed="false" data-text="night">红光</button><button id="lines" aria-pressed="true" data-text="lines">星座线</button></footer>
+<div id="panel" hidden><form id="location"><h2 data-text="place">观测地点</h2><label><span data-text="lat">纬度（北纬为正）</span><input id="lat" type="number" min="-90" max="90" step="any" required></label><label><span data-text="lon">经度（东经为正）</span><input id="lon" type="number" min="-180" max="180" step="any" required></label><p id="gpsStatus" role="status"></p><button type="button" id="gps" data-text="gps">卫星定位</button><button type="submit" data-text="useSite">使用此地点</button></form></div>
+</main><script type="module" src="js/app.js"></script></body></html>

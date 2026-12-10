@@ -1,0 +1,159 @@
+package org.fieldsky.app
+
+import android.Manifest
+import android.app.Activity
+import android.content.pm.PackageManager
+import android.hardware.*
+import android.location.*
+import android.os.*
+import android.view.Surface
+import android.webkit.*
+import org.json.JSONObject
+import kotlin.math.*
+
+class MainActivity : Activity(), SensorEventListener, LocationListener {
+    private lateinit var web: WebView
+    private val sensors by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
+    private val locations by lazy { getSystemService(LOCATION_SERVICE) as LocationManager }
+    private val timer = Handler(Looper.getMainLooper())
+    private val timeout = Runnable { stopGps(); message("gpsTimeout") }
+    private var tracking = false
+    private var foreground = false
+    private var declination = 0.0
+    private var lastSample = 0L
+    private val matrix = FloatArray(9)
+    private val rotation = FloatArray(9)
+    private val origin = "https://appassets.androidplatform.net/"
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        web = WebView(this)
+        web.setBackgroundColor(android.graphics.Color.BLACK)
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
+                val uri = request.url
+                val path = uri.path.orEmpty().removePrefix("/")
+                if (uri.scheme == "https" && uri.authority == "appassets.androidplatform.net" &&
+                    path.split("/").none { it == ".." }) {
+                    val mime = when (path.substringAfterLast('.')) {
+                        "html" -> "text/html"
+                        "js" -> "application/javascript"
+                        "css" -> "text/css"
+                        "json" -> "application/json"
+                        "wasm" -> "application/wasm"
+                        else -> "application/octet-stream"
+                    }
+                    try { return WebResourceResponse(mime, null, assets.open(path)) }
+                    catch (_: java.io.IOException) {}
+                }
+                return WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", emptyMap(), null)
+            }
+        }
+        web.addJavascriptInterface(Bridge(), "FieldSky")
+        setContentView(web)
+        if (Build.VERSION.SDK_INT >= 35) web.setOnApplyWindowInsetsListener { v, insets ->
+            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        web.loadUrl(origin + "index.html")
+    }
+
+    inner class Bridge {
+        @JavascriptInterface fun setNightMode(enabled: Boolean) = runOnUiThread {
+            val params = window.attributes
+            val systemBrightness = android.provider.Settings.System.getInt(
+                contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS, 255
+            ) / 255f
+            params.screenBrightness = if (enabled) minOf(0.06f, systemBrightness.coerceIn(0f, 1f))
+                else android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            window.attributes = params
+        }
+        @JavascriptInterface fun languages(): String = resources.configuration.locales.toLanguageTags()
+        @JavascriptInterface fun setObserver(lat: Double, lon: Double) = runOnUiThread {
+            if (lat in -90.0..90.0 && lon in -180.0..180.0)
+                declination = GeomagneticField(lat.toFloat(), lon.toFloat(), 0f, System.currentTimeMillis()).declination.toDouble()
+        }
+        @JavascriptInterface fun follow(enabled: Boolean) = runOnUiThread {
+            tracking = enabled
+            updateSensor()
+        }
+        @JavascriptInterface fun gps() = runOnUiThread {
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+                startGps()
+            else requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 1)
+        }
+    }
+
+    private fun emit(type: String, detail: JSONObject) {
+        web.evaluateJavascript("window.dispatchEvent(new CustomEvent('$type',{detail:$detail}))", null)
+    }
+    private fun message(text: String) = emit("gpsStatus", JSONObject().put("key", text))
+    private fun updateSensor() {
+        sensors.unregisterListener(this)
+        if (!tracking || !foreground) return
+        val sensor = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        if (sensor == null || !sensors.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME)) {
+            tracking = false
+            emit("unavailable", JSONObject())
+        }
+    }
+    override fun onSensorChanged(event: SensorEvent) {
+        if (event.timestamp - lastSample < 32_000_000) return
+        lastSample = event.timestamp
+        SensorManager.getRotationMatrixFromVector(matrix, event.values)
+        val axes = when (windowManager.defaultDisplay.rotation) {
+            Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
+            Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
+            Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
+            else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
+        }
+        SensorManager.remapCoordinateSystem(matrix, axes.first, axes.second, rotation)
+        // The rear camera points down the negative device Z axis. Rows are east, north and up.
+        val az = Math.toDegrees(atan2(-rotation[2].toDouble(), -rotation[5].toDouble())) + declination
+        val alt = Math.toDegrees(asin((-rotation[8]).toDouble().coerceIn(-1.0, 1.0)))
+        val roll = Math.toDegrees(atan2(rotation[6].toDouble(), rotation[7].toDouble()))
+        emit("pose", JSONObject().put("az", (az + 360) % 360).put("alt", alt).put("roll", roll)
+            .put("utcMs", System.currentTimeMillis()).put("lowAccuracy", event.accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW))
+    }
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    private fun startGps() {
+        stopGps()
+        if (!foreground || !locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            message("gpsUnavailable")
+            return
+        }
+        try {
+            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, this)
+            timer.postDelayed(timeout, 45000)
+            message("gpsWaiting")
+        } catch (_: SecurityException) { message("gpsPermission") }
+    }
+    private fun stopGps() {
+        timer.removeCallbacks(timeout)
+        locations.removeUpdates(this)
+    }
+    override fun onLocationChanged(location: Location) {
+        stopGps()
+        emit("fix", JSONObject().put("lat", location.latitude).put("lon", location.longitude))
+    }
+    override fun onProviderDisabled(provider: String) { stopGps(); message("gpsOff") }
+    override fun onProviderEnabled(provider: String) {}
+    @Deprecated("Legacy location API")
+    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grants: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grants)
+        if (requestCode == 1 && grants.firstOrNull() == PackageManager.PERMISSION_GRANTED) startGps()
+        else message("manual")
+    }
+    override fun onResume() { super.onResume(); foreground = true; web.onResume(); updateSensor() }
+    override fun onPause() { foreground = false; updateSensor(); stopGps(); web.onPause(); super.onPause() }
+    override fun onDestroy() { web.removeJavascriptInterface("FieldSky"); web.destroy(); super.onDestroy() }
+}
