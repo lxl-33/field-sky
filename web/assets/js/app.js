@@ -34,12 +34,7 @@ async function start() {
     field('query').placeholder = msg.placeholder;
     field('query').setAttribute('aria-label', msg.search);
     const dimmer = field('brightness');
-    rangeInput(dimmer, config.brightness, read('brightness'));
-    function applyBrightness() {
-        document.documentElement.style.setProperty('--intensity', String(Number(dimmer.value) / 100));
-    }
-    dimmer.oninput = () => { applyBrightness(); save('brightness', dimmer.value); };
-    applyBrightness();
+    rangeInput(dimmer, config.brightness, read('skyBrightness'));
     const catalog = await (await fetch('catalog.json')).json();
     const figures = await (await fetch('art.json')).json();
     const plates = await loadPlates(el('plates'), catalog, enabled('art') ? config.theme.entries[config.theme.active].manifest : null);
@@ -50,11 +45,24 @@ async function start() {
         constellationStars.add('HIP ' + b);
     }
     const engine = config.engine === 'stellarium' ? await loadEngine(sky, catalog, constellationStars, enabled('atmosphere')) : null;
-    const background = engine ? null : sky.getContext('2d');
+    // The optional WebGL engine owns its canvas; use the calibrated Canvas sky
+    // for simulated lighting, retaining the engine's observer and ephemerides.
+    const skyField = engine ? document.createElement('canvas') : sky;
+    if (engine) {
+        sky.before(skyField);
+        skyField.style.pointerEvents = 'none';
+    }
+    const background = skyField.getContext('2d');
     const planets = engine?.planets ?? solarNames.map(([id, cn]) => [id, 0, 0, 0, cn, id]);
     const objects = [...planets, ...catalog.stars];
     let site = { lat: 0, lon: 0 }, view = { az: config.view.azimuth, alt: config.view.altitude }, fov = config.view.fov;
     let selected, following = false, lines = initial('lines'), dirty = true, lastTime = 0;
+    let skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
+    dimmer.oninput = () => {
+        skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
+        save('skyBrightness', dimmer.value);
+        dirty = true;
+    };
     const clock = observationClock(locale.tag, config.time, () => { lastTime = 0; dirty = true; });
     const magnitude = field('magnitude');
     let limit = rangeInput(magnitude, config.magnitude, read('limitingMagnitude'));
@@ -260,16 +268,23 @@ async function start() {
         const scene = landscape(view, fov, w, h);
         const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
         const daylight = enabled('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
-        if (background) {
-            if (sky.width !== overlay.width || sky.height !== overlay.height) {
-                sky.width = overlay.width;
-                sky.height = overlay.height;
+        const canvasSky = !engine || skyLight < 1;
+        if (engine)
+            sky.style.opacity = canvasSky ? '0' : '1';
+        if (canvasSky) {
+            if (skyField.width !== overlay.width || skyField.height !== overlay.height) {
+                skyField.width = overlay.width;
+                skyField.height = overlay.height;
             }
             background.setTransform(dpr, 0, 0, dpr, 0, 0);
             if (enabled('atmosphere'))
                 scene.atmosphere(background, sun);
             else {
                 background.fillStyle = '#020508';
+                background.fillRect(0, 0, w, h);
+            }
+            if (skyLight < 1) {
+                background.fillStyle = 'rgba(0,0,0,' + (1 - skyLight) + ')';
                 background.fillRect(0, 0, w, h);
             }
         }
@@ -281,12 +296,12 @@ async function start() {
             const direction = directions.get(s[0]);
             if (enabled('ground') && !aboveGround(direction))
                 continue;
-            pen.globalAlpha = s[0] === 'Sun' || s[0] === 'Moon' ? 1 : (1 - daylight) ** 2;
+            pen.globalAlpha = s[0] === 'Sun' ? .35 + .65 * skyLight : s[0] === 'Moon' ? 1 : (1 - daylight * skyLight) ** 2;
             const p = project(direction);
             if (p.depth <= 0 || p.x < -50 || p.x > w + 50 || p.y < -50 || p.y > h + 50)
                 continue;
             points.set(s[0], p);
-            if (!engine) {
+            if (canvasSky) {
                 // Use both size and luminance to distinguish faint stars in a dark field.
                 pen.fillStyle = s[3] < 1 ? '#cabd9e' : s[3] < 3 ? '#8997a3' : s[3] < 5 ? '#5c6874' : '#424e59';
                 pen.beginPath();

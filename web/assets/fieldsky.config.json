@@ -7,7 +7,7 @@
     "presets": "可添加任意数量的命名按钮。例如在 presets 加入 {\"south\":{\"label\":\"看南方\",\"azimuth\":180,\"altitude\":20,\"fov\":50}}，再将 south 加入 layout.bottom。可选 offsetMinutes 以系统时间为基准。",
     "theme": "active 取 entries 中的键。manifest 为包内主题文件，null 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。",
     "opacity": "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度。0 为透明，1 为不透明。",
-    "preferences": "rememberPreferences 为 true 时，已有地点、亮度、星等、红光和插画偏好优先于默认值；false 使用本文件默认值。"
+    "preferences": "rememberPreferences 为 true 时，已有地点、天空亮度、星等、红光和插画偏好优先于默认值；false 使用本文件默认值。"
   },
   "engine": "preview",
   "language": "auto",
@@ -24,7 +24,7 @@
   },
   "view": {"azimuth": 180, "altitude": 14, "fov": 64, "minFov": 8, "maxFov": 110},
   "observer": null,
-  "brightness": {"value": 48, "min": 20, "max": 100, "step": 1},
+  "brightness": {"value": 48, "min": 0, "max": 100, "step": 1},
   "magnitude": {"value": 3, "min": 1, "max": 6, "step": 0.1},
   "time": {"hoursEachSide": 20, "stepMinutes": 1, "firstYear": 1800, "lastYear": 2050},
   "native": {"nightBrightnessCap": 0.06, "gpsTimeoutMs": 45000, "sensorIntervalMs": 32},
@@ -40,7 +40,7 @@
     "night": {"enabled": true, "initial": false, "description": "红光模式"},
     "lines": {"enabled": true, "initial": true, "description": "星座连线"},
     "art": {"enabled": true, "initial": false, "description": "主题星座插画"},
-    "brightness": {"enabled": true, "description": "屏幕亮度控件"},
+    "brightness": {"enabled": true, "description": "天空亮度百分比。0 使天幕变暗并显示符合星等阈值的白昼恒星，100 恢复自然日光；界面亮度独立。"},
     "magnitude": {"enabled": true, "description": "最暗可见恒星阈值控件"},
     "coordinates": {"enabled": true, "description": "方位与高度读数"},
     "target": {"enabled": true, "description": "当前选中天体名称"},
