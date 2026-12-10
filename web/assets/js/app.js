@@ -1,3 +1,4 @@
+import { artLayer } from './art.js';
 import { aboveGround, landscape } from './landscape.js';
 import { observationClock } from './clock.js';
 import { clamp, localFrame, rad, screenProject, search, validSite, wrap } from './sky.js';
@@ -29,6 +30,8 @@ dimmer.oninput = () => { applyBrightness(); localStorage.setItem('brightness', d
 applyBrightness();
 async function start() {
     const catalog = await (await fetch('catalog.json')).json();
+    const figures = await (await fetch('art.json')).json();
+    const drawArt = artLayer(figures);
     const mode = await (await fetch('mode.json')).json();
     const constellationStars = new Set();
     for (const [a, b] of catalog.lines) {
@@ -141,6 +144,15 @@ async function start() {
     night(localStorage.getItem('night') === 'true');
     el('night').onclick = () => night(!document.body.classList.contains('night'));
     el('lines').onclick = () => { lines = !lines; el('lines').setAttribute('aria-pressed', String(lines)); updateVisibility(); };
+    let art = localStorage.getItem('constellationArt') === 'true';
+    const artButton = el('art');
+    artButton.setAttribute('aria-pressed', String(art));
+    artButton.onclick = () => {
+        art = !art;
+        localStorage.setItem('constellationArt', String(art));
+        artButton.setAttribute('aria-pressed', String(art));
+        dirty = true;
+    };
     const title = locale.name;
     field('query').oninput = () => {
         const results = el('results');
@@ -184,12 +196,14 @@ async function start() {
     };
     sky.onlostpointercapture = e => pointers.delete(e.pointerId);
     sky.onwheel = e => { e.preventDefault(); fov = clamp(fov * Math.exp(e.deltaY * .002), 8, 110); dirty = true; };
+    let frameAt = localFrame(site, clock.now());
     function draw(now) {
         if (document.hidden)
             return;
         if (now - lastTime >= 1000 || lastTime === 0) {
             clock.refresh();
             const ms = clock.now(), frame = localFrame(site, ms);
+            frameAt = frame;
             engine?.time(site, ms);
             for (const s of catalog.stars)
                 directions.set(s[0], frame(s[1], s[2]));
@@ -217,6 +231,8 @@ async function start() {
         const daylight = clamp((sun.alt + 12) / 18, 0, 1);
         if (!engine)
             scene.atmosphere(pen, sun);
+        if (art)
+            drawArt(pen, frameAt, project, view, fov, w, h);
         const points = new Map();
         for (const s of plotted) {
             const direction = directions.get(s[0]);

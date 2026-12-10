@@ -1,5 +1,5 @@
 export type Star = [id:string, ra:number, dec:number, magnitude:number, chinese:string, english:string]
-export type Catalog = {stars:Star[], lines:[number,number][]}
+export type Catalog = {stars:Star[], lines:[number,number][], groups:Record<string,[start:number,count:number]>}
 export type Site = {lat:number, lon:number}
 export type Direction = {az:number, alt:number}
 export const rad = Math.PI / 180

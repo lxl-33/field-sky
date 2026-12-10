@@ -11,8 +11,11 @@ export function observationClock(locale:string, redraw:()=>void) {
     let base = 0
     let dragging:number|null = null
     const now = () => dragging ?? (epoch === null ? Date.now() : epoch + performance.now() - base)
+    const earliest = +new Date(1800,0,1)
+    const latest = +new Date(2051,0,1)-1
+    const bounded = (ms:number) => Math.max(earliest,Math.min(latest,ms))
     const set = (ms:number|null) => {
-        epoch = ms
+        epoch = ms === null ? null : bounded(ms)
         base = performance.now()
         dragging = null
         strip.value = '0'
@@ -49,15 +52,16 @@ export function observationClock(locale:string, redraw:()=>void) {
     strip.onpointermove = e => {
         if(e.pointerId !== pointer)return
         const fraction = (e.clientX-startX)/Math.max(1,strip.clientWidth)
-        dragging = Math.max(+new Date(1800,0,1),Math.min(+new Date(2051,0,1)-1,origin + fraction*day))
+        dragging = bounded(origin + fraction*day)
         strip.value = String(fraction*1440)
         redraw()
     }
-    strip.onlostpointercapture = e => {
+    const finishDrag = (e:PointerEvent) => {
         if(e.pointerId !== pointer)return
         pointer = null
         set(now())
     }
+    strip.onpointerup = strip.onpointercancel = strip.onlostpointercapture = finishDrag
     // Native keyboard and assistive-technology range increments are minutes.
     strip.oninput = () => {
         if(pointer === null)set(now() + Number(strip.value)*60000)

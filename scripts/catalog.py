@@ -1,4 +1,5 @@
 """Convert Stellarium stars0 v0.21 and modern sky culture to the offline index."""
+from art.catalog_art import make_art
 import hashlib
 import json
 import math
@@ -29,12 +30,17 @@ for offset in range(112, len(data), 48):
 stars.sort(key=lambda s:s[3])
 unique = {s[0]:s for s in reversed(stars)}
 lines = []
+groups = {}
 for const in culture["constellations"]:
+    start = len(lines)
     for path in const["lines"]:
         for a,b in zip(path,path[1:]):
             if f"HIP {a}" in unique and f"HIP {b}" in unique:
                 lines.append([a,b])
+    groups[const["id"].split()[-1]] = [start, len(lines) - start]
 output = Path(__file__).resolve().parents[1] / "web/assets/catalog.json"
-output.write_text(json.dumps({"stars":list(reversed(unique.values())), "lines":lines},
+output.write_text(json.dumps({"stars":list(reversed(unique.values())), "lines":lines, "groups":groups},
                             ensure_ascii=False,separators=(",",":")))
 print(len(unique), "objects,",len(lines),"segments")
+
+output.with_name('art.json').write_text(json.dumps(make_art(root, culture, unique), separators=(',', ':')))
