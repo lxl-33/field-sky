@@ -4,6 +4,8 @@ cd "$(dirname "$0")"
 
 usage() {
     cat <<'HELP'
+./dev config get|put  从设备导出配置到标准输出，或从标准输入导入 TOML 并重启
+./dev state get|put   导出或导入 TOML 状态（Python 3.11+，调试 APK）
 ./dev doctor          检查 Git、Gradle Wrapper、Android SDK 和 ADB
 ./dev build           用 Gradle 构建调试 APK（使用仓库中的已生成 JS）
 ./dev run [APK]       启动手机上的星图；给出 APK 时先覆盖安装
@@ -17,6 +19,7 @@ if [[ -x "${ANDROID_HOME:-}/platform-tools/adb" ]]; then
     adb_bin="$ANDROID_HOME/platform-tools/adb"
 fi
 case "${1:-help}" in
+    config|state) exec python3 scripts/device-toml.py "$@" ;;
     doctor)
         git --version
         if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then

@@ -1,8 +1,12 @@
+import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export async function loadConfig() {
-    const c = await (await fetch('fieldsky.config.json')).json();
+    const c = parse(await (await fetch('fieldsky.config.toml')).text());
+    c.observer ?? (c.observer = null);
+    for (const entry of Object.values(c.theme.entries))
+        entry.manifest ?? (entry.manifest = null);
     if (c.version !== 1 || !['preview', 'stellarium'].includes(c.engine))
-        throw Error('fieldsky.config.json: version / engine');
+        throw Error('fieldsky.config.toml: version / engine');
     if (!Object.prototype.hasOwnProperty.call(c.theme.entries, c.theme.active))
         throw Error('theme.active');
     if (c.observer !== null && !validSite(c.observer))

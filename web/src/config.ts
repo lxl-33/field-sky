@@ -1,3 +1,4 @@
+import {parse} from './vendor/smol-toml/index.js'
 import {clamp,validSite,Site} from './sky.js'
 
 type Range={value:number,min:number,max:number,step:number}
@@ -6,15 +7,17 @@ type Preset={label:string,azimuth?:number,altitude?:number,fov?:number,offsetMin
 type Slot='top'|'readout'|'bottom'
 type Placement={id:string,xPercent:number,yPercent:number}
 export type Config={
-    version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
+    native:{nightBrightnessCap:number,gpsTimeoutMs:number,sensorIntervalMs:number},version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range,time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
     features:Record<string,{enabled:boolean,initial?:boolean}>,layout:Record<Slot,string[]>&{floating?:Placement[]},presets:Record<string,Preset>
 }
 export async function loadConfig():Promise<Config>{
-    const c:Config=await (await fetch('fieldsky.config.json')).json()
-    if(c.version!==1 || !['preview','stellarium'].includes(c.engine))throw Error('fieldsky.config.json: version / engine')
+    const c=parse(await (await fetch('fieldsky.config.toml')).text()) as unknown as Config
+    c.observer??=null
+    for(const entry of Object.values(c.theme.entries))entry.manifest??=null
+    if(c.version!==1 || !['preview','stellarium'].includes(c.engine))throw Error('fieldsky.config.toml: version / engine')
     if(!Object.prototype.hasOwnProperty.call(c.theme.entries,c.theme.active))throw Error('theme.active')
     if(c.observer!==null && !validSite(c.observer))throw Error('observer')
     for(const [key,r] of Object.entries({brightness:c.brightness,magnitude:c.magnitude})){

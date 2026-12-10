@@ -17,9 +17,9 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     private val locations by lazy { getSystemService(LOCATION_SERVICE) as LocationManager }
     private val timer = Handler(Looper.getMainLooper())
     private val timeout = Runnable { stopGps(); message("gpsTimeout") }
-    private val nativeSettings by lazy {
-        assets.open("fieldsky.config.json").bufferedReader().use { JSONObject(it.readText()).getJSONObject("native") }
-    }
+    private lateinit var nativeSettings: JSONObject
+    private val configFile by lazy { java.io.File(filesDir, "fieldsky.config.toml") }
+    private val stateFile by lazy { android.util.AtomicFile(java.io.File(filesDir, "fieldsky.state.toml")) }
     private var tracking = false
     private var foreground = false
     private var declination = 0.0
@@ -30,6 +30,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        if (!configFile.exists()) assets.open(configFile.name).use { configFile.writeBytes(it.readBytes()) }
         web = WebView(this)
         web.setBackgroundColor(android.graphics.Color.BLACK)
         web.settings.apply {
@@ -45,6 +46,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                 val path = uri.path.orEmpty().removePrefix("/")
                 if (uri.scheme == "https" && uri.authority == "appassets.androidplatform.net" &&
                     path.split("/").none { it == ".." }) {
+                    if (path == configFile.name) return WebResourceResponse("text/plain", "UTF-8", configFile.inputStream())
                     val mime = when (path.substringAfterLast('.')) {
                         "html" -> "text/html"
                         "js" -> "application/javascript"
@@ -71,6 +73,14 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     }
 
     inner class Bridge {
+        @JavascriptInterface fun configure(settings: String) { nativeSettings = JSONObject(settings) }
+        @JavascriptInterface fun readState(): String = try { stateFile.readFully().toString(Charsets.UTF_8) }
+            catch (_: java.io.FileNotFoundException) { "" }
+        @JavascriptInterface fun writeState(value: String) {
+            val stream = stateFile.startWrite()
+            try { stream.write(value.toByteArray()); stateFile.finishWrite(stream) }
+            catch (e: java.io.IOException) { stateFile.failWrite(stream); throw e }
+        }
         @JavascriptInterface fun setNightMode(enabled: Boolean) = runOnUiThread {
             val params = window.attributes
             val systemBrightness = android.provider.Settings.System.getInt(

@@ -17,6 +17,7 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     const output = document.getElementById('clock-value')!
     const format = new Intl.DateTimeFormat(locale,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'})
     let epoch:number|null = null
+    let offsetMinutes = 0
     let base = 0
     const now = () => epoch === null ? Date.now() : epoch + performance.now() - base
     const earliest = +new Date(options.firstYear,0,1)
@@ -24,6 +25,7 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     const bounded = (ms:number) => Math.max(earliest,Math.min(latest,ms))
     const set = (ms:number|null) => {
         epoch = ms === null ? null : bounded(ms)
+        offsetMinutes = epoch===null?0:(epoch-Date.now())/minute
         base = performance.now()
         redraw()
     }
@@ -75,5 +77,5 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         if(e.pointerId===pointer)pointer=null
     }
     document.getElementById('live')!.onclick = () => {set(null);refresh()}
-    return {now,refresh,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
+    return {now,refresh,offset:()=>offsetMinutes,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
 }

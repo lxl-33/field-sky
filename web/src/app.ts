@@ -1,3 +1,4 @@
+import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,loadConfig,rangeInput} from './config.js'
 import {loadPlates} from './plates.js'
 import {artLayer,Figure} from './art.js'
@@ -7,7 +8,7 @@ import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,search,va
 import {loadEngine,solarNames} from './engine.js'
 import {solarDirections} from './solar.js'
 import {language, MessageKey} from './i18n.js'
-declare global {interface Window {FieldSky?:{languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
+declare global {interface Window {FieldSky?:{configure(settings:string):void;readState():string;writeState(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const sky=el<HTMLCanvasElement>('sky'),overlay=el<HTMLCanvasElement>('overlay')
 const pen=overlay.getContext('2d')!
@@ -17,8 +18,17 @@ async function start() {
     const config=await loadConfig()
     const enabled=(id:string)=>config.features[id]?.enabled===true
     const initial=(id:string)=>enabled(id)&&config.features[id].initial===true
-    const read=(key:string)=>config.rememberPreferences?localStorage.getItem(key):null
-    const save=(key:string,value:string)=>{if(config.rememberPreferences)localStorage.setItem(key,value)}
+    const bridge=window.FieldSky
+    bridge?.configure(JSON.stringify(config.native))
+    const raw=bridge?bridge.readState():localStorage.getItem('fieldsky.state.toml')
+    const state=raw&&config.rememberPreferences?parse(raw):{}
+    const read=(key:string)=>{
+        if(!config.rememberPreferences)return null
+        if(!raw)return localStorage.getItem(key)
+        const value=state[key]
+        return value==null?null:typeof value==='object'?JSON.stringify(value):String(value)
+    }
+    const number=(key:string,fallback:number)=>typeof state[key]==='number'&&Number.isFinite(state[key])?Number(state[key]):fallback
     const root=document.documentElement.style
     root.setProperty('--glass-opacity',String(clamp(config.glassOpacity,0,1)))
     root.setProperty('--glass-blur',clamp(config.glassBlurPx,0,40)+'px')
@@ -52,12 +62,11 @@ async function start() {
     const background=skyField.getContext('2d')!
     const planets:Star[]=engine?.planets??solarNames.map(([id,cn])=>[id,0,0,0,cn,id])
     const objects=[...planets,...catalog.stars]
-    let site:Site={lat:0,lon:0}, view:Direction={az:config.view.azimuth,alt:config.view.altitude}, fov=config.view.fov
-    let selected:Star|undefined, following=false, lines=initial('lines'), dirty=true, lastTime=0
+    let site:Site={lat:0,lon:0}, view:Direction={az:wrap(number('azimuth',config.view.azimuth)),alt:clamp(number('altitude',config.view.altitude),-90,90)}, fov=clamp(number('fov',config.view.fov),config.view.minFov,config.view.maxFov)
+    let selected:Star|undefined, following=false, lines=enabled('lines')&&(typeof state.lines==='boolean'?state.lines:initial('lines')), dirty=true, lastTime=0
     let skyLight=clamp(Number(dimmer.value)/100,0,1)
     dimmer.oninput=()=>{
         skyLight=clamp(Number(dimmer.value)/100,0,1)
-        save('skyBrightness',dimmer.value)
         dirty=true
     }
     const clock=observationClock(locale.tag,config.time,()=>{lastTime=0;dirty=true})
@@ -84,20 +93,20 @@ async function start() {
     magnitude.oninput=()=>{
         limit=Number(magnitude.value)
         limitValue.textContent=limit.toFixed(1)
-        save('limitingMagnitude',String(limit))
         updateVisibility()
     }
     const directions=new Map<string,Direction>()
-    const setSite=(s:Site,persist=true)=>{
+    let hasSite=false
+    const setSite=(s:Site)=>{
         if(!validSite(s))return
-        site=s; if(persist)save('observer',JSON.stringify(s)); window.FieldSky?.setObserver(s.lat,s.lon)
+        site=s; hasSite=true; window.FieldSky?.setObserver(s.lat,s.lon)
         el('panel').hidden=true; el('place').textContent=s.lat.toFixed(2)+'°, '+s.lon.toFixed(2)+'°'
         lastTime=0;dirty=true
     }
     let saved:Site|null=null
     try{saved=JSON.parse(read('observer')||'null')}catch{}
     const observer=saved??config.observer
-    if(validSite(observer))setSite(observer,false);else el('panel').hidden=!enabled('location')
+    if(validSite(observer))setSite(observer);else el('panel').hidden=!enabled('location')
     el('gps').hidden=!enabled('gps')
     el('place').onclick=()=>{field('lat').value=String(site.lat);field('lon').value=String(site.lon);el('panel').hidden=false}
     el('location').onsubmit=e=>{e.preventDefault();setSite({lat:field('lat').valueAsNumber,lon:field('lon').valueAsNumber})}
@@ -132,14 +141,13 @@ async function start() {
         dirty=true
         report(p.lowAccuracy?msg.calibrate:'')
     })
-    function night(on:boolean,persist=true){
+    function night(on:boolean){
         document.body.classList.toggle('night',on)
         el('night').setAttribute('aria-pressed',String(on))
-        if(persist)save('night',String(on))
         window.FieldSky?.setNightMode?.(on)
         dirty=true
     }
-    night(enabled('night')&&(read('night')===null?initial('night'):read('night')==='true'),false)
+    night(enabled('night')&&(read('night')===null?initial('night'):read('night')==='true'))
     el('night').onclick=()=>night(!document.body.classList.contains('night'))
     el('lines').setAttribute('aria-pressed',String(lines))
     el('lines').onclick=()=>{lines=!lines;el('lines').setAttribute('aria-pressed',String(lines));updateVisibility()}
@@ -148,7 +156,6 @@ async function start() {
     artButton.setAttribute('aria-pressed',String(art))
     artButton.onclick=()=>{
         art=!art
-        save('constellationArt',String(art))
         artButton.setAttribute('aria-pressed',String(art))
         dirty=true
     }
@@ -189,6 +196,38 @@ async function start() {
     }
     sky.onlostpointercapture=e=>pointers.delete(e.pointerId)
     sky.onwheel=e=>{if(!enabled('zoom'))return;e.preventDefault();fov=clamp(fov*Math.exp(e.deltaY*.002),config.view.minFov,config.view.maxFov);dirty=true}
+    if(enabled('follow')&&state.following===true)track(true)
+    if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
+    selected=objects.find(star=>star[0]===state.selected)
+    if(selected){engine?.select(selected[0]);el('target').textContent=title(selected)}
+    if(enabled('search')&&typeof state.query==='string'){
+        field('query').value=state.query
+        field('query').dispatchEvent(new Event('input'))
+    }
+    const panels=[['location','panel','place'],['time','time-panel','time-toggle'],['magnitude','limit-panel','limit-toggle']]
+    for(const [feature,id,button] of panels){
+        if(enabled(feature)&&typeof state[id]==='boolean'){
+            el(id).hidden=!state[id]
+            el(button).setAttribute('aria-expanded',String(!el(id).hidden))
+        }
+    }
+    let lastState=raw
+    function flushState(){
+        const snapshot={version:1,azimuth:view.az,altitude:view.alt,fov,following,lines,
+            constellationArt:art,night:document.body.classList.contains('night'),
+            limitingMagnitude:limit,skyBrightness:Number(dimmer.value),offsetMinutes:clock.offset(),
+            selected:selected?.[0]??'',query:field('query').value,
+            ...(hasSite?{observer:site}:{}),
+            ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
+        const value=stringify(snapshot)
+        if(value===lastState)return
+        if(bridge)bridge.writeState(value)
+        else localStorage.setItem('fieldsky.state.toml',value)
+        lastState=value
+    }
+    flushState()
+    setInterval(flushState,500)
+    document.addEventListener('visibilitychange',flushState)
     let frameAt=localFrame(site,clock.now())
     function draw(now:number){
         if(document.hidden)return
