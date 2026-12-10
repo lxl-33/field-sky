@@ -31,6 +31,8 @@ async function start() {
     };
     const number = (key, fallback) => typeof state[key] === 'number' && Number.isFinite(state[key]) ? Number(state[key]) : fallback;
     const root = document.documentElement.style;
+    const inset = config.layout.edgeInsetPx;
+    root.setProperty('--edge-inset', clamp(typeof inset === 'number' && Number.isFinite(inset) ? inset : 28, 0, 64) + 'px');
     root.setProperty('--glass-opacity', String(clamp(config.glassOpacity, 0, 1)));
     root.setProperty('--glass-blur', clamp(config.glassBlurPx, 0, 40) + 'px');
     root.setProperty('--art-opacity', String(clamp(config.artOpacity, 0, 1)));

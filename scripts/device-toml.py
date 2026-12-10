@@ -27,7 +27,7 @@ else:
                 if name in {"guide", "features", "presets", "theme.entries"}:
                     return
                 for key in sample:
-                    if key == "guide" or (name == "layout" and key == "floating"):
+                    if key == "guide" or (name == "layout" and key in {"floating", "edgeInsetPx"}):
                         continue
                     if key not in value:
                         sys.exit(f"missing {name}.{key}")

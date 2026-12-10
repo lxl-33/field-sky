@@ -11,7 +11,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range,time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,{enabled:boolean,initial?:boolean}>,layout:Record<Slot,string[]>&{floating?:Placement[]},presets:Record<string,Preset>
+    features:Record<string,{enabled:boolean,initial?:boolean}>,layout:Record<Slot,string[]>&{floating?:Placement[],edgeInsetPx?:number},presets:Record<string,Preset>
 }
 export async function loadConfig():Promise<Config>{
     const c=parse(await (await fetch('fieldsky.config.toml')).text()) as unknown as Config
