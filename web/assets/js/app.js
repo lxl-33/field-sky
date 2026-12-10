@@ -1,3 +1,4 @@
+import { aboveGround, landscape } from './landscape.js';
 import { observationClock } from './clock.js';
 import { clamp, localFrame, rad, screenProject, search, validSite, wrap } from './sky.js';
 import { loadEngine, solarNames } from './engine.js';
@@ -211,11 +212,17 @@ async function start() {
         pen.setTransform(dpr, 0, 0, dpr, 0, 0);
         pen.clearRect(0, 0, w, h);
         const project = screenProject(view, 0, fov, w, h);
+        const scene = landscape(view, fov, w, h);
+        const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
+        const daylight = clamp((sun.alt + 12) / 18, 0, 1);
+        if (!engine)
+            scene.atmosphere(pen, sun);
         const points = new Map();
         for (const s of plotted) {
             const direction = directions.get(s[0]);
-            if (direction.alt < 0)
+            if (!aboveGround(direction))
                 continue;
+            pen.globalAlpha = s[0] === 'Sun' || s[0] === 'Moon' ? 1 : (1 - daylight) ** 2;
             const p = project(direction);
             if (p.depth <= 0 || p.x < -50 || p.x > w + 50 || p.y < -50 || p.y > h + 50)
                 continue;
@@ -233,6 +240,7 @@ async function start() {
                 pen.fillText(title(s), p.x + 6, p.y - 4);
             }
         }
+        pen.globalAlpha = 1;
         pen.strokeStyle = 'rgba(76,123,137,.36)';
         pen.beginPath();
         if (lines)
@@ -247,18 +255,8 @@ async function start() {
         // With the horizon level, its perspective projection is horizontal.
         const focal = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
         const horizon = h / 2 + focal * Math.tan(view.alt * rad);
+        scene.ground(pen, daylight);
         if (horizon < h) {
-            const top = Math.max(0, horizon);
-            const ground = pen.createLinearGradient(0, top, 0, h);
-            ground.addColorStop(0, '#1d2828');
-            ground.addColorStop(1, '#050909');
-            pen.fillStyle = ground;
-            pen.fillRect(0, top, w, h - top);
-            pen.strokeStyle = '#415551';
-            pen.beginPath();
-            pen.moveTo(0, horizon);
-            pen.lineTo(w, horizon);
-            pen.stroke();
             // Ground-plane perspective references stay fixed to geographic bearings.
             pen.strokeStyle = '#293735';
             pen.beginPath();
@@ -290,7 +288,7 @@ async function start() {
         el('coordinates').textContent = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
         if (selected && !visible(selected))
             el('coordinates').textContent += ' · ' + msg.filtered;
-        if (selected && d.alt >= 0) {
+        if (selected && aboveGround(d)) {
             const p = project(d);
             pen.strokeStyle = '#c59e61';
             pen.lineWidth = 2;

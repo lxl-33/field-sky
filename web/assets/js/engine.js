@@ -26,7 +26,7 @@ export async function loadEngine(canvas, catalog, constellationStars) {
             planets.push([id, 0, 0, 0, name, id]);
         }
     }
-    engine.core.atmosphere.visible = false;
+    engine.core.atmosphere.visible = true;
     engine.core.projection = 1; // perspective
     const observer = engine.core.observer;
     return {

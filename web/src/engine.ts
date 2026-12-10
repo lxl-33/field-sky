@@ -35,7 +35,7 @@ export async function loadEngine(canvas:HTMLCanvasElement,catalog:Catalog,conste
         const planet=engine.getObj('NAME '+id) || engine.getObj(id)
         if(planet){objects.set(id,planet);planets.push([id,0,0,0,name,id])}
     }
-    engine.core.atmosphere.visible=false
+    engine.core.atmosphere.visible=true
     engine.core.projection=1 // perspective
     const observer=engine.core.observer
     return {
