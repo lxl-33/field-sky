@@ -261,9 +261,28 @@ async function start() {
             el(button).setAttribute('aria-expanded', String(!el(id).hidden));
         }
     }
+    const menus = ['tools-menu', 'graphics-menu'].map(id => el(id));
+    const openMenu = menus.find(menu => menu.id === state.openMenu && !menu.hidden);
+    if (openMenu)
+        openMenu.open = true;
+    function closeMenu(event) {
+        const current = menus.find(menu => menu.open);
+        if (!current)
+            return;
+        if (event instanceof KeyboardEvent) {
+            if (event.key !== 'Escape')
+                return;
+            current.querySelector('summary')?.focus();
+        }
+        else if (current.contains(event.target))
+            return;
+        current.open = false;
+    }
+    document.addEventListener('pointerdown', closeMenu);
+    document.addEventListener('keydown', closeMenu);
     let lastState = raw;
     function flushState() {
-        const snapshot = { version: 1, azimuth: view.az, altitude: view.alt, fov, following, lines,
+        const snapshot = { version: 1, openMenu: menus.find(menu => menu.open)?.id ?? '', azimuth: view.az, altitude: view.alt, fov, following, lines,
             constellationArt: art, night: document.body.classList.contains('night'),
             limitingMagnitude: limit, skyBrightness: Number(dimmer.value), offsetMinutes: clock.offset(),
             selected: selected?.[0] ?? '', query: field('query').value,

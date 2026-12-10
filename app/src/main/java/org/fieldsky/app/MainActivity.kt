@@ -30,7 +30,15 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        if (!configFile.exists()) assets.open(configFile.name).use { configFile.writeBytes(it.readBytes()) }
+        // Upgrade installations still using the unedited first TOML defaults.
+        val oldDefaults = configFile.exists() && java.security.MessageDigest.getInstance("SHA-256")
+            .digest(configFile.readBytes()).joinToString("") { "%02x".format(it) } ==
+            "bad3be90577f1a5fd886128b83fa1a4fe35f1e385496468e89f4e7867d19c0a7"
+        if (!configFile.exists() || oldDefaults) {
+            val updated = java.io.File(filesDir, "default-config.tmp")
+            assets.open(configFile.name).use { updated.writeBytes(it.readBytes()) }
+            android.system.Os.rename(updated.path, configFile.path)
+        }
         web = WebView(this)
         web.setBackgroundColor(android.graphics.Color.BLACK)
         web.settings.apply {

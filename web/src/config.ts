@@ -71,4 +71,13 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
         used.add(item.id)
     }
 
+    // Keep each tool's editor next to its trigger when configured in a corner menu.
+    for(const [trigger,panel] of [['time-toggle','time-panel'],['place','panel']]){
+        const button=document.getElementById(trigger)!
+        if(button.closest('.corner'))button.after(document.getElementById(panel)!)
+    }
+    for(const menu of Array.from(document.querySelectorAll<HTMLDetailsElement>('.corner'))){
+        menu.hidden=!menu.querySelector('.menu-frame > :not([hidden]):not(#panel):not(#time-panel)')
+    }
+
 }

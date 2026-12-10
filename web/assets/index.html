@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>野外星图</title><link rel="stylesheet" href="style.css"></head>
 <body><main><canvas id="sky" aria-label="实时星图"></canvas><div id="plates" aria-hidden="true" hidden></div><canvas id="overlay" aria-hidden="true"></canvas>
 <header><strong data-text="appName">野外星图</strong></header>
-<div id="slot-top"><section id="search"><input id="query" type="search" placeholder="搜索天体名称或 HIP 编号" aria-label="搜索天体"><div id="results"></div></section></div>
+<details class="corner tools" name="corner-menu" id="tools-menu"><summary data-text="tools">工具</summary><div class="menu-frame" id="slot-top"><section id="search"><input id="query" type="search" placeholder="搜索天体名称或 HIP 编号" aria-label="搜索天体"><div id="results"></div></section></div></details>
 <div id="slot-floating"></div>
 <div class="controls"><div id="readout"><div id="slot-readout"><div id="star-filter">
 <button type="button" id="limit-toggle" aria-expanded="false" aria-controls="limit-panel"><span id="limit-label" data-text="limit">最暗可见星等</span> <span id="limit-value">3.0</span></button>
@@ -9,7 +9,8 @@
 </div><label id="dimmer"><span data-text="brightness">天空亮度</span><input type="range" id="brightness" min="0" max="100" step="1" value="48"></label><b id="target" data-text="freeView">自由观测</b><div id="coordinates"></div></div><small id="status" role="status"></small></div>
 
 <section id="time-panel" hidden><output id="clock-value"></output><label><span data-text="localTime">本地日期和时间</span><input id="date" type="datetime-local" min="1800-01-01T00:00" max="2050-12-31T23:59"></label><label><span data-text="scrub">时间轴</span><input id="timeline" type="range" min="-1200" max="1200" value="0" step="1"></label><div class="time-scale"><span data-hours data-text="earlier">20 小时前</span><span data-text="present">现在</span><span data-hours data-text="later">20 小时后</span></div><button id="live" data-text="live">回到现在</button></section>
-<footer id="slot-bottom"><button id="time-toggle" aria-controls="time-panel" aria-expanded="false" data-text="time">观测时间</button><button id="place" data-text="place">观测地点</button><button id="follow" data-text="follow">举机跟随</button><button id="night" aria-pressed="false" data-text="night">红光</button><button id="lines" aria-pressed="true" data-text="lines">星座线</button><button id="art" aria-pressed="false" data-text="art">星座插画</button></footer>
+
 </div>
+<details class="corner graphics" name="corner-menu" id="graphics-menu"><summary data-text="graphics">图形设置</summary><div class="menu-frame" id="slot-bottom"><button id="time-toggle" aria-controls="time-panel" aria-expanded="false" data-text="time">观测时间</button><button id="place" data-text="place">观测地点</button><button id="follow" data-text="follow">举机跟随</button><button id="night" aria-pressed="false" data-text="night">红光</button><button id="lines" aria-pressed="true" data-text="lines">星座线</button><button id="art" aria-pressed="false" data-text="art">星座插画</button></div></details>
 <div id="panel" hidden><form id="location"><h2 data-text="place">观测地点</h2><label><span data-text="lat">纬度（北纬为正）</span><input id="lat" type="number" min="-90" max="90" step="any" required></label><label><span data-text="lon">经度（东经为正）</span><input id="lon" type="number" min="-180" max="180" step="any" required></label><p id="gpsStatus" role="status"></p><button type="button" id="gps" data-text="gps">卫星定位</button><button type="submit" data-text="useSite">使用此地点</button></form></div>
 </main><script type="module" src="js/app.js"></script></body></html>
