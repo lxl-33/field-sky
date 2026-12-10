@@ -1,4 +1,4 @@
-const day = 86400000
+const minute = 60000
 
 export function observationClock(locale:string, redraw:()=>void) {
     const panel = document.getElementById('time-panel')!
@@ -9,27 +9,25 @@ export function observationClock(locale:string, redraw:()=>void) {
     const format = new Intl.DateTimeFormat(locale,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'})
     let epoch:number|null = null
     let base = 0
-    let dragging:number|null = null
-    const now = () => dragging ?? (epoch === null ? Date.now() : epoch + performance.now() - base)
+    const now = () => epoch === null ? Date.now() : epoch + performance.now() - base
     const earliest = +new Date(1800,0,1)
     const latest = +new Date(2051,0,1)-1
     const bounded = (ms:number) => Math.max(earliest,Math.min(latest,ms))
     const set = (ms:number|null) => {
         epoch = ms === null ? null : bounded(ms)
         base = performance.now()
-        dragging = null
-        strip.value = '0'
         redraw()
     }
     function refresh() {
         if(panel.hidden)return
         const d = new Date(now())
         output.textContent = format.format(d)
+        strip.value = String(Math.round((d.getTime()-Date.now())/minute))
+        strip.setAttribute('aria-valuetext',format.format(new Date(Date.now()+Number(strip.value)*minute)))
         if(document.activeElement !== date)
             date.value = new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
     }
     toggle.onclick = () => {
-        stopRepeat()
         panel.hidden = !panel.hidden
         toggle.setAttribute('aria-expanded',String(!panel.hidden))
         refresh()
@@ -38,75 +36,35 @@ export function observationClock(locale:string, redraw:()=>void) {
         const ms = new Date(date.value).getTime()
         if(date.validity.valid && Number.isFinite(ms)){set(ms);refresh()}
     }
-    let origin = 0
+    function selectOffset(){
+        const offset = Number(strip.value)*minute
+        set(offset === 0 ? null : Date.now()+offset)
+        refresh()
+    }
+    strip.oninput = selectOffset
     let pointer:number|null = null
-    let startX = 0
+    function scrub(x:number){
+        const rect = strip.getBoundingClientRect()
+        const fraction = (x-rect.left-8)/Math.max(1,rect.width-16)
+        const min = Number(strip.min), max = Number(strip.max)
+        strip.value = String(Math.round(min+(max-min)*fraction))
+        selectOffset()
+    }
     strip.onpointerdown = e => {
-        if(pointer !== null)return
+        if(pointer!==null || e.button!==0)return
         e.preventDefault()
-        origin = now()
-        dragging = origin
-        startX = e.clientX
+        strip.focus()
         pointer = e.pointerId
         strip.setPointerCapture(pointer)
+        scrub(e.clientX)
     }
-    strip.onpointermove = e => {
-        if(e.pointerId !== pointer)return
-        const fraction = (e.clientX-startX)/Math.max(1,strip.clientWidth)
-        dragging = bounded(origin + fraction*day)
-        strip.value = String(fraction*1440)
-        redraw()
+    strip.onpointermove = e => {if(e.pointerId===pointer)scrub(e.clientX)}
+    strip.onpointerup = e => {
+        if(e.pointerId===pointer){scrub(e.clientX);pointer=null}
     }
-    const finishDrag = (e:PointerEvent) => {
-        if(e.pointerId !== pointer)return
-        pointer = null
-        set(now())
+    strip.onlostpointercapture = strip.onpointercancel = e => {
+        if(e.pointerId===pointer)pointer=null
     }
-    strip.onpointerup = strip.onpointercancel = strip.onlostpointercapture = finishDrag
-    // Native keyboard and assistive-technology range increments are minutes.
-    strip.oninput = () => {
-        if(pointer === null)set(now() + Number(strip.value)*60000)
-    }
-    const step = document.getElementById('time-step') as HTMLSelectElement
-    const choices = ['1','10','60','360','1440']
-    const saved = localStorage.getItem('minutesPerStep')
-    if(saved && choices.includes(saved))step.value = saved
-    step.onchange = () => localStorage.setItem('minutesPerStep',step.value)
-    let timer = 0
-    let activePointer:number|null = null
-    function stopRepeat(){
-        window.clearTimeout(timer)
-        activePointer = null
-    }
-    for(const [id,sign] of [['backward',-1],['forward',1]] as const){
-        const button = document.getElementById(id)!
-        let repeated = false
-        const advance = () => {set(now()+sign*Number(step.value)*60000);refresh()}
-        button.onpointerdown = e => {
-            if(!e.isPrimary || e.button!==0)return
-            stopRepeat()
-            repeated = false
-            activePointer = e.pointerId
-            button.setPointerCapture(e.pointerId)
-            const repeat = () => {
-                if(activePointer!==e.pointerId || panel.hidden)return
-                repeated = true
-                advance()
-                timer = window.setTimeout(repeat,150)
-            }
-            timer = window.setTimeout(repeat,400)
-        }
-        button.onlostpointercapture = button.onpointerup = button.onpointercancel = e => {
-            if(activePointer===e.pointerId)stopRepeat()
-        }
-        button.oncontextmenu = e => e.preventDefault()
-        button.onclick = e => {
-            if(!repeated || e.detail===0)advance()
-            repeated = false
-        }
-    }
-    window.addEventListener('blur',stopRepeat)
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRepeat()})
     document.getElementById('live')!.onclick = () => {set(null);refresh()}
     return {now,refresh}
 }
