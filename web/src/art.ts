@@ -29,7 +29,7 @@ function curve(stroke:string):Point[] {
     return result
 }
 
-export function registerPanel({anchors,strokes}:Panel) {
+export function registration(anchors:Anchor[]) {
     // Interpolate on a common tangent plane so wrapping RA and polar fields
     // use precisely the same registration as equatorial fields.
     const vectors=anchors.map(a=>unit(a[3],a[4]))
@@ -39,10 +39,17 @@ export function registerPanel({anchors,strokes}:Panel) {
     const [a,b,c]=anchors
     const bx=b[1]-a[1],by=b[2]-a[2],cx=c[1]-a[1],cy=c[2]-a[2]
     const det=bx*cy-by*cx
-    function register([x,y]:Point):Point {
+    function ray([x,y]:Point) {
         const u=((x-a[1])*cy-(y-a[2])*cx)/det
         const v=(bx*(y-a[2])-by*(x-a[1]))/det
-        const [i,j,k]=tangent[0].map((p,n)=>p+u*(tangent[1][n]-p)+v*(tangent[2][n]-p))
+        return tangent[0].map((p,n)=>p+u*(tangent[1][n]-p)+v*(tangent[2][n]-p))
+    }
+    return {ray,center}
+}
+export function registerPanel({anchors,strokes}:Panel) {
+    const {ray,center}=registration(anchors)
+    function register(p:Point):Point {
+        const [i,j,k]=ray(p)
         return [Math.atan2(j,i)/rad,Math.atan2(k,Math.hypot(i,j))/rad]
     }
     const paths=strokes.map(s=>curve(s).map(register))

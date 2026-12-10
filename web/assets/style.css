@@ -22,3 +22,6 @@ footer button{min-height:48px;padding:4px 6px;font-size:14px;overflow-wrap:anywh
 #clock-value{display:block;margin-bottom:12px;font-variant-numeric:tabular-nums}
 #timeline{touch-action:none;accent-color:#9cb1b8}
 @media(max-width:420px){header{left:8px;right:8px}header strong{font-size:14px;letter-spacing:normal}}
+
+#plates{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:.74}
+#plates img{position:absolute;left:0;top:0;width:512px;height:512px;transform-origin:0 0;pointer-events:none;max-width:none}

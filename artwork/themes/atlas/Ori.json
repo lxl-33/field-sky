@@ -1,0 +1,15 @@
+{
+  "size": [1254, 1254],
+  "landmarks": [
+    [27989, 445, 369, "Betelgeuse · club-side shoulder"],
+    [25336, 692, 389, "Bellatrix · pelt-side shoulder"],
+    [26727, 497, 609, "Alnitak · left belt clasp"],
+    [26311, 572, 645, "Alnilam · middle belt clasp"],
+    [25930, 647, 677, "Mintaka · right belt clasp"],
+    [27366, 373, 1201, "Saiph · left sandal"],
+    [24436, 816, 1146, "Rigel · right sandal"],
+    [26207, 573, 222, "Meissa · forehead"],
+    [27913, 405, 37, "Raised club tip"],
+    [22449, 1033, 620, "Lion pelt"]
+  ]
+}

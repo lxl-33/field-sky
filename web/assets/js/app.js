@@ -1,3 +1,4 @@
+import { loadPlates } from './plates.js';
 import { artLayer } from './art.js';
 import { aboveGround, landscape } from './landscape.js';
 import { observationClock } from './clock.js';
@@ -31,7 +32,8 @@ applyBrightness();
 async function start() {
     const catalog = await (await fetch('catalog.json')).json();
     const figures = await (await fetch('art.json')).json();
-    const drawArt = artLayer(figures);
+    const plates = await loadPlates(el('plates'), catalog);
+    const drawArt = artLayer(figures.filter(f => !plates.ids.has(f.id)));
     const mode = await (await fetch('mode.json')).json();
     const constellationStars = new Set();
     for (const [a, b] of catalog.lines) {
@@ -39,6 +41,7 @@ async function start() {
         constellationStars.add('HIP ' + b);
     }
     const engine = mode.engine === 'stellarium' ? await loadEngine(sky, catalog, constellationStars) : null;
+    const background = engine ? null : sky.getContext('2d');
     const planets = engine?.planets ?? solarNames.map(([id, cn]) => [id, 0, 0, 0, cn, id]);
     const objects = [...planets, ...catalog.stars];
     let site = { lat: 0, lon: 0 }, view = { az: 180, alt: 14 }, fov = 64;
@@ -229,8 +232,15 @@ async function start() {
         const scene = landscape(view, fov, w, h);
         const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
         const daylight = clamp((sun.alt + 12) / 18, 0, 1);
-        if (!engine)
-            scene.atmosphere(pen, sun);
+        if (background) {
+            if (sky.width !== overlay.width || sky.height !== overlay.height) {
+                sky.width = overlay.width;
+                sky.height = overlay.height;
+            }
+            background.setTransform(dpr, 0, 0, dpr, 0, 0);
+            scene.atmosphere(background, sun);
+        }
+        plates.draw(art, frameAt, project, w, h, fov);
         if (art)
             drawArt(pen, frameAt, project, view, fov, w, h);
         const points = new Map();
