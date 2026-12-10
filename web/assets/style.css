@@ -28,8 +28,22 @@ footer button{min-height:48px;padding:4px 6px;font-size:14px;overflow-wrap:anywh
 
 .time-scale{display:flex;justify-content:space-between;direction:ltr;margin:-10px 0 12px;font-size:13px}
 
-html,body{background:transparent}
-main{opacity:var(--screen-opacity,1)}
+/* Blur only the sky beneath an interactive surface. Text stays opaque. */
+button,#query,#time-panel,#location,#limit-panel,#dimmer{
+    background-color:#101c25;
+    border:1px solid #475862;
+    border-radius:8px;
+}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+    button,#query,#time-panel,#location,#limit-panel,#dimmer{
+        background-color:rgba(16,28,37,var(--glass-opacity,.68));
+        -webkit-backdrop-filter:blur(var(--glass-blur,12px));
+        backdrop-filter:blur(var(--glass-blur,12px));
+    }
+}
+#dimmer{padding-inline:8px}
+#dimmer input,#limit-panel input,#timeline{background-color:transparent}
+button[aria-pressed=true]{border-color:#75949a}
 [hidden]{display:none!important}
 #slot-top{position:absolute;top:44px;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
 #slot-top>*{pointer-events:auto}

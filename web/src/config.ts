@@ -7,7 +7,7 @@ type Slot='top'|'readout'|'bottom'
 type Placement={id:string,xPercent:number,yPercent:number}
 export type Config={
     version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
-    screenOpacity:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
+    glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range,time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
     features:Record<string,{enabled:boolean,initial?:boolean}>,layout:Record<Slot,string[]>&{floating?:Placement[]},presets:Record<string,Preset>

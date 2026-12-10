@@ -20,7 +20,8 @@ async function start() {
     const save = (key, value) => { if (config.rememberPreferences)
         localStorage.setItem(key, value); };
     const root = document.documentElement.style;
-    root.setProperty('--screen-opacity', String(clamp(config.screenOpacity, 0, 1)));
+    root.setProperty('--glass-opacity', String(clamp(config.glassOpacity, 0, 1)));
+    root.setProperty('--glass-blur', clamp(config.glassBlurPx, 0, 40) + 'px');
     root.setProperty('--art-opacity', String(clamp(config.artOpacity, 0, 1)));
     const locale = language(config.language === 'auto' ? (window.FieldSky?.languages?.().split(',') ?? navigator.languages) : [config.language]);
     const msg = locale.messages;

@@ -6,13 +6,14 @@
     "layout": "top、readout、bottom 数组指定由上到下或由左到右的显示顺序。移动 ID 可换位置；移除 ID 仅隐藏入口。一个 ID 只放一次。也可以在 floating 加入 {\"id\":\"art\",\"xPercent\":85,\"yPercent\":65}，放在屏幕对应百分比位置。",
     "presets": "可添加任意数量的命名按钮。例如在 presets 加入 {\"south\":{\"label\":\"看南方\",\"azimuth\":180,\"altitude\":20,\"fov\":50}}，再将 south 加入 layout.bottom。可选 offsetMinutes 以系统时间为基准。",
     "theme": "active 取 entries 中的键。manifest 为包内主题文件，null 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。",
-    "opacity": "screenOpacity 是整屏不透明度，artOpacity 是插画层不透明度。0 为透明，1 为不透明。",
+    "opacity": "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度。0 为透明，1 为不透明。",
     "preferences": "rememberPreferences 为 true 时，已有地点、亮度、星等、红光和插画偏好优先于默认值；false 使用本文件默认值。"
   },
   "engine": "preview",
   "language": "auto",
   "rememberPreferences": true,
-  "screenOpacity": 0.8,
+  "glassOpacity": 0.68,
+  "glassBlurPx": 12,
   "artOpacity": 0.35,
   "theme": {
     "active": "classical",
