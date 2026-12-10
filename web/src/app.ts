@@ -1,3 +1,4 @@
+import {observationClock} from './clock.js'
 import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,search,validSite,wrap} from './sky.js'
 import {loadEngine,solarNames} from './engine.js'
 import {solarDirections} from './solar.js'
@@ -39,6 +40,7 @@ async function start() {
     const objects=[...planets,...catalog.stars]
     let site:Site={lat:0,lon:0}, view:Direction={az:180,alt:14}, fov=64
     let selected:Star|undefined, following=false, lines=true, dirty=true, lastTime=0
+    const clock=observationClock(locale.tag,()=>{lastTime=0;dirty=true})
     const magnitude=field('magnitude')
     const storedLimit=Number(localStorage.getItem('limitingMagnitude') ?? 3)
     let limit=storedLimit>=1&&storedLimit<=6?Math.round(storedLimit*10)/10:3
@@ -150,7 +152,8 @@ async function start() {
     function draw(now:number){
         if(document.hidden)return
         if(now-lastTime>=1000||lastTime===0){
-            const ms=Date.now(), frame=localFrame(site,ms)
+            clock.refresh()
+            const ms=clock.now(), frame=localFrame(site,ms)
             engine?.time(site,ms)
             for(const s of catalog.stars)directions.set(s[0],frame(s[1],s[2]))
             const solar=engine?null:solarDirections(site,ms)

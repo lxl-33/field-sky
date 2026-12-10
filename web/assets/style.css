@@ -11,3 +11,7 @@ main{filter:brightness(var(--intensity,.48))}
 #limit-panel{width:min(240px,75vw);background:#0b141b;padding:0 10px 8px;border-radius:8px}
 #limit-panel input{display:block;min-height:44px;margin:0;padding:0;accent-color:#9cb1b8}
 #limit-panel .scale{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+#time-panel{position:absolute;top:64px;right:12px;left:12px;max-width:370px;margin-left:auto;background:#0c171f;border:1px solid #33434b;border-radius:10px;padding:14px;max-height:calc(100% - 80px);overflow:auto}
+#clock-value{display:block;margin-bottom:12px;font-variant-numeric:tabular-nums}
+#timeline{touch-action:none;accent-color:#9cb1b8}
+@media(max-width:420px){header,footer{left:8px;right:8px;gap:4px}header button,footer button{padding:6px;font-size:14px}header strong{font-size:14px;letter-spacing:normal}}
