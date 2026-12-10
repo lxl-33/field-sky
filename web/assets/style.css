@@ -25,3 +25,9 @@ footer button{min-height:48px;padding:4px 6px;font-size:14px;overflow-wrap:anywh
 
 #plates{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:.35}
 #plates img{position:absolute;left:0;top:0;width:512px;height:512px;transform-origin:0 0;pointer-events:none;max-width:none}
+
+#time-steps{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:6px;align-items:end}
+#time-steps label{margin:0}
+#time-step{display:block;width:100%;min-height:48px;font:inherit;color:inherit;background:#0b141b;border:1px solid #33434b;border-radius:8px}
+#time-steps button{min-height:48px;padding:4px;touch-action:none;user-select:none}
+#step-help{display:block;margin:4px 0 10px}

@@ -1,4 +1,5 @@
 const english = {
+    timeStep: 'Step', minute: '1 minute', tenMinutes: '10 minutes', hour: '1 hour', sixHours: '6 hours', day: '1 day', backward: 'Backward', forward: 'Forward', holdStep: 'Tap once or hold to repeat',
     art: 'Sky art', time: 'Observing time', localTime: 'Local date and time', scrub: 'Drag through time · 24 hours per width', live: 'Back to now',
     limit: 'Faintest visible magnitude', fewer: 'brightest only', more: 'all catalog stars', filtered: 'Hidden by star filter', brightness: 'Brightness', appName: 'Field Sky', sky: 'Live sky map', place: 'Observing site',
     search: 'Search objects', placeholder: 'Search by name or HIP number',
@@ -14,6 +15,7 @@ const english = {
     azimuth: 'Azimuth', altitude: 'Altitude', below: 'Below the horizon', loadError: 'Could not load the sky map'
 };
 const chinese = {
+    timeStep: '每步', minute: '1 分钟', tenMinutes: '10 分钟', hour: '1 小时', sixHours: '6 小时', day: '1 天', backward: '后退', forward: '前进', holdStep: '点按一步，长按连续调整',
     art: '星座插画', time: '观测时间', localTime: '本地日期和时间', scrub: '左右拖动时间轴 · 一屏 24 小时', live: '回到现在',
     limit: '最暗可见星等', fewer: '仅最亮恒星', more: '全部恒星', filtered: '已被星等设置隐藏', brightness: '亮度', appName: '野外星图', sky: '实时星图', place: '观测地点', search: '搜索天体', placeholder: '搜索天体名称或 HIP 编号',
     freeView: '自由观测', follow: '举机跟随', night: '红光', lines: '星座线', lat: '纬度（北纬为正）', lon: '经度（东经为正）',
