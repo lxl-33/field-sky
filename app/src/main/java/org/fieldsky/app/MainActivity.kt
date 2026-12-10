@@ -31,7 +31,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         web = WebView(this)
-        web.setBackgroundColor(android.graphics.Color.BLACK)
+        web.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
