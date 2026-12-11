@@ -75,7 +75,7 @@ async function start() {
     let site:Site={lat:0,lon:0}, view:Direction={az:wrap(config.view.azimuth),alt:clamp(config.view.altitude,-90,90)}, fov=clamp(config.view.fov,config.view.minFov,config.view.maxFov)
     let selected:Star|undefined, following=false, lines=initial('lines'), dirty=true, lastTime=0
     const ground=config.features.ground
-    if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=20
+    if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
     const fadeDegrees=clamp(ground?.fadeDegrees??0,0,90)
     const equidistant=(config.view.projection??='fixed')==='fixed'
     let skyLight=clamp(Number(dimmer.value)/100,0,1)

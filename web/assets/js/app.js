@@ -80,7 +80,7 @@ async function start() {
     let selected, following = false, lines = initial('lines'), dirty = true, lastTime = 0;
     const ground = config.features.ground;
     if (ground && !Number.isFinite(ground.fadeDegrees))
-        ground.fadeDegrees = 20;
+        ground.fadeDegrees = 40;
     const fadeDegrees = clamp(ground?.fadeDegrees ?? 0, 0, 90);
     const equidistant = ((_a = config.view).projection ?? (_a.projection = 'fixed')) === 'fixed';
     let skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
