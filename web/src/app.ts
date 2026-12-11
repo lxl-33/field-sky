@@ -74,6 +74,9 @@ async function start() {
     const objects=[...planets,...catalog.stars]
     let site:Site={lat:0,lon:0}, view:Direction={az:wrap(config.view.azimuth),alt:clamp(config.view.altitude,-90,90)}, fov=clamp(config.view.fov,config.view.minFov,config.view.maxFov)
     let selected:Star|undefined, following=false, lines=initial('lines'), dirty=true, lastTime=0
+    const ground=config.features.ground
+    if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=20
+    const fadeDegrees=clamp(ground?.fadeDegrees??0,0,90)
     const equidistant=(config.view.projection??='fixed')==='fixed'
     let skyLight=clamp(Number(dimmer.value)/100,0,1)
     dimmer.oninput=()=>{
@@ -330,10 +333,12 @@ async function start() {
         }
         plates.draw(art,frameAt,project,w,h,fov,equidistant)
         if(art)drawArt(pen,frameAt,project,view,fov,w,h,equidistant)
+        const fade=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0
+        const groundOpacity=enabled('ground')?1-fade*fade*(3-2*fade):0
         const points=new Map<string,ReturnType<typeof project>>()
         for(const s of plotted){
             const direction=directions.get(s[0])!
-            if(enabled('ground')&&!aboveGround(direction))continue
+            if(groundOpacity===1&&!aboveGround(direction))continue
             pen.globalAlpha=s[0]==='Sun'?.35+.65*skyLight:s[0]==='Moon'?1:(1-daylight*skyLight)**2
             const p=project(direction)
             if(p.depth<=0||p.x< -50||p.x>w+50||p.y< -50||p.y>h+50)continue
@@ -355,8 +360,9 @@ async function start() {
         }
         pen.stroke()
         const horizon=project({az:view.az,alt:0}).y
-        if(enabled('ground'))scene.ground(pen,daylight)
-        if(enabled('ground')&&horizon<h){
+        pen.globalAlpha=groundOpacity
+        if(groundOpacity>0)scene.ground(pen,daylight)
+        if(groundOpacity>0&&horizon<h){
             // Ground-plane perspective references stay fixed to geographic bearings.
             pen.strokeStyle='#293735'
             pen.beginPath()
@@ -371,13 +377,15 @@ async function start() {
             }
             pen.stroke()
         }
+        pen.globalAlpha=1
         if(enabled('directions'))for(const [i,label] of [msg.north,msg.east,msg.south,msg.west].entries()){
             const p=project({az:i*90,alt:0});if(p.depth>.05){pen.fillStyle='#819e95';pen.fillText(label,p.x,p.y-5)}
         }
         const d=selected?directions.get(selected[0])!:view
         el('coordinates').textContent=msg.azimuth+' '+wrap(d.az).toFixed(1)+'° · '+msg.altitude+' '+d.alt.toFixed(1)+'°'+(selected&&d.alt<0?' · '+msg.below:'')
         if(selected&&!visible(selected))el('coordinates').textContent+=' · '+msg.filtered
-        if(selected&&(!enabled('ground')||aboveGround(d))){
+        if(selected&&(groundOpacity<1||aboveGround(d))){
+            pen.globalAlpha=aboveGround(d)?1:1-groundOpacity
             const p=project(d);pen.strokeStyle='#c59e61';pen.lineWidth=2
             if(p.depth>0&&p.x>20&&p.x<w-20&&p.y>20&&p.y<h-20){
                 pen.beginPath();pen.arc(p.x,p.y,12,0,Math.PI*2);pen.stroke()
@@ -387,6 +395,7 @@ async function start() {
                 pen.save();pen.translate(w/2+r*Math.cos(angle),h/2+r*Math.sin(angle));pen.rotate(angle)
                 pen.beginPath();pen.moveTo(-11,-8);pen.lineTo(0,0);pen.lineTo(-11,8);pen.stroke();pen.restore()
             }
+            pen.globalAlpha=1
             pen.lineWidth=1
         }
     }
