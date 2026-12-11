@@ -6,12 +6,14 @@ export function ridge(az) {
 export const aboveGround = (d) => d.alt > ridge(d.az);
 const mix = (a, b, t) => Math.round(a + (b - a) * t);
 const rgb = (a, b, t) => 'rgb(' + a.map((c, i) => mix(c, b[i], t)).join(',') + ')';
-export function landscape(view, fov, w, h) {
-    const focal = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
+export function landscape(view, fov, w, h, flat) {
+    const focal = flat ? Math.min(w, h) / (fov * rad) : Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
     const pitch = view.alt * rad, sin = Math.sin(pitch), cos = Math.cos(pitch);
-    const horizon = h / 2 + focal * Math.tan(pitch);
+    const horizon = h / 2 + focal * (flat ? pitch : Math.tan(pitch));
     function ray(x, y) {
         const right = (x - w / 2) / focal, up = (h / 2 - y) / focal;
+        if (flat)
+            return { az: view.az + right / rad, alt: view.alt + up / rad };
         const forward = cos - up * sin;
         return { az: view.az + Math.atan2(right, forward) / rad, alt: Math.atan2(sin + up * cos, Math.hypot(right, forward)) / rad };
     }

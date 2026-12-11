@@ -39,7 +39,14 @@ export function localFrame(site, utc) {
         return { az: wrap(Math.atan2(east, north) / rad), alt: Math.asin(clamp(up, -1, 1)) / rad };
     };
 }
-export function screenProject(view, roll, fov, w, h) {
+export function screenProject(view, roll, fov, w, h, flat = true) {
+    if (flat) {
+        const pixels = Math.min(w, h) / fov;
+        return (p) => {
+            const dx = wrap(p.az - view.az + 180) - 180, dy = view.alt - p.alt;
+            return { x: w / 2 + pixels * dx, y: h / 2 + pixels * dy, dx, dy, depth: 1 };
+        };
+    }
     const tilt = view.alt * rad, r = roll * rad, scale = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
     return (p) => {
         const delta = (p.az - view.az) * rad, alt = p.alt * rad;

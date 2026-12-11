@@ -40,7 +40,14 @@ export function localFrame(site:Site, utc:number) {
         return {az:wrap(Math.atan2(east,north)/rad),alt:Math.asin(clamp(up,-1,1))/rad}
     }
 }
-export function screenProject(view:Direction, roll:number, fov:number, w:number, h:number) {
+export function screenProject(view:Direction, roll:number, fov:number, w:number, h:number,flat=true) {
+    if(flat){
+        const pixels=Math.min(w,h)/fov
+        return (p:Direction)=>{
+            const dx=wrap(p.az-view.az+180)-180,dy=view.alt-p.alt
+            return {x:w/2+pixels*dx,y:h/2+pixels*dy,dx,dy,depth:1}
+        }
+    }
     const tilt=view.alt*rad, r=roll*rad, scale=Math.min(w,h)/(2*Math.tan(fov*rad/2))
     return (p:Direction) => {
         const delta=(p.az-view.az)*rad, alt=p.alt*rad
@@ -49,6 +56,6 @@ export function screenProject(view:Direction, roll:number, fov:number, w:number,
         const up=Math.sin(alt)*Math.cos(tilt)-flat*Math.sin(tilt)
         const depth=Math.sin(alt)*Math.sin(tilt)+flat*Math.cos(tilt)
         const x=right*Math.cos(r)+up*Math.sin(r), y=right*Math.sin(r)-up*Math.cos(r)
-        return {x:w/2+scale*x,y:h/2+scale*y,depth,dx:x,dy:y}
+        return {x:w/2+scale*x/Math.max(.001,depth),y:h/2+scale*y/Math.max(.001,depth),depth,dx:x,dy:y}
     }
 }

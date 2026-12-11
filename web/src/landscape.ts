@@ -7,12 +7,13 @@ export function ridge(az:number) {
 export const aboveGround=(d:Direction)=>d.alt>ridge(d.az)
 const mix=(a:number,b:number,t:number)=>Math.round(a+(b-a)*t)
 const rgb=(a:number[],b:number[],t:number)=>'rgb('+a.map((c,i)=>mix(c,b[i],t)).join(',')+')'
-export function landscape(view:Direction,fov:number,w:number,h:number) {
-    const focal=Math.min(w,h)/(2*Math.tan(fov*rad/2))
+export function landscape(view:Direction,fov:number,w:number,h:number,flat:boolean) {
+    const focal=flat?Math.min(w,h)/(fov*rad):Math.min(w,h)/(2*Math.tan(fov*rad/2))
     const pitch=view.alt*rad, sin=Math.sin(pitch),cos=Math.cos(pitch)
-    const horizon=h/2+focal*Math.tan(pitch)
+    const horizon=h/2+focal*(flat?pitch:Math.tan(pitch))
     function ray(x:number,y:number):Direction {
         const right=(x-w/2)/focal,up=(h/2-y)/focal
+        if(flat)return {az:view.az+right/rad,alt:view.alt+up/rad}
         const forward=cos-up*sin
         return {az:view.az+Math.atan2(right,forward)/rad,alt:Math.atan2(sin+up*cos,Math.hypot(right,forward))/rad}
     }

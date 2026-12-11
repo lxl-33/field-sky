@@ -15,6 +15,7 @@ theme = "active 取 entries 中的键。manifest 为包内主题文件，省略 
 opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度。0 为透明，1 为不透明。"
 preferences = "fieldsky.config.toml 同时保存配置和观测状态。rememberPreferences=true 时，界面操作写回本文件；false 时只读取配置。view、brightness.value、magnitude.value、observer、features 中的 initial 及 state 可直接编辑。./dev config get 导出，./dev config put 从标准输入导入并重启。"
 ai = "AI 接入建议采用自然语言到受限 JSON 动作的流程。模型只负责把用户请求解析为已登记的动作和参数，应用校验动作名、参数、范围及功能开关后调用本地实现；模型不得直接生成或执行 JavaScript、任意代码或 TOML。星群居中示例：解析为 {action=\"centerTarget\", targetId=\"summer_triangle\"}；应用从本地目标目录取得三颗主星的天球坐标，计算中心方向和合适视场角，更新 view，再渲染。未知目标或坐标缺失时应报告无法定位，不猜坐标。API 密钥应留在受控服务端，避免写入 APK、配置文件或日志。先定义协议与离线动作测试，再选模型服务。当前应用尚无 AI 客户端、目标目录或该动作，单改配置不会启用 AI。"
+projection = "view.projection 选 fixed 时按方位和高度等比例平移，天顶附近横向展开；perspective 为透视模式。"
 icons = "layout.icons.tools 和 layout.icons.graphics 分别控制工具和图形设置。visible 控制显示；bottomOffsetPx 指定相对左下角留白向上的像素数。也可同时设置 xPercent 和 yPercent（0–100），表示图标在安全区内可移动距离的百分比。拖动自动写入这两个字段，删除两者恢复左下定位。"
 
 
@@ -30,6 +31,7 @@ manifest = "themes/classical/theme.json"
 name = "线描"
 
 [view]
+projection = "fixed"
 azimuth = 180
 altitude = 14
 fov = 64
