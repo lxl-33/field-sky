@@ -72,7 +72,11 @@ main{
     --ui-bottom:calc(env(safe-area-inset-bottom) + var(--edge-y));
 }
 .corner{position:absolute;z-index:2;left:var(--ui-left);width:max-content;max-width:calc(100% - var(--ui-left) - var(--ui-right))}
-.tools{top:var(--ui-top)}
+.tools{
+    left:var(--tools-left,var(--ui-left));
+    top:var(--tools-top,auto);
+    bottom:var(--tools-bottom,calc(var(--ui-bottom) + 44px + 8px));
+}
 .graphics{bottom:var(--ui-bottom)}
 .corner summary{display:block;width:fit-content;cursor:pointer;padding:10px 14px;min-height:44px;border:1px solid #475862;border-radius:8px;background:#101c25}
 .corner summary::-webkit-details-marker{display:none}
@@ -86,3 +90,8 @@ main{
 header{left:auto;right:var(--ui-right);top:var(--ui-top);pointer-events:none}
 #readout{align-self:flex-end;text-align:end;max-width:calc(100% - 120px)}
 .controls{left:var(--ui-left);right:var(--ui-right);bottom:var(--ui-bottom)}
+
+.tools summary{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:#c6d1d5}
+.tools summary svg{filter:drop-shadow(0 1px 2px #000)}
+.tools summary::after,.tools[open] summary::after{content:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

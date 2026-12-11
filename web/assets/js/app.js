@@ -32,6 +32,13 @@ async function start() {
     };
     const number = (key, fallback) => typeof state[key] === 'number' && Number.isFinite(state[key]) ? Number(state[key]) : fallback;
     const root = document.documentElement.style;
+    const { toolsXPercent, toolsYPercent } = config.layout;
+    if (typeof toolsXPercent === 'number' && Number.isFinite(toolsXPercent))
+        root.setProperty('--tools-left', `calc(env(safe-area-inset-left) + (100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) * ${clamp(toolsXPercent, 0, 100) / 100})`);
+    if (typeof toolsYPercent === 'number' && Number.isFinite(toolsYPercent)) {
+        root.setProperty('--tools-top', `calc(env(safe-area-inset-top) + (100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * ${clamp(toolsYPercent, 0, 100) / 100})`);
+        root.setProperty('--tools-bottom', 'auto');
+    }
     const inset = config.layout.edgeInsetPx;
     root.setProperty('--edge-inset', clamp(typeof inset === 'number' && Number.isFinite(inset) ? inset : 28, 0, 64) + 'px');
     root.setProperty('--glass-opacity', String(clamp(config.glassOpacity, 0, 1)));
