@@ -20,14 +20,15 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:stri
         image.alt=''
         image.hidden=true
         layer.append(image)
-        return {corners,image,url:base+plate.image}
+        return {id:plate.id,corners,image,url:base+plate.image}
     })
     return {
         ids:new Set(plates.map(p=>p.id)),
-        draw(visible:boolean,frame:(ra:number,dec:number)=>Direction,project:ReturnType<typeof screenProject>,w:number,h:number,fov:number,equidistant:boolean){
+        draw(visible:boolean,frame:(ra:number,dec:number)=>Direction,project:ReturnType<typeof screenProject>,w:number,h:number,fov:number,equidistant:boolean,only?:string){
             layer.hidden=!visible
             if(!visible)return
-            for(const {corners,image,url} of pictures){
+            for(const {id,corners,image,url} of pictures){
+                if(only&&id!==only){image.hidden=true;continue}
                 const scale=Math.min(w,h)/(2*Math.tan(fov*rad/2))
                 // Keep ray lengths so homogeneous coordinates vary linearly across the plate.
                 const [o,u,v]=corners.map(c=>{

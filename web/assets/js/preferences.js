@@ -13,7 +13,7 @@ export function importPreferences(c, s) {
         if (typeof value === 'number' && Number.isFinite(value))
             range.value = clamp(value, range.min, range.max);
     }
-    for (const [key, id] of [['lines', 'lines'], ['night', 'night'], ['constellationArt', 'art']]) {
+    for (const [key, id] of [['lines', 'lines'], ['night', 'night'], ['constellationArt', 'art'], ['centerArt', 'centerArt'], ['boundaries', 'boundaries']]) {
         const value = s[key];
         if (c.features[id] && typeof value === 'boolean')
             c.features[id].initial = value;

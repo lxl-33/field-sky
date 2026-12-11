@@ -1,3 +1,4 @@
+import {constellationMap} from './boundaries.js'
 import {importPreferences} from './preferences.js'
 import {configureMenuIcons} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
@@ -57,6 +58,7 @@ async function start() {
     const dimmer=field('brightness')
     rangeInput(dimmer,config.brightness,null)
     const catalog:Catalog=await (await fetch('catalog.json')).json()
+    const regions=await constellationMap()
     const figures:Figure[]=await (await fetch('art.json')).json()
     const plates=await loadPlates(el('plates'),catalog,enabled('art')?config.theme.entries[config.theme.active].manifest:null)
     const drawArt=artLayer(figures.filter(f=>!plates.ids.has(f.id)))
@@ -179,14 +181,6 @@ async function start() {
     el('night').onclick=()=>night(!document.body.classList.contains('night'))
     el('lines').setAttribute('aria-pressed',String(lines))
     el('lines').onclick=()=>{lines=!lines;el('lines').setAttribute('aria-pressed',String(lines));updateVisibility()}
-    let art=initial('art')
-    const artButton=el('art')
-    artButton.setAttribute('aria-pressed',String(art))
-    artButton.onclick=()=>{
-        art=!art
-        artButton.setAttribute('aria-pressed',String(art))
-        dirty=true
-    }
     applyLayout(config,p=>{
         if([p.azimuth,p.altitude].some(Number.isFinite))track(false)
         if(Number.isFinite(p.azimuth))view.az=wrap(p.azimuth!)
@@ -194,6 +188,35 @@ async function start() {
         if(Number.isFinite(p.fov))fov=clamp(p.fov!,config.view.minFov,config.view.maxFov)
         if(enabled('time')&&Number.isFinite(p.offsetMinutes))clock.setOffset(p.offsetMinutes!)
         dirty=true
+    })
+    let centerArt=initial('centerArt')&&enabled('art')
+    let art=initial('art')&&!centerArt
+    let boundaries=initial('boundaries')
+    function reflectLayers(){
+        el('art').setAttribute('aria-pressed',String(art))
+        el('centerArt').setAttribute('aria-pressed',String(centerArt))
+        el('boundaries').setAttribute('aria-pressed',String(boundaries))
+        dirty=true
+    }
+    el('art').onclick=()=>{art=!art;centerArt=false;reflectLayers()}
+    el('centerArt').onclick=()=>{centerArt=!centerArt;art=false;reflectLayers()}
+    el('boundaries').onclick=()=>{boundaries=!boundaries;reflectLayers()}
+    reflectLayers()
+    const entry=el('constellations')
+    const panel=el('constellation-panel')
+    entry.after(panel)
+    for(const id of ['lines','art','centerArt','boundaries'])
+        el(id).hidden=!enabled(id)||(id==='centerArt'&&!enabled('art'))
+    function showLayers(open:boolean){
+        panel.hidden=!open
+        entry.setAttribute('aria-expanded',String(open))
+        entry.parentElement!.classList.toggle('show-layers',open)
+        if(open)el('constellation-back').focus()
+    }
+    entry.onclick=()=>showLayers(true)
+    el('constellation-back').onclick=()=>{showLayers(false);entry.focus()}
+    entry.closest('details')?.addEventListener('toggle',event=>{
+        if(!(event.target as HTMLDetailsElement).open)showLayers(false)
     })
     const title=locale.name
     field('query').oninput=()=>{
@@ -267,7 +290,7 @@ async function start() {
     function flushState(){
         if(!config.rememberPreferences&&!migrating)return
         const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,
-            constellationArt:art,night:document.body.classList.contains('night'),
+            constellationArt:art,centerArt,boundaries,night:document.body.classList.contains('night'),
             limitingMagnitude:limit,skyBrightness:Number(dimmer.value),offsetMinutes:clock.offset(),
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
@@ -336,8 +359,11 @@ async function start() {
                 background.fillRect(0,0,w,h)
             }
         }
-        plates.draw(art,frameAt,project,w,h,fov,equidistant)
-        if(art)drawArt(pen,frameAt,project,view,fov,w,h,equidistant)
+        const only=centerArt?regions.at(view,frameAt):undefined
+        const showArt=art||!!only
+        plates.draw(showArt,frameAt,project,w,h,fov,equidistant,only)
+        if(showArt)drawArt(pen,frameAt,project,view,fov,w,h,equidistant,only)
+        if(boundaries)regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov)
         const fade=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0
         const groundOpacity=enabled('ground')?1-maxTransparency*fade*fade*(3-2*fade):0
         const points=new Map<string,ReturnType<typeof project>>()

@@ -18,15 +18,19 @@ export async function loadPlates(layer, catalog, manifest) {
         image.alt = '';
         image.hidden = true;
         layer.append(image);
-        return { corners, image, url: base + plate.image };
+        return { id: plate.id, corners, image, url: base + plate.image };
     });
     return {
         ids: new Set(plates.map(p => p.id)),
-        draw(visible, frame, project, w, h, fov, equidistant) {
+        draw(visible, frame, project, w, h, fov, equidistant, only) {
             layer.hidden = !visible;
             if (!visible)
                 return;
-            for (const { corners, image, url } of pictures) {
+            for (const { id, corners, image, url } of pictures) {
+                if (only && id !== only) {
+                    image.hidden = true;
+                    continue;
+                }
                 const scale = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
                 // Keep ray lengths so homogeneous coordinates vary linearly across the plate.
                 const [o, u, v] = corners.map(c => {

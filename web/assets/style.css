@@ -95,3 +95,9 @@ header{left:auto;right:var(--ui-right);top:var(--ui-top);pointer-events:none}
 .tools summary svg{filter:drop-shadow(0 1px 2px #000)}
 .tools summary::after,.tools[open] summary::after{content:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.show-layers > :not(#constellation-panel){display:none!important}
+#constellation-panel{display:grid;gap:6px;pointer-events:auto}
+#constellation-panel button{text-align:start}
+#constellation-panel [aria-pressed=true]::after{content:"✓";float:right;color:#9ddad2}
+#constellation-back::before{content:"‹  "}
+#constellations::after{content:"›";float:right}

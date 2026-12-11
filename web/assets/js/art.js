@@ -51,8 +51,8 @@ export function registerPanel({ anchors, strokes }) {
     return { paths, radius, register, center: [Math.atan2(center[1], center[0]) / rad, Math.asin(center[2]) / rad] };
 }
 export function artLayer(figures) {
-    const panels = figures.flatMap(f => f.panels.map(registerPanel));
-    return (ctx, frame, project, view, fov, w, h, equidistant) => {
+    const panels = figures.flatMap(f => f.panels.map(panel => ({ ...registerPanel(panel), id: f.id })));
+    return (ctx, frame, project, view, fov, w, h, equidistant, only) => {
         const viewRadius = Math.atan(Math.hypot(w, h) / Math.min(w, h) * Math.tan(fov * rad / 2));
         const forward = unit(view.az, view.alt);
         ctx.save();
@@ -63,6 +63,8 @@ export function artLayer(figures) {
         ctx.lineCap = 'round';
         ctx.beginPath();
         for (const panel of panels) {
+            if (only && panel.id !== only)
+                continue;
             const d = frame(...panel.center);
             if (!equidistant && dot(forward, unit(d.az, d.alt)) < Math.cos(Math.min(Math.PI, viewRadius + panel.radius)))
                 continue;

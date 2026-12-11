@@ -36,8 +36,19 @@ export function rangeInput(input, r, saved) {
     return Number(input.value);
 }
 export function applyLayout(c, activate) {
+    var _a, _b;
     const ids = { search: 'search', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night',
-        lines: 'lines', art: 'art', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
+        constellations: 'constellations', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
+    if (!c.features.constellations && [...c.layout.top, ...c.layout.bottom, ...c.layout.readout, ...(c.layout.floating ?? []).map(item => item.id)].some(id => id === 'lines' || id === 'art')) {
+        c.features.constellations = { enabled: true };
+        (_a = c.features).centerArt ?? (_a.centerArt = { enabled: true, initial: false });
+        (_b = c.features).boundaries ?? (_b.boundaries = { enabled: true, initial: false });
+        const migrate = (id) => id === 'lines' || id === 'art' ? 'constellations' : id;
+        for (const slot of ['top', 'bottom', 'readout'])
+            c.layout[slot] = Array.from(new Set(c.layout[slot].map(migrate)));
+        for (const item of c.layout.floating ?? [])
+            item.id = migrate(item.id);
+    }
     const controls = new Map();
     for (const [key, id] of Object.entries(ids)) {
         const node = document.getElementById(id);
