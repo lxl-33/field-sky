@@ -464,7 +464,7 @@ async function start() {
         }
         const only = centerArt ? regions.at(view, frameAt) : undefined;
         const showArt = art || !!only;
-        plates.draw(showArt, frameAt, project, w, h, fov, equidistant, only);
+        plates.draw(showArt, frameAt, project, view, w, h, fov, equidistant, only);
         if (showArt)
             drawArt(pen, frameAt, project, view, fov, w, h, equidistant, only);
         if (boundaries)

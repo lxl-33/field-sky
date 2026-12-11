@@ -12,33 +12,50 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:stri
             const star=stars.get('HIP '+hip)!
             return [hip,x,y,star[1],star[2]]
         }))
-        const corners=([[0,0],[1,0],[0,1]] as [number,number][]).map(uv=>{
+        function coordinate(uv:[number,number]){
             const v=ray(uv)
             return {length:Math.hypot(...v),ra:Math.atan2(v[1],v[0])/rad,dec:Math.atan2(v[2],Math.hypot(v[0],v[1]))/rad}
-        })
+        }
+        const center=coordinate([.5,.5])
+        const corners=[coordinate([0,0]),coordinate([1,0]),coordinate([0,1])]
         const image=document.createElement('img')
         image.alt=''
         image.hidden=true
         layer.append(image)
-        return {id:plate.id,corners,image,url:base+plate.image}
+        return {id:plate.id,center,corners,image,url:base+plate.image}
     })
     return {
         ids:new Set(plates.map(p=>p.id)),
-        draw(visible:boolean,frame:(ra:number,dec:number)=>Direction,project:ReturnType<typeof screenProject>,w:number,h:number,fov:number,equidistant:boolean,only?:string){
+        draw(visible:boolean,frame:(ra:number,dec:number)=>Direction,project:ReturnType<typeof screenProject>,view:Direction,w:number,h:number,fov:number,equidistant:boolean,only?:string){
             layer.hidden=!visible
             if(!visible)return
-            for(const {id,corners,image,url} of pictures){
+            for(const {id,center,corners,image,url} of pictures){
                 if(only&&id!==only){image.hidden=true;continue}
+                const origin=frame(center.ra,center.dec)
+                const anchor=project(origin)
+                // Project each plate in its own tangent frame. Its corners can straddle
+                // the antipode of the camera, where screen coordinates wrap abruptly.
+                if(anchor.depth<=0){image.hidden=true;continue}
+                const local=screenProject(origin,0,fov,w,h,true)
+                const back=local(view)
+                const rotation=Math.hypot(back.dx,back.dy)<1e-9?0:
+                    Math.atan2(-anchor.dy,-anchor.dx)-Math.atan2(back.dy,back.dx)
+                const cos=Math.cos(rotation),sin=Math.sin(rotation)
                 const scale=Math.min(w,h)/(2*Math.tan(fov*rad/2))
                 // Keep ray lengths so homogeneous coordinates vary linearly across the plate.
                 const [o,u,v]=corners.map(c=>{
-                    const p=project(frame(c.ra,c.dec))
-                    if(equidistant)return [p.x,p.y,1]
+                    const direction=frame(c.ra,c.dec)
+                    if(equidistant){
+                        const point=local(direction)
+                        const x=point.x-w/2,y=point.y-h/2
+                        return [anchor.x+cos*x-sin*y,anchor.y+sin*x+cos*y,1]
+                    }
+                    const p=project(direction)
                     const depth=p.depth*c.length
                     return [w/2*depth+scale*p.dx*c.length,h/2*depth+scale*p.dy*c.length,depth]
                 })
                 const quad=[o,u,v,u.map((n,i)=>n+v[i]-o[i])]
-                image.hidden=quad.every(p=>p[2]<=0)||quad.every(p=>p[0]<0)||quad.every(p=>p[1]<0)
+                image.hidden=quad.some(p=>p[2]<=0)||quad.every(p=>p[0]<0)||quad.every(p=>p[1]<0)
                     ||quad.every(p=>p[0]>w*p[2])||quad.every(p=>p[1]>h*p[2])
                 if(image.hidden)continue
                 if(!image.hasAttribute('src'))image.src=url

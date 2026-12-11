@@ -380,7 +380,7 @@ async function start() {
         }
         const only=centerArt?regions.at(view,frameAt):undefined
         const showArt=art||!!only
-        plates.draw(showArt,frameAt,project,w,h,fov,equidistant,only)
+        plates.draw(showArt,frameAt,project,view,w,h,fov,equidistant,only)
         if(showArt)drawArt(pen,frameAt,project,view,fov,w,h,equidistant,only)
         if(boundaries)regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov)
         const fade=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0

@@ -60,7 +60,7 @@ export function artLayer(figures:Figure[]) {
     const panels=figures.flatMap(f=>f.panels.map(panel=>({...registerPanel(panel),id:f.id})))
     return (ctx:CanvasRenderingContext2D,frame:(ra:number,dec:number)=>Direction,
             project:ReturnType<typeof screenProject>,view:Direction,fov:number,w:number,h:number,equidistant:boolean,only?:string)=>{
-        const viewRadius=Math.atan(Math.hypot(w,h)/Math.min(w,h)*Math.tan(fov*rad/2))
+        const viewRadius=equidistant?Math.hypot(w,h)*fov*rad/(2*Math.min(w,h)):Math.atan(Math.hypot(w,h)/Math.min(w,h)*Math.tan(fov*rad/2))
         const forward=unit(view.az,view.alt)
         ctx.save()
         ctx.strokeStyle='#a5c1ca'
@@ -71,14 +71,14 @@ export function artLayer(figures:Figure[]) {
         for(const panel of panels){
             if(only&&panel.id!==only)continue
             const d=frame(...panel.center)
-            if(!equidistant&&dot(forward,unit(d.az,d.alt))<Math.cos(Math.min(Math.PI,viewRadius+panel.radius)))continue
+            if(dot(forward,unit(d.az,d.alt))<Math.cos(Math.min(Math.PI,viewRadius+panel.radius)))continue
             for(const path of panel.paths){
-                let started=false,previous=0
+                let previous:ReturnType<typeof project>|undefined
                 for(const star of path){
                     const point=project(frame(...star))
-                    if(point.depth<.02){started=false;continue}
-                    if(started&&(!equidistant||Math.abs(point.x-previous)<Math.min(w,h)*180/fov))ctx.lineTo(point.x,point.y);else ctx.moveTo(point.x,point.y)
-                    previous=point.x;started=true
+                    if(point.depth<.02){previous=undefined;continue}
+                    if(previous&&(!equidistant||Math.hypot(point.x-previous.x,point.y-previous.y)<Math.min(w,h)*180/fov))ctx.lineTo(point.x,point.y);else ctx.moveTo(point.x,point.y)
+                    previous=point
                 }
             }
         }
