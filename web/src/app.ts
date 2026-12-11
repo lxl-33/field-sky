@@ -99,6 +99,14 @@ async function start() {
         engine?.limitMagnitude(limit,lines)
         dirty=true
     }
+    function centerOn(star:Star){
+        const direction=directions.get(star[0])
+        if(!direction)return
+        if(following)track(false)
+        view={az:direction.az,alt:direction.alt}
+        fov=clamp(Math.min(fov,32),config.view.minFov,config.view.maxFov)
+        dirty=true
+    }
     updateVisibility()
     magnitude.oninput=()=>{
         limit=Number(magnitude.value)
@@ -185,7 +193,7 @@ async function start() {
         const q=field('query').value
         for(const s of search(objects,q)){
             const b=document.createElement('button');b.textContent=title(s)+(s[0]!==title(s)?' · '+s[0]:'')
-            b.onclick=()=>{selected=s;engine?.select(s[0]);results.replaceChildren();field('query').value='';field('query').blur()
+            b.onclick=()=>{selected=s;centerOn(s);engine?.select(s[0]);results.replaceChildren();field('query').value='';field('query').blur()
                 el('target-name').textContent=title(s);dirty=true}
             results.append(b)
         }
@@ -211,7 +219,7 @@ async function start() {
     if(enabled('follow')&&state.following===true)track(true)
     if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
     selected=objects.find(star=>star[0]===state.selected)
-    if(selected){engine?.select(selected[0]);el('target-name').textContent=title(selected)}
+    if(selected){centerOn(selected);engine?.select(selected[0]);el('target-name').textContent=title(selected)}
     if(enabled('search')&&typeof state.query==='string'){
         field('query').value=state.query
         field('query').dispatchEvent(new Event('input'))
