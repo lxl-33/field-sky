@@ -49,6 +49,6 @@ export function screenProject(view:Direction, roll:number, fov:number, w:number,
         const up=Math.sin(alt)*Math.cos(tilt)-flat*Math.sin(tilt)
         const depth=Math.sin(alt)*Math.sin(tilt)+flat*Math.cos(tilt)
         const x=right*Math.cos(r)+up*Math.sin(r), y=right*Math.sin(r)-up*Math.cos(r)
-        return {x:w/2+scale*x/Math.max(.001,depth),y:h/2+scale*y/Math.max(.001,depth),depth,dx:x,dy:y}
+        return {x:w/2+scale*x,y:h/2+scale*y,depth,dx:x,dy:y}
     }
 }
