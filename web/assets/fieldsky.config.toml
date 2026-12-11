@@ -122,7 +122,7 @@ description = "方位与高度读数"
 
 [features.target]
 enabled = true
-description = "当前选中天体名称"
+description = "显示选中天体名称和观测模式；启用 follow 后，点击模式可在自由观测与举机跟随之间切换"
 
 [features.atmosphere]
 enabled = true

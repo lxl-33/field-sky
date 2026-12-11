@@ -135,15 +135,19 @@ async function start() {
     window.addEventListener('fix', e => { if (!el('panel').hidden)
         setSite(e.detail); });
     window.addEventListener('gpsStatus', e => el('gpsStatus').textContent = msg[e.detail.key] ?? msg.manual);
+    const mode = el('view-mode');
+    mode.disabled = !enabled('follow');
     let previousPoseTime = 0;
     const track = (enabled) => {
         following = enabled && !!window.FieldSky;
         window.FieldSky?.follow(following);
         el('follow').setAttribute('aria-pressed', String(following));
+        mode.textContent = following ? msg.follow : msg.freeView;
+        mode.setAttribute('aria-pressed', String(following));
         previousPoseTime = 0;
         dirty = true;
     };
-    el('follow').onclick = () => { track(!following); if (!window.FieldSky)
+    mode.onclick = el('follow').onclick = () => { track(!following); if (!window.FieldSky)
         report(msg.drag); };
     window.addEventListener('unavailable', () => { track(false); report(msg.noSensor); });
     window.addEventListener('pose', e => {
@@ -214,7 +218,7 @@ async function start() {
                 results.replaceChildren();
                 field('query').value = '';
                 field('query').blur();
-                el('target').textContent = title(s);
+                el('target-name').textContent = title(s);
                 dirty = true;
             };
             results.append(b);
@@ -251,7 +255,7 @@ async function start() {
     selected = objects.find(star => star[0] === state.selected);
     if (selected) {
         engine?.select(selected[0]);
-        el('target').textContent = title(selected);
+        el('target-name').textContent = title(selected);
     }
     if (enabled('search') && typeof state.query === 'string') {
         field('query').value = state.query;

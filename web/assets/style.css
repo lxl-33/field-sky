@@ -57,6 +57,7 @@ button[aria-pressed=true]{border-color:#75949a}
 #slot-top>*{pointer-events:auto}
 #search{position:static;width:100%}
 #slot-readout button,#slot-readout input,#slot-readout #search{pointer-events:auto}
+#view-mode{pointer-events:auto;background:transparent;border:0;font-weight:bold;padding:4px 0 4px 8px}
 #slot-readout #target,#slot-readout #coordinates{display:block}
 
 #slot-floating{position:absolute;inset:8px;pointer-events:none}

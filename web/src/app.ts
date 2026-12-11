@@ -116,15 +116,19 @@ async function start() {
     el('gps').onclick=()=>{if(window.FieldSky)window.FieldSky.gps();else el('gpsStatus').textContent=msg.manual}
     window.addEventListener('fix',e=>{if(!el('panel').hidden)setSite((e as CustomEvent<Site>).detail)})
     window.addEventListener('gpsStatus',e=>el('gpsStatus').textContent=msg[(e as CustomEvent).detail.key as MessageKey] ?? msg.manual)
+    const mode=el<HTMLButtonElement>('view-mode')
+    mode.disabled=!enabled('follow')
     let previousPoseTime=0
     const track=(enabled:boolean)=>{
         following=enabled&&!!window.FieldSky
         window.FieldSky?.follow(following)
         el('follow').setAttribute('aria-pressed',String(following))
+        mode.textContent=following?msg.follow:msg.freeView
+        mode.setAttribute('aria-pressed',String(following))
         previousPoseTime=0
         dirty=true
     }
-    el('follow').onclick=()=>{track(!following);if(!window.FieldSky)report(msg.drag)}
+    mode.onclick=el('follow').onclick=()=>{track(!following);if(!window.FieldSky)report(msg.drag)}
     window.addEventListener('unavailable',()=>{track(false);report(msg.noSensor)})
     window.addEventListener('pose',e=>{
         if(!following)return
@@ -177,7 +181,7 @@ async function start() {
         for(const s of search(objects,q)){
             const b=document.createElement('button');b.textContent=title(s)+(s[0]!==title(s)?' · '+s[0]:'')
             b.onclick=()=>{selected=s;engine?.select(s[0]);results.replaceChildren();field('query').value='';field('query').blur()
-                el('target').textContent=title(s);dirty=true}
+                el('target-name').textContent=title(s);dirty=true}
             results.append(b)
         }
         if(q.trim()&&!results.children.length)results.textContent=msg.noResults
@@ -202,7 +206,7 @@ async function start() {
     if(enabled('follow')&&state.following===true)track(true)
     if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
     selected=objects.find(star=>star[0]===state.selected)
-    if(selected){engine?.select(selected[0]);el('target').textContent=title(selected)}
+    if(selected){engine?.select(selected[0]);el('target-name').textContent=title(selected)}
     if(enabled('search')&&typeof state.query==='string'){
         field('query').value=state.query
         field('query').dispatchEvent(new Event('input'))
