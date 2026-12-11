@@ -33,6 +33,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         // Upgrade installations still using unedited earlier TOML defaults.
         val oldDefaults = configFile.exists() && java.security.MessageDigest.getInstance("SHA-256")
             .digest(configFile.readBytes()).joinToString("") { "%02x".format(it) } in setOf(
+            "adf7ad8e7416a776efec89fabb99f750e877aad8c7f39ba94671435d1545ba59",
             "5541c74476087edeefe9684d002f5ac5a492118c0dba83e2b58e101c2d406da6",
             "bad3be90577f1a5fd886128b83fa1a4fe35f1e385496468e89f4e7867d19c0a7",
             "440c66b5ea9620ed7a3db34f7d4d979de4296fda84d181e78bdbd5fe19e5b9e9",
