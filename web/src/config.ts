@@ -40,7 +40,7 @@ export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
 }
 export function applyLayout(c:Config,activate:(preset:Preset)=>void){
     const ids:Record<string,string>={search:'search',time:'time-toggle',location:'place',follow:'follow',night:'night',
-        constellations:'constellations',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
+        constellations:'constellations',terrain:'terrain-control',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
     if(!c.features.constellations&&[...c.layout.top,...c.layout.bottom,...c.layout.readout,...(c.layout.floating??[]).map(item=>item.id)].some(id=>id==='lines'||id==='art')){
         c.features.constellations={enabled:true}
         c.features.centerArt??={enabled:true,initial:false}
@@ -50,11 +50,15 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
             c.layout[slot]=Array.from(new Set(c.layout[slot].map(migrate)))
         for(const item of c.layout.floating??[])item.id=migrate(item.id)
     }
+    if(c.features.ground&&!c.features.terrain&&c.layout.bottom.includes('constellations')&&!c.layout.bottom.includes('terrain')){
+        c.features.terrain={enabled:true}
+        c.layout.bottom.push('terrain')
+    }
     const controls=new Map<string,HTMLElement>()
     for(const [key,id] of Object.entries(ids)){
         const node=document.getElementById(id)!
         node.hidden=true
-        if(c.features[key]?.enabled)controls.set(key,node)
+        if(c.features[key]?.enabled&&(key!=='terrain'||c.features.ground?.enabled))controls.set(key,node)
     }
     for(const [key,preset] of Object.entries(c.presets)){
         if(key in ids || typeof preset.label!=='string')throw Error('presets.'+key)

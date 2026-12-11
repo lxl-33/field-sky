@@ -38,7 +38,7 @@ export function rangeInput(input, r, saved) {
 export function applyLayout(c, activate) {
     var _a, _b;
     const ids = { search: 'search', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night',
-        constellations: 'constellations', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
+        constellations: 'constellations', terrain: 'terrain-control', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
     if (!c.features.constellations && [...c.layout.top, ...c.layout.bottom, ...c.layout.readout, ...(c.layout.floating ?? []).map(item => item.id)].some(id => id === 'lines' || id === 'art')) {
         c.features.constellations = { enabled: true };
         (_a = c.features).centerArt ?? (_a.centerArt = { enabled: true, initial: false });
@@ -49,11 +49,15 @@ export function applyLayout(c, activate) {
         for (const item of c.layout.floating ?? [])
             item.id = migrate(item.id);
     }
+    if (c.features.ground && !c.features.terrain && c.layout.bottom.includes('constellations') && !c.layout.bottom.includes('terrain')) {
+        c.features.terrain = { enabled: true };
+        c.layout.bottom.push('terrain');
+    }
     const controls = new Map();
     for (const [key, id] of Object.entries(ids)) {
         const node = document.getElementById(id);
         node.hidden = true;
-        if (c.features[key]?.enabled)
+        if (c.features[key]?.enabled && (key !== 'terrain' || c.features.ground?.enabled))
             controls.set(key, node);
     }
     for (const [key, preset] of Object.entries(c.presets)) {

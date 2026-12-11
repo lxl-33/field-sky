@@ -101,3 +101,5 @@ header{left:auto;right:var(--ui-right);top:var(--ui-top);pointer-events:none}
 #constellation-panel [aria-pressed=true]::after{content:"✓";float:right;color:#9ddad2}
 #constellation-back::before{content:"‹  "}
 #constellations::after{content:"›";float:right}
+#terrain-control{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding-inline-start:12px;pointer-events:auto}
+#terrain{font:inherit;color:inherit;background:#0b141b;border:1px solid #33434b;border-radius:8px;padding:8px;min-height:44px}

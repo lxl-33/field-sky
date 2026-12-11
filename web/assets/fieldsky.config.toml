@@ -148,6 +148,10 @@ description = "显示选中天体名称和观测模式；启用 follow 后，点
 enabled = true
 description = "昼夜天空与日出日落辉光"
 
+[features.terrain]
+enabled = true
+description = "地景选择器，布局 ID 为 terrain，选项写入 features.ground.terrain。"
+
 [features.ground]
 enabled = true
 terrain = "alpine"
@@ -167,7 +171,7 @@ description = "天体名称标签"
 edgeInsetPx = 28
 top = [ "search", "time", "location", "follow" ]
 readout = [ "target", "coordinates" ]
-bottom = [ "magnitude", "brightness", "night", "constellations" ]
+bottom = [ "magnitude", "brightness", "night", "constellations", "terrain" ]
 floating = []
 
 [layout.icons.tools]

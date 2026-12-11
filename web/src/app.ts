@@ -5,7 +5,7 @@ import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,loadConfig,rangeInput} from './config.js'
 import {loadPlates} from './plates.js'
 import {artLayer,Figure} from './art.js'
-import {loadTerrain} from './terrain.js'
+import {loadTerrain,Terrain} from './terrain.js'
 import {landscape} from './landscape.js'
 import {observationClock} from './clock.js'
 import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,search,validSite,wrap} from './sky.js'
@@ -80,7 +80,7 @@ async function start() {
     const ground=config.features.ground
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
     if(ground&&!['alpine','dunes','valley'].includes(ground.terrain??''))ground.terrain='alpine'
-    const drawGround=ground?.enabled?await loadTerrain(ground.terrain!).catch(error=>{console.error(error);return null}):null
+    let drawGround=ground?.enabled?await loadTerrain(ground.terrain!).catch(error=>{console.error(error);return null}):null
     if(ground&&!Number.isFinite(ground.maxTransparency))ground.maxTransparency=0.9
     const maxTransparency=clamp(ground?.maxTransparency??0.9,0,1)
     const fadeDegrees=clamp(ground?.fadeDegrees??0,0,90)
@@ -189,6 +189,25 @@ async function start() {
         if(enabled('time')&&Number.isFinite(p.offsetMinutes))clock.setOffset(p.offsetMinutes!)
         dirty=true
     })
+    const terrain=el<HTMLSelectElement>('terrain')
+    if(ground?.enabled){
+        terrain.value=ground.terrain!
+        terrain.onchange=async()=>{
+            const choice=terrain.value as Terrain
+            terrain.disabled=true
+            try{
+                drawGround=await loadTerrain(choice)
+                ground.terrain=choice
+                dirty=true
+                flushState()
+            }catch{
+                terrain.value=ground.terrain!
+                report(msg.terrainError)
+            }finally{
+                terrain.disabled=false
+            }
+        }
+    }
     let centerArt=initial('centerArt')&&enabled('art')
     let art=initial('art')&&!centerArt
     let boundaries=initial('boundaries')
@@ -295,7 +314,7 @@ async function start() {
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
             ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
-        const signature=JSON.stringify([snapshot,config.layout.icons])
+        const signature=JSON.stringify([snapshot,config.layout.icons,ground?.terrain])
         if(signature===lastSnapshot)return
         if(config.rememberPreferences)importPreferences(config,snapshot)
         const value=stringify(config)

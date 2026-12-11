@@ -86,7 +86,7 @@ async function start() {
         ground.fadeDegrees = 40;
     if (ground && !['alpine', 'dunes', 'valley'].includes(ground.terrain ?? ''))
         ground.terrain = 'alpine';
-    const drawGround = ground?.enabled ? await loadTerrain(ground.terrain).catch(error => { console.error(error); return null; }) : null;
+    let drawGround = ground?.enabled ? await loadTerrain(ground.terrain).catch(error => { console.error(error); return null; }) : null;
     if (ground && !Number.isFinite(ground.maxTransparency))
         ground.maxTransparency = 0.9;
     const maxTransparency = clamp(ground?.maxTransparency ?? 0.9, 0, 1);
@@ -220,6 +220,27 @@ async function start() {
             clock.setOffset(p.offsetMinutes);
         dirty = true;
     });
+    const terrain = el('terrain');
+    if (ground?.enabled) {
+        terrain.value = ground.terrain;
+        terrain.onchange = async () => {
+            const choice = terrain.value;
+            terrain.disabled = true;
+            try {
+                drawGround = await loadTerrain(choice);
+                ground.terrain = choice;
+                dirty = true;
+                flushState();
+            }
+            catch {
+                terrain.value = ground.terrain;
+                report(msg.terrainError);
+            }
+            finally {
+                terrain.disabled = false;
+            }
+        };
+    }
     let centerArt = initial('centerArt') && enabled('art');
     let art = initial('art') && !centerArt;
     let boundaries = initial('boundaries');
@@ -356,7 +377,7 @@ async function start() {
             selected: selected?.[0] ?? '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const signature = JSON.stringify([snapshot, config.layout.icons]);
+        const signature = JSON.stringify([snapshot, config.layout.icons, ground?.terrain]);
         if (signature === lastSnapshot)
             return;
         if (config.rememberPreferences)
