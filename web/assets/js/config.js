@@ -1,11 +1,17 @@
 import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export async function loadConfig() {
-    const c = parse(await (await fetch('fieldsky.config.toml')).text());
+    const defaults = await (await fetch('fieldsky.config.toml')).text();
+    const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
+    if (!window.FieldSky && !stored) {
+        localStorage.removeItem('fieldsky.config.toml');
+        localStorage.setItem('fieldsky.config.source', defaults);
+    }
+    const c = parse(stored ?? defaults);
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);
-    if (c.version !== 1 || !['preview', 'stellarium'].includes(c.engine))
+    if (![1, 2].includes(c.version) || !['preview', 'stellarium'].includes(c.engine))
         throw Error('fieldsky.config.toml: version / engine');
     if (!Object.prototype.hasOwnProperty.call(c.theme.entries, c.theme.active))
         throw Error('theme.active');
@@ -80,6 +86,7 @@ export function applyLayout(c, activate) {
             button.after(document.getElementById(panel));
     }
     for (const menu of Array.from(document.querySelectorAll('.corner'))) {
-        menu.hidden = !menu.querySelector('.menu-frame > :not([hidden]):not(#panel):not(#time-panel)');
+        const icon = menu.id === 'tools-menu' ? 'tools' : 'graphics';
+        menu.hidden = c.layout.icons?.[icon]?.visible === false || !menu.querySelector('.menu-frame > :not([hidden]):not(#panel):not(#time-panel)');
     }
 }

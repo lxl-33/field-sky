@@ -75,9 +75,9 @@ main{
 .tools{
     left:var(--tools-left,var(--ui-left));
     top:var(--tools-top,auto);
-    bottom:var(--tools-bottom,calc(var(--ui-bottom) + 44px + 8px));
+    bottom:var(--tools-bottom,calc(var(--ui-bottom) + var(--icon-offset,52px)));
 }
-.graphics{bottom:var(--ui-bottom)}
+.graphics{bottom:calc(var(--ui-bottom) + var(--icon-offset,0px))}
 .corner summary{display:block;width:fit-content;cursor:pointer;padding:10px 14px;min-height:44px;border:1px solid #475862;border-radius:8px;background:#101c25}
 .corner summary::-webkit-details-marker{display:none}
 .corner summary::after{content:" ▾"}

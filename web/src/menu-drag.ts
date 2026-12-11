@@ -1,26 +1,27 @@
 import {clamp} from './sky.js'
 
-export function enableMenuDrag(menus:HTMLDetailsElement[],state:Record<string,unknown>,save:()=>void){
+import type {Icons} from './preferences.js'
+
+export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,draggable:boolean,save:()=>void){
     const bounds=document.createElement('div')
     bounds.className='menu-drag-bounds'
     menus[0].parentElement!.append(bounds)
-    const positions:Record<string,{x:number,y:number}>={}
     for(const menu of menus){
         const handle=menu.querySelector('summary')!
         const panel=menu.querySelector<HTMLElement>('.menu-frame')!
-        const key=menu.id+'-position'
-        const saved=state[key] as Partial<{x:number,y:number}>|null
-        if(saved&&typeof saved.x==='number'&&Number.isFinite(saved.x)&&typeof saved.y==='number'&&Number.isFinite(saved.y))
-            positions[key]={x:clamp(saved.x,0,1),y:clamp(saved.y,0,1)}
+        const id=menu.id==='tools-menu'?'tools':'graphics'
+        const icon=icons[id]??={visible:true,bottomOffsetPx:id==='tools'?52:0}
+        if(typeof icon.bottomOffsetPx==='number'&&Number.isFinite(icon.bottomOffsetPx)&&!menu.style.top)
+            menu.style.setProperty('--icon-offset',icon.bottomOffsetPx+'px')
         let drag:{id:number,x:number,y:number,left:number,top:number,moved:boolean}|undefined
         let suppressClick=false
         function layout(){
             if(menu.hidden)return
             const area=bounds.getBoundingClientRect()
-            const position=positions[key]
-            if(position){
-                menu.style.left=area.left-bounds.parentElement!.getBoundingClientRect().left+position.x*Math.max(0,area.width-handle.offsetWidth)+'px'
-                menu.style.top=area.top-bounds.parentElement!.getBoundingClientRect().top+position.y*Math.max(0,area.height-handle.offsetHeight)+'px'
+            const {xPercent,yPercent}=icon
+            if(typeof xPercent==='number'&&Number.isFinite(xPercent)&&typeof yPercent==='number'&&Number.isFinite(yPercent)){
+                menu.style.left=area.left-bounds.parentElement!.getBoundingClientRect().left+clamp(xPercent,0,100)/100*Math.max(0,area.width-handle.offsetWidth)+'px'
+                menu.style.top=area.top-bounds.parentElement!.getBoundingClientRect().top+clamp(yPercent,0,100)/100*Math.max(0,area.height-handle.offsetHeight)+'px'
                 menu.style.bottom='auto'
             }
             const rect=handle.getBoundingClientRect()
@@ -32,6 +33,9 @@ export function enableMenuDrag(menus:HTMLDetailsElement[],state:Record<string,un
             panel.style.bottom=below>=above?'auto':'calc(100% + 4px)'
             panel.style.maxHeight=Math.max(0,Math.max(above,below)-4)+'px'
         }
+        new ResizeObserver(layout).observe(bounds)
+        layout()
+        if(!draggable)continue
         handle.classList.add('draggable-menu-handle')
         handle.addEventListener('pointerdown',event=>{
             if(!event.isPrimary||event.button!==0||drag)return
@@ -46,10 +50,8 @@ export function enableMenuDrag(menus:HTMLDetailsElement[],state:Record<string,un
             if(!drag.moved&&Math.hypot(dx,dy)<6)return
             drag.moved=true
             const area=bounds.getBoundingClientRect()
-            positions[key]={
-                x:clamp((drag.left+dx-area.left)/Math.max(1,area.width-handle.offsetWidth),0,1),
-                y:clamp((drag.top+dy-area.top)/Math.max(1,area.height-handle.offsetHeight),0,1)
-            }
+            icon.xPercent=100*clamp((drag.left+dx-area.left)/Math.max(1,area.width-handle.offsetWidth),0,1)
+            icon.yPercent=100*clamp((drag.top+dy-area.top)/Math.max(1,area.height-handle.offsetHeight),0,1)
             layout()
         })
         handle.addEventListener('lostpointercapture',event=>{
@@ -62,8 +64,5 @@ export function enableMenuDrag(menus:HTMLDetailsElement[],state:Record<string,un
             if(suppressClick&&event.detail>0)event.preventDefault()
             suppressClick=false
         })
-        new ResizeObserver(layout).observe(bounds)
-        layout()
     }
-    return positions
 }

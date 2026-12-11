@@ -1,4 +1,5 @@
 """Transfer FieldSky TOML documents to and from a debuggable Android install."""
+import json
 import math
 from pathlib import Path
 import subprocess
@@ -13,13 +14,23 @@ package = "org.fieldsky.app"
 path = f"files/fieldsky.{kind}.toml"
 if kind not in {"config", "state"} or action not in {"get", "put"}:
     sys.exit("usage: ./dev {config|state} {get|put}")
+def read_remote(name):
+    return subprocess.check_output(["adb", "shell", "-T", "run-as", package, "cat", name])
+
+def translate(config, **kwargs):
+    script = Path(__file__).with_name("state-config.mjs")
+    return subprocess.check_output(["node", str(script)], input=json.dumps({"config": config.decode(), **kwargs}).encode())
+
+config_path = "files/fieldsky.config.toml"
+current = read_remote(config_path) if kind == "state" else None
+unified = current is not None and tomllib.loads(current.decode()).get("version") == 2
 if action == "get":
-    subprocess.run(["adb", "shell", "-T", "run-as", package, "cat", path], check=True)
+    sys.stdout.buffer.write(translate(current) if unified else read_remote(path))
 else:
     data = sys.stdin.buffer.read()
     doc = tomllib.loads(data.decode())
-    if doc.get("version") != 1:
-        sys.exit("expected version = 1")
+    if doc.get("version") not in ((1, 2) if kind == "config" else (1,)):
+        sys.exit("unsupported TOML version")
     if kind == "config":
         defaults = tomllib.loads(Path("web/assets/fieldsky.config.toml").read_text())
         def check(value, sample, name):
@@ -27,7 +38,7 @@ else:
                 if name in {"guide", "features", "presets", "theme.entries"}:
                     return
                 for key in sample:
-                    if key == "guide" or (name == "layout" and key in {"floating", "edgeInsetPx"}):
+                    if key in {"guide", "state"} or (name == "layout" and key in {"icons", "floating", "edgeInsetPx", "toolsXPercent", "toolsYPercent"}):
                         continue
                     if key not in value:
                         sys.exit(f"missing {name}.{key}")
@@ -38,6 +49,20 @@ else:
             elif type(value) is not type(sample):
                 sys.exit(f"invalid type: {name}")
         check(doc, defaults, "")
+        icons = doc["layout"].get("icons", {})
+        if not isinstance(icons, dict):
+            sys.exit("expected layout.icons table")
+        for name, icon in icons.items():
+            if not isinstance(icon, dict) or type(icon.get("visible", True)) is not bool:
+                sys.exit(f"invalid layout.icons.{name}")
+            if ("xPercent" in icon) != ("yPercent" in icon):
+                sys.exit(f"layout.icons.{name}: specify both xPercent and yPercent")
+            for axis in ("xPercent", "yPercent", "bottomOffsetPx"):
+                if axis not in icon:
+                    continue
+                value = icon[axis]
+                if type(value) not in (int, float) or not math.isfinite(value) or value < 0 or (axis != "bottomOffsetPx" and value > 100):
+                    sys.exit(f"invalid layout.icons.{name}.{axis}")
         if doc["theme"]["active"] not in doc["theme"]["entries"]:
             sys.exit("unknown theme.active")
         if doc["engine"] not in ("preview", "stellarium"):
@@ -54,6 +79,9 @@ else:
         if not isinstance(site, dict) or not all(type(site.get(k)) in (int, float)
                 and abs(site[k]) <= maximum for k, maximum in (("lat", 90), ("lon", 180))):
             sys.exit("invalid observer")
+    if unified:
+        path = config_path
+        data = translate(current, update=data.decode())
     temporary = path + "." + uuid.uuid4().hex
     subprocess.run(["adb", "shell", "-T", "run-as", package, "tee", temporary],
                    input=data, stdout=subprocess.DEVNULL, check=True)

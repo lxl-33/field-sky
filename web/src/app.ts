@@ -1,4 +1,5 @@
-import {enableMenuDrag} from './menu-drag.js'
+import {importPreferences} from './preferences.js'
+import {configureMenuIcons} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,loadConfig,rangeInput} from './config.js'
 import {loadPlates} from './plates.js'
@@ -9,7 +10,7 @@ import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,search,va
 import {loadEngine,solarNames} from './engine.js'
 import {solarDirections} from './solar.js'
 import {language, MessageKey} from './i18n.js'
-declare global {interface Window {FieldSky?:{configure(settings:string):void;readState():string;writeState(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
+declare global {interface Window {FieldSky?:{configure(settings:string):void;readState():string;writeConfig(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const sky=el<HTMLCanvasElement>('sky'),overlay=el<HTMLCanvasElement>('overlay')
 const pen=overlay.getContext('2d')!
@@ -21,14 +22,13 @@ async function start() {
     const initial=(id:string)=>enabled(id)&&config.features[id].initial===true
     const bridge=window.FieldSky
     bridge?.configure(JSON.stringify(config.native))
-    const raw=bridge?bridge.readState():localStorage.getItem('fieldsky.state.toml')
-    const state=raw&&config.rememberPreferences?parse(raw):{}
-    const read=(key:string)=>{
-        if(!config.rememberPreferences)return null
-        if(!raw)return localStorage.getItem(key)
-        const value=state[key]
-        return value==null?null:typeof value==='object'?JSON.stringify(value):String(value)
+    let migrating=config.version===1||(!bridge&&!localStorage.getItem('fieldsky.config.toml')&&!!localStorage.getItem('fieldsky.state.toml'))
+    if(migrating&&config.rememberPreferences){
+        const legacy=bridge?bridge.readState():localStorage.getItem('fieldsky.state.toml')
+        if(legacy)importPreferences(config,parse(legacy))
     }
+    config.version=2
+    const state=config.state??={}
     const number=(key:string,fallback:number)=>typeof state[key]==='number'&&Number.isFinite(state[key])?Number(state[key]):fallback
     const root=document.documentElement.style
     const {toolsXPercent,toolsYPercent}=config.layout
@@ -54,7 +54,7 @@ async function start() {
     field('query').placeholder=msg.placeholder
     field('query').setAttribute('aria-label',msg.search)
     const dimmer=field('brightness')
-    rangeInput(dimmer,config.brightness,read('skyBrightness'))
+    rangeInput(dimmer,config.brightness,null)
     const catalog:Catalog=await (await fetch('catalog.json')).json()
     const figures:Figure[]=await (await fetch('art.json')).json()
     const plates=await loadPlates(el('plates'),catalog,enabled('art')?config.theme.entries[config.theme.active].manifest:null)
@@ -72,8 +72,8 @@ async function start() {
     const background=skyField.getContext('2d')!
     const planets:Star[]=engine?.planets??solarNames.map(([id,cn])=>[id,0,0,0,cn,id])
     const objects=[...planets,...catalog.stars]
-    let site:Site={lat:0,lon:0}, view:Direction={az:wrap(number('azimuth',config.view.azimuth)),alt:clamp(number('altitude',config.view.altitude),-90,90)}, fov=clamp(number('fov',config.view.fov),config.view.minFov,config.view.maxFov)
-    let selected:Star|undefined, following=false, lines=enabled('lines')&&(typeof state.lines==='boolean'?state.lines:initial('lines')), dirty=true, lastTime=0
+    let site:Site={lat:0,lon:0}, view:Direction={az:wrap(config.view.azimuth),alt:clamp(config.view.altitude,-90,90)}, fov=clamp(config.view.fov,config.view.minFov,config.view.maxFov)
+    let selected:Star|undefined, following=false, lines=initial('lines'), dirty=true, lastTime=0
     let skyLight=clamp(Number(dimmer.value)/100,0,1)
     dimmer.oninput=()=>{
         skyLight=clamp(Number(dimmer.value)/100,0,1)
@@ -81,7 +81,7 @@ async function start() {
     }
     const clock=observationClock(locale.tag,config.time,()=>{lastTime=0;dirty=true})
     const magnitude=field('magnitude')
-    let limit=rangeInput(magnitude,config.magnitude,read('limitingMagnitude'))
+    let limit=rangeInput(magnitude,config.magnitude,null)
     el('min-mag').textContent=magnitude.min
     el('max-mag').textContent=magnitude.max
     const limitValue=el('limit-value')
@@ -113,9 +113,7 @@ async function start() {
         el('panel').hidden=true; el('place').textContent=s.lat.toFixed(2)+'°, '+s.lon.toFixed(2)+'°'
         lastTime=0;dirty=true
     }
-    let saved:Site|null=null
-    try{saved=JSON.parse(read('observer')||'null')}catch{}
-    const observer=saved??config.observer
+    const observer=config.observer
     if(validSite(observer))setSite(observer);else el('panel').hidden=!enabled('location')
     el('gps').hidden=!enabled('gps')
     el('place').onclick=()=>{field('lat').value=String(site.lat);field('lon').value=String(site.lon);el('panel').hidden=false}
@@ -161,11 +159,11 @@ async function start() {
         window.FieldSky?.setNightMode?.(on)
         dirty=true
     }
-    night(enabled('night')&&(read('night')===null?initial('night'):read('night')==='true'))
+    night(initial('night'))
     el('night').onclick=()=>night(!document.body.classList.contains('night'))
     el('lines').setAttribute('aria-pressed',String(lines))
     el('lines').onclick=()=>{lines=!lines;el('lines').setAttribute('aria-pressed',String(lines));updateVisibility()}
-    let art=enabled('art')&&(read('constellationArt')===null?initial('art'):read('constellationArt')==='true')
+    let art=initial('art')
     const artButton=el('art')
     artButton.setAttribute('aria-pressed',String(art))
     artButton.onclick=()=>{
@@ -239,20 +237,27 @@ async function start() {
     }
     document.addEventListener('pointerdown',closeMenu)
     document.addEventListener('keydown',closeMenu)
-    const menuPositions=enabled('menuDrag')?enableMenuDrag(menus,state,flushState):{}
-    let lastState=raw
+    configureMenuIcons(menus,config.layout.icons??={},enabled('menuDrag'),flushState)
+    let lastSnapshot=''
     function flushState(){
-        const snapshot={...menuPositions,version:1,openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,
+        if(!config.rememberPreferences&&!migrating)return
+        const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,
             constellationArt:art,night:document.body.classList.contains('night'),
             limitingMagnitude:limit,skyBrightness:Number(dimmer.value),offsetMinutes:clock.offset(),
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
             ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
-        const value=stringify(snapshot)
-        if(value===lastState)return
-        if(bridge)bridge.writeState(value)
-        else localStorage.setItem('fieldsky.state.toml',value)
-        lastState=value
+        const signature=JSON.stringify([snapshot,config.layout.icons])
+        if(signature===lastSnapshot)return
+        if(config.rememberPreferences)importPreferences(config,snapshot)
+        const value=stringify(config)
+        if(bridge)bridge.writeConfig(value)
+        else {
+            localStorage.setItem('fieldsky.config.toml',value)
+            localStorage.removeItem('fieldsky.state.toml')
+        }
+        lastSnapshot=signature
+        migrating=false
     }
     flushState()
     setInterval(flushState,500)

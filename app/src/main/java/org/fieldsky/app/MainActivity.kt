@@ -33,6 +33,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         // Upgrade installations still using unedited earlier TOML defaults.
         val oldDefaults = configFile.exists() && java.security.MessageDigest.getInstance("SHA-256")
             .digest(configFile.readBytes()).joinToString("") { "%02x".format(it) } in setOf(
+            "b1fd54ca489aa0ee31ae007922b1e3a133bf11d550ff49e9b4381ca914073aad",
             "adf7ad8e7416a776efec89fabb99f750e877aad8c7f39ba94671435d1545ba59",
             "5541c74476087edeefe9684d002f5ac5a492118c0dba83e2b58e101c2d406da6",
             "bad3be90577f1a5fd886128b83fa1a4fe35f1e385496468e89f4e7867d19c0a7",
@@ -41,7 +42,9 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         )
         if (!configFile.exists() || oldDefaults) {
             val updated = java.io.File(filesDir, "default-config.tmp")
-            assets.open(configFile.name).use { updated.writeBytes(it.readBytes()) }
+            val defaults = assets.open(configFile.name).bufferedReader().use { it.readText() }
+            // Route an existing installation through the one-time legacy state import.
+            updated.writeText(if (oldDefaults) defaults.replaceFirst("version = 2", "version = 1") else defaults)
             android.system.Os.rename(updated.path, configFile.path)
         }
         web = WebView(this)
@@ -89,10 +92,11 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         @JavascriptInterface fun configure(settings: String) { nativeSettings = JSONObject(settings) }
         @JavascriptInterface fun readState(): String = try { stateFile.readFully().toString(Charsets.UTF_8) }
             catch (_: java.io.FileNotFoundException) { "" }
-        @JavascriptInterface fun writeState(value: String) {
-            val stream = stateFile.startWrite()
-            try { stream.write(value.toByteArray()); stateFile.finishWrite(stream) }
-            catch (e: java.io.IOException) { stateFile.failWrite(stream); throw e }
+        @JavascriptInterface fun writeConfig(value: String) {
+            val file = android.util.AtomicFile(configFile)
+            val stream = file.startWrite()
+            try { stream.write(value.toByteArray()); file.finishWrite(stream); if (stateFile.baseFile.exists()) stateFile.delete() }
+            catch (e: java.io.IOException) { file.failWrite(stream); throw e }
         }
         @JavascriptInterface fun setNightMode(enabled: Boolean) = runOnUiThread {
             val params = window.attributes

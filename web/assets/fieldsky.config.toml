@@ -1,4 +1,4 @@
-version = 1
+version = 2
 engine = "preview"
 language = "auto"
 rememberPreferences = true
@@ -13,7 +13,9 @@ layout = "top 是工具菜单，bottom 是图形设置菜单；默认工具图�
 presets = "可添加任意数量的命名按钮。例如添加 [presets.south] 表并设置 label、azimuth、altitude 和 fov，再将 south 加入 layout.top。可选 offsetMinutes 以系统时间为基准。"
 theme = "active 取 entries 中的键。manifest 为包内主题文件，省略 manifest 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。"
 opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度。0 为透明，1 为不透明。"
-preferences = "rememberPreferences 控制启动时是否恢复 fieldsky.state.toml。./dev state get 导出当前状态，./dev state put 从标准输入读取状态并重启应用。"
+preferences = "fieldsky.config.toml 同时保存配置和观测状态。rememberPreferences=true 时，界面操作写回本文件；false 时只读取配置。view、brightness.value、magnitude.value、observer、features 中的 initial 及 state 可直接编辑。./dev config get 导出，./dev config put 从标准输入导入并重启。"
+icons = "layout.icons.tools 和 layout.icons.graphics 分别控制工具和图形设置。visible 控制显示；bottomOffsetPx 指定相对左下角留白向上的像素数。也可同时设置 xPercent 和 yPercent（0–100），表示图标在安全区内可移动距离的百分比。拖动自动写入这两个字段，删除两者恢复左下定位。"
+
 
 [theme]
 active = "classical"
@@ -146,5 +148,22 @@ top = [ "search", "time", "location", "follow" ]
 readout = [ "target", "coordinates" ]
 bottom = [ "magnitude", "brightness", "night", "lines", "art" ]
 floating = []
+
+[layout.icons.tools]
+visible = true
+bottomOffsetPx = 52
+
+[layout.icons.graphics]
+visible = true
+bottomOffsetPx = 0
+
+[state]
+following = false
+openMenu = ""
+query = ""
+selected = ""
+offsetMinutes = 0
+time-panel = false
+limit-panel = false
 
 [presets]

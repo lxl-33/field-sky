@@ -1,4 +1,5 @@
-import { enableMenuDrag } from './menu-drag.js';
+import { importPreferences } from './preferences.js';
+import { configureMenuIcons } from './menu-drag.js';
 import { parse, stringify } from './vendor/smol-toml/index.js';
 import { applyLayout, loadConfig, rangeInput } from './config.js';
 import { loadPlates } from './plates.js';
@@ -15,21 +16,20 @@ const pen = overlay.getContext('2d');
 const field = (id) => el(id);
 const report = (text) => el('status').textContent = text;
 async function start() {
+    var _a;
     const config = await loadConfig();
     const enabled = (id) => config.features[id]?.enabled === true;
     const initial = (id) => enabled(id) && config.features[id].initial === true;
     const bridge = window.FieldSky;
     bridge?.configure(JSON.stringify(config.native));
-    const raw = bridge ? bridge.readState() : localStorage.getItem('fieldsky.state.toml');
-    const state = raw && config.rememberPreferences ? parse(raw) : {};
-    const read = (key) => {
-        if (!config.rememberPreferences)
-            return null;
-        if (!raw)
-            return localStorage.getItem(key);
-        const value = state[key];
-        return value == null ? null : typeof value === 'object' ? JSON.stringify(value) : String(value);
-    };
+    let migrating = config.version === 1 || (!bridge && !localStorage.getItem('fieldsky.config.toml') && !!localStorage.getItem('fieldsky.state.toml'));
+    if (migrating && config.rememberPreferences) {
+        const legacy = bridge ? bridge.readState() : localStorage.getItem('fieldsky.state.toml');
+        if (legacy)
+            importPreferences(config, parse(legacy));
+    }
+    config.version = 2;
+    const state = config.state ?? (config.state = {});
     const number = (key, fallback) => typeof state[key] === 'number' && Number.isFinite(state[key]) ? Number(state[key]) : fallback;
     const root = document.documentElement.style;
     const { toolsXPercent, toolsYPercent } = config.layout;
@@ -55,7 +55,7 @@ async function start() {
     field('query').placeholder = msg.placeholder;
     field('query').setAttribute('aria-label', msg.search);
     const dimmer = field('brightness');
-    rangeInput(dimmer, config.brightness, read('skyBrightness'));
+    rangeInput(dimmer, config.brightness, null);
     const catalog = await (await fetch('catalog.json')).json();
     const figures = await (await fetch('art.json')).json();
     const plates = await loadPlates(el('plates'), catalog, enabled('art') ? config.theme.entries[config.theme.active].manifest : null);
@@ -76,8 +76,8 @@ async function start() {
     const background = skyField.getContext('2d');
     const planets = engine?.planets ?? solarNames.map(([id, cn]) => [id, 0, 0, 0, cn, id]);
     const objects = [...planets, ...catalog.stars];
-    let site = { lat: 0, lon: 0 }, view = { az: wrap(number('azimuth', config.view.azimuth)), alt: clamp(number('altitude', config.view.altitude), -90, 90) }, fov = clamp(number('fov', config.view.fov), config.view.minFov, config.view.maxFov);
-    let selected, following = false, lines = enabled('lines') && (typeof state.lines === 'boolean' ? state.lines : initial('lines')), dirty = true, lastTime = 0;
+    let site = { lat: 0, lon: 0 }, view = { az: wrap(config.view.azimuth), alt: clamp(config.view.altitude, -90, 90) }, fov = clamp(config.view.fov, config.view.minFov, config.view.maxFov);
+    let selected, following = false, lines = initial('lines'), dirty = true, lastTime = 0;
     let skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
     dimmer.oninput = () => {
         skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
@@ -85,7 +85,7 @@ async function start() {
     };
     const clock = observationClock(locale.tag, config.time, () => { lastTime = 0; dirty = true; });
     const magnitude = field('magnitude');
-    let limit = rangeInput(magnitude, config.magnitude, read('limitingMagnitude'));
+    let limit = rangeInput(magnitude, config.magnitude, null);
     el('min-mag').textContent = magnitude.min;
     el('max-mag').textContent = magnitude.max;
     const limitValue = el('limit-value');
@@ -122,12 +122,7 @@ async function start() {
         lastTime = 0;
         dirty = true;
     };
-    let saved = null;
-    try {
-        saved = JSON.parse(read('observer') || 'null');
-    }
-    catch { }
-    const observer = saved ?? config.observer;
+    const observer = config.observer;
     if (validSite(observer))
         setSite(observer);
     else
@@ -186,11 +181,11 @@ async function start() {
         window.FieldSky?.setNightMode?.(on);
         dirty = true;
     }
-    night(enabled('night') && (read('night') === null ? initial('night') : read('night') === 'true'));
+    night(initial('night'));
     el('night').onclick = () => night(!document.body.classList.contains('night'));
     el('lines').setAttribute('aria-pressed', String(lines));
     el('lines').onclick = () => { lines = !lines; el('lines').setAttribute('aria-pressed', String(lines)); updateVisibility(); };
-    let art = enabled('art') && (read('constellationArt') === null ? initial('art') : read('constellationArt') === 'true');
+    let art = initial('art');
     const artButton = el('art');
     artButton.setAttribute('aria-pressed', String(art));
     artButton.onclick = () => {
@@ -294,23 +289,31 @@ async function start() {
     }
     document.addEventListener('pointerdown', closeMenu);
     document.addEventListener('keydown', closeMenu);
-    const menuPositions = enabled('menuDrag') ? enableMenuDrag(menus, state, flushState) : {};
-    let lastState = raw;
+    configureMenuIcons(menus, (_a = config.layout).icons ?? (_a.icons = {}), enabled('menuDrag'), flushState);
+    let lastSnapshot = '';
     function flushState() {
-        const snapshot = { ...menuPositions, version: 1, openMenu: menus.find(menu => menu.open)?.id ?? '', azimuth: view.az, altitude: view.alt, fov, following, lines,
+        if (!config.rememberPreferences && !migrating)
+            return;
+        const snapshot = { openMenu: menus.find(menu => menu.open)?.id ?? '', azimuth: view.az, altitude: view.alt, fov, following, lines,
             constellationArt: art, night: document.body.classList.contains('night'),
             limitingMagnitude: limit, skyBrightness: Number(dimmer.value), offsetMinutes: clock.offset(),
             selected: selected?.[0] ?? '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const value = stringify(snapshot);
-        if (value === lastState)
+        const signature = JSON.stringify([snapshot, config.layout.icons]);
+        if (signature === lastSnapshot)
             return;
+        if (config.rememberPreferences)
+            importPreferences(config, snapshot);
+        const value = stringify(config);
         if (bridge)
-            bridge.writeState(value);
-        else
-            localStorage.setItem('fieldsky.state.toml', value);
-        lastState = value;
+            bridge.writeConfig(value);
+        else {
+            localStorage.setItem('fieldsky.config.toml', value);
+            localStorage.removeItem('fieldsky.state.toml');
+        }
+        lastSnapshot = signature;
+        migrating = false;
     }
     flushState();
     setInterval(flushState, 500);

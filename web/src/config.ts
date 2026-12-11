@@ -1,3 +1,4 @@
+import type {Icons} from './preferences.js'
 import {parse} from './vendor/smol-toml/index.js'
 import {clamp,validSite,Site} from './sky.js'
 
@@ -7,17 +8,20 @@ type Preset={label:string,azimuth?:number,altitude?:number,fov?:number,offsetMin
 type Slot='top'|'readout'|'bottom'
 type Placement={id:string,xPercent:number,yPercent:number}
 export type Config={
-    native:{nightBrightnessCap:number,gpsTimeoutMs:number,sensorIntervalMs:number},version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
+    state?:Record<string,unknown>,native:{nightBrightnessCap:number,gpsTimeoutMs:number,sensorIntervalMs:number},version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range,time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,{enabled:boolean,initial?:boolean}>,layout:Record<Slot,string[]>&{floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,{enabled:boolean,initial?:boolean}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export async function loadConfig():Promise<Config>{
-    const c=parse(await (await fetch('fieldsky.config.toml')).text()) as unknown as Config
+    const defaults=await (await fetch('fieldsky.config.toml')).text()
+    const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
+    if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
+    const c=parse(stored??defaults) as unknown as Config
     c.observer??=null
     for(const entry of Object.values(c.theme.entries))entry.manifest??=null
-    if(c.version!==1 || !['preview','stellarium'].includes(c.engine))throw Error('fieldsky.config.toml: version / engine')
+    if(![1,2].includes(c.version) || !['preview','stellarium'].includes(c.engine))throw Error('fieldsky.config.toml: version / engine')
     if(!Object.prototype.hasOwnProperty.call(c.theme.entries,c.theme.active))throw Error('theme.active')
     if(c.observer!==null && !validSite(c.observer))throw Error('observer')
     for(const [key,r] of Object.entries({brightness:c.brightness,magnitude:c.magnitude})){
@@ -77,7 +81,8 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
         if(button.closest('.corner'))button.after(document.getElementById(panel)!)
     }
     for(const menu of Array.from(document.querySelectorAll<HTMLDetailsElement>('.corner'))){
-        menu.hidden=!menu.querySelector('.menu-frame > :not([hidden]):not(#panel):not(#time-panel)')
+        const icon=menu.id==='tools-menu'?'tools':'graphics'
+        menu.hidden=c.layout.icons?.[icon]?.visible===false||!menu.querySelector('.menu-frame > :not([hidden]):not(#panel):not(#time-panel)')
     }
 
 }
