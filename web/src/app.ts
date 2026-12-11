@@ -1,3 +1,4 @@
+import {enableMenuDrag} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,loadConfig,rangeInput} from './config.js'
 import {loadPlates} from './plates.js'
@@ -227,9 +228,10 @@ async function start() {
     }
     document.addEventListener('pointerdown',closeMenu)
     document.addEventListener('keydown',closeMenu)
+    const menuPositions=enabled('menuDrag')?enableMenuDrag(menus,state,flushState):{}
     let lastState=raw
     function flushState(){
-        const snapshot={version:1,openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,
+        const snapshot={...menuPositions,version:1,openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,
             constellationArt:art,night:document.body.classList.contains('night'),
             limitingMagnitude:limit,skyBrightness:Number(dimmer.value),offsetMinutes:clock.offset(),
             selected:selected?.[0]??'',query:field('query').value,

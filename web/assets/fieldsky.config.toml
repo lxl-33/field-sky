@@ -61,6 +61,10 @@ smoothingMs = 85
 deadbandDegrees = 0.3
 
 [features]
+[features.menuDrag]
+enabled = true
+description = "拖动工具或图形设置图标可分别调整位置，轻点展开菜单。rememberPreferences 开启时会恢复上次的位置。"
+
 [features.search]
 enabled = true
 description = "按名称或 HIP 编号搜索天体"
