@@ -70,7 +70,8 @@ description = "拖动工具或图形设置图标可分别调整位置，轻点�
 
 [features.search]
 enabled = true
-description = "按名称或 HIP 编号搜索天体"
+durationMs = 1200
+description = "点击搜索结果或回车定位首项。durationMs 为转向时长（毫秒），0 为立即居中。"
 
 [features.time]
 enabled = true

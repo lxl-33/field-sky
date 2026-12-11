@@ -103,6 +103,13 @@ async function start() {
         engine?.limitMagnitude(limit, lines);
         dirty = true;
     }
+    let motion;
+    function centerOn(star) {
+        if (following)
+            track(false);
+        motion = { from: { ...view }, start: performance.now(), target: star[0] };
+        lastTime = 0;
+    }
     updateVisibility();
     magnitude.oninput = () => {
         limit = Number(magnitude.value);
@@ -141,6 +148,7 @@ async function start() {
     mode.disabled = !enabled('follow');
     let previousPoseTime = 0;
     const track = (enabled) => {
+        motion = undefined;
         following = enabled && !!window.FieldSky;
         window.FieldSky?.follow(following);
         el('follow').setAttribute('aria-pressed', String(following));
@@ -216,10 +224,14 @@ async function start() {
             b.textContent = title(s) + (s[0] !== title(s) ? ' · ' + s[0] : '');
             b.onclick = () => {
                 selected = s;
+                centerOn(s);
                 engine?.select(s[0]);
                 results.replaceChildren();
                 field('query').value = '';
                 field('query').blur();
+                const menu = field('query').closest('details');
+                if (menu)
+                    menu.open = false;
                 el('target-name').textContent = title(s);
                 dirty = true;
             };
@@ -227,6 +239,12 @@ async function start() {
         }
         if (q.trim() && !results.children.length)
             results.textContent = msg.noResults;
+    };
+    field('query').onkeydown = event => {
+        if (event.key === 'Enter' && !event.isComposing) {
+            event.preventDefault();
+            el('results').querySelector('button')?.click();
+        }
     };
     const pointers = new Map();
     const distance = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -240,6 +258,7 @@ async function start() {
         if (before > 0 && enabled('zoom'))
             fov = clamp(fov * before / Math.max(1, distance()), config.view.minFov, config.view.maxFov);
         else if (pointers.size === 1 && enabled('pan')) {
+            motion = undefined;
             if (following)
                 track(false);
             const unit = fov / Math.min(sky.clientWidth, sky.clientHeight);
@@ -340,6 +359,20 @@ async function start() {
             overlay.width = Math.round(w * dpr);
             overlay.height = Math.round(h * dpr);
             dirty = true;
+        }
+        if (motion) {
+            const target = directions.get(motion.target);
+            if (target) {
+                const duration = config.features.search?.durationMs ?? 1200;
+                const t = duration > 0 ? clamp((now - motion.start) / duration, 0, 1) : 1;
+                const progress = t * t * (3 - 2 * t);
+                const from = motion.from;
+                view = { az: wrap(from.az + (wrap(target.az - from.az + 180) - 180) * progress),
+                    alt: from.alt + (target.alt - from.alt) * progress };
+                dirty = true;
+                if (t === 1)
+                    motion = undefined;
+            }
         }
         if (!dirty)
             return;

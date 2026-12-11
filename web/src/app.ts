@@ -99,13 +99,11 @@ async function start() {
         engine?.limitMagnitude(limit,lines)
         dirty=true
     }
+    let motion:{from:Direction,start:number,target:string}|undefined
     function centerOn(star:Star){
-        const direction=directions.get(star[0])
-        if(!direction)return
         if(following)track(false)
-        view={az:direction.az,alt:direction.alt}
-        fov=clamp(Math.min(fov,32),config.view.minFov,config.view.maxFov)
-        dirty=true
+        motion={from:{...view},start:performance.now(),target:star[0]}
+        lastTime=0
     }
     updateVisibility()
     magnitude.oninput=()=>{
@@ -133,6 +131,7 @@ async function start() {
     mode.disabled=!enabled('follow')
     let previousPoseTime=0
     const track=(enabled:boolean)=>{
+        motion=undefined
         following=enabled&&!!window.FieldSky
         window.FieldSky?.follow(following)
         el('follow').setAttribute('aria-pressed',String(following))
@@ -194,10 +193,18 @@ async function start() {
         for(const s of search(objects,q)){
             const b=document.createElement('button');b.textContent=title(s)+(s[0]!==title(s)?' · '+s[0]:'')
             b.onclick=()=>{selected=s;centerOn(s);engine?.select(s[0]);results.replaceChildren();field('query').value='';field('query').blur()
+                const menu=field('query').closest('details')
+                if(menu)menu.open=false
                 el('target-name').textContent=title(s);dirty=true}
             results.append(b)
         }
         if(q.trim()&&!results.children.length)results.textContent=msg.noResults
+    }
+    field('query').onkeydown=event=>{
+        if(event.key==='Enter'&&!event.isComposing){
+            event.preventDefault()
+            el('results').querySelector('button')?.click()
+        }
     }
     const pointers=new Map<number,{x:number,y:number}>()
     const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -208,6 +215,7 @@ async function start() {
         pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
         if(before>0&&enabled('zoom'))fov=clamp(fov*before/Math.max(1,distance()),config.view.minFov,config.view.maxFov)
         else if(pointers.size===1&&enabled('pan')){
+            motion=undefined
             if(following)track(false)
             const unit=fov/Math.min(sky.clientWidth,sky.clientHeight)
             view={az:wrap(view.az-(e.clientX-prev.x)*unit/Math.max(.2,Math.cos(view.alt*rad))),alt:clamp(view.alt+(e.clientY-prev.y)*unit,-90,90)}
@@ -219,7 +227,7 @@ async function start() {
     if(enabled('follow')&&state.following===true)track(true)
     if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
     selected=objects.find(star=>star[0]===state.selected)
-    if(selected){centerOn(selected);engine?.select(selected[0]);el('target-name').textContent=title(selected)}
+    if(selected){engine?.select(selected[0]);el('target-name').textContent=title(selected)}
     if(enabled('search')&&typeof state.query==='string'){
         field('query').value=state.query
         field('query').dispatchEvent(new Event('input'))
@@ -286,6 +294,19 @@ async function start() {
         const w=sky.clientWidth,h=sky.clientHeight,dpr=Math.min(devicePixelRatio,2)
         if(overlay.width!==Math.round(w*dpr)||overlay.height!==Math.round(h*dpr)){
             overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr);dirty=true
+        }
+        if(motion){
+            const target=directions.get(motion.target)
+            if(target){
+                const duration=config.features.search?.durationMs??1200
+                const t=duration>0?clamp((now-motion.start)/duration,0,1):1
+                const progress=t*t*(3-2*t)
+                const from=motion.from
+                view={az:wrap(from.az+(wrap(target.az-from.az+180)-180)*progress),
+                    alt:from.alt+(target.alt-from.alt)*progress}
+                dirty=true
+                if(t===1)motion=undefined
+            }
         }
         if(!dirty)return
         dirty=false;engine?.view(view,0,fov)
