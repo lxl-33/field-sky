@@ -1,9 +1,4 @@
 import { clamp, rad } from './sky.js';
-export function ridge(az) {
-    const a = az * rad;
-    return 1.8 + .85 * Math.sin(3 * a + .7) + .45 * Math.sin(7 * a) + .28 * Math.sin(13 * a + 1) + .16 * Math.sin(27 * a);
-}
-export const aboveGround = (d) => d.alt > ridge(d.az);
 const mix = (a, b, t) => Math.round(a + (b - a) * t);
 const rgb = (a, b, t) => 'rgb(' + a.map((c, i) => mix(c, b[i], t)).join(',') + ')';
 export function landscape(view, fov, w, h, equidistant) {
@@ -49,60 +44,6 @@ export function landscape(view, fov, w, h, equidistant) {
                 }
                 ctx.restore();
             }
-        },
-        ground(ctx, day) {
-            const ground = ctx.createLinearGradient(0, clamp(horizon - 50, -h, h - 1), 0, h);
-            ground.addColorStop(0, rgb([21, 32, 33], [54, 73, 72], day));
-            ground.addColorStop(1, rgb([4, 10, 11], [28, 42, 39], day));
-            ctx.fillStyle = ground;
-            // A wide view around the zenith can cross the horizon twice in one column.
-            if (equidistant) {
-                for (let x = 0; x < w; x += 3) {
-                    let start = 0;
-                    let sky = aboveGround(ray(x, 0));
-                    for (let y = 12; y < h + 12; y += 12) {
-                        const next = aboveGround(ray(x, Math.min(y, h)));
-                        if (next === sky)
-                            continue;
-                        let low = y - 12, high = Math.min(y, h);
-                        for (let i = 0; i < 5; i++) {
-                            const mid = (low + high) / 2;
-                            if (aboveGround(ray(x, mid)) === sky)
-                                low = mid;
-                            else
-                                high = mid;
-                        }
-                        if (!sky)
-                            ctx.fillRect(x, start, 3, high - start);
-                        start = high;
-                        sky = next;
-                    }
-                    if (!sky)
-                        ctx.fillRect(x, start, 3, h - start);
-                }
-                return;
-            }
-            ctx.beginPath();
-            for (let x = 0;; x = Math.min(w, x + 6)) {
-                let top = 0, bottom = h;
-                for (let i = 0; i < 12; i++) {
-                    const y = (top + bottom) / 2;
-                    if (aboveGround(ray(x, y)))
-                        top = y;
-                    else
-                        bottom = y;
-                }
-                if (x === 0)
-                    ctx.moveTo(x, bottom);
-                else
-                    ctx.lineTo(x, bottom);
-                if (x === w)
-                    break;
-            }
-            ctx.lineTo(w, h);
-            ctx.lineTo(0, h);
-            ctx.closePath();
-            ctx.fill();
         }
     };
 }
