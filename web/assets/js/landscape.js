@@ -6,14 +6,20 @@ export function ridge(az) {
 export const aboveGround = (d) => d.alt > ridge(d.az);
 const mix = (a, b, t) => Math.round(a + (b - a) * t);
 const rgb = (a, b, t) => 'rgb(' + a.map((c, i) => mix(c, b[i], t)).join(',') + ')';
-export function landscape(view, fov, w, h, flat) {
-    const focal = flat ? Math.min(w, h) / (fov * rad) : Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
+export function landscape(view, fov, w, h, equidistant) {
+    const focal = equidistant ? Math.min(w, h) / (fov * rad) : Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
     const pitch = view.alt * rad, sin = Math.sin(pitch), cos = Math.cos(pitch);
-    const horizon = h / 2 + focal * (flat ? pitch : Math.tan(pitch));
+    const horizon = h / 2 + focal * (equidistant ? pitch : Math.tan(pitch));
     function ray(x, y) {
         const right = (x - w / 2) / focal, up = (h / 2 - y) / focal;
-        if (flat)
-            return { az: view.az + right / rad, alt: view.alt + up / rad };
+        if (equidistant) {
+            const angle = Math.hypot(right, up);
+            const factor = angle > 0 ? Math.sin(angle) / angle : 1;
+            const depth = Math.cos(angle);
+            const forward = depth * cos - up * factor * sin;
+            return { az: view.az + Math.atan2(right * factor, forward) / rad,
+                alt: Math.asin(clamp(depth * sin + up * factor * cos, -1, 1)) / rad };
+        }
         const forward = cos - up * sin;
         return { az: view.az + Math.atan2(right, forward) / rad, alt: Math.atan2(sin + up * cos, Math.hypot(right, forward)) / rad };
     }
@@ -45,6 +51,37 @@ export function landscape(view, fov, w, h, flat) {
             }
         },
         ground(ctx, day) {
+            const ground = ctx.createLinearGradient(0, clamp(horizon - 50, -h, h - 1), 0, h);
+            ground.addColorStop(0, rgb([21, 32, 33], [54, 73, 72], day));
+            ground.addColorStop(1, rgb([4, 10, 11], [28, 42, 39], day));
+            ctx.fillStyle = ground;
+            // A wide view around the zenith can cross the horizon twice in one column.
+            if (equidistant) {
+                for (let x = 0; x < w; x += 3) {
+                    let start = 0;
+                    let sky = aboveGround(ray(x, 0));
+                    for (let y = 12; y < h + 12; y += 12) {
+                        const next = aboveGround(ray(x, Math.min(y, h)));
+                        if (next === sky)
+                            continue;
+                        let low = y - 12, high = Math.min(y, h);
+                        for (let i = 0; i < 5; i++) {
+                            const mid = (low + high) / 2;
+                            if (aboveGround(ray(x, mid)) === sky)
+                                low = mid;
+                            else
+                                high = mid;
+                        }
+                        if (!sky)
+                            ctx.fillRect(x, start, 3, high - start);
+                        start = high;
+                        sky = next;
+                    }
+                    if (!sky)
+                        ctx.fillRect(x, start, 3, h - start);
+                }
+                return;
+            }
             ctx.beginPath();
             for (let x = 0;; x = Math.min(w, x + 6)) {
                 let top = 0, bottom = h;
@@ -65,10 +102,6 @@ export function landscape(view, fov, w, h, flat) {
             ctx.lineTo(w, h);
             ctx.lineTo(0, h);
             ctx.closePath();
-            const ground = ctx.createLinearGradient(0, clamp(horizon - 50, -h, h - 1), 0, h);
-            ground.addColorStop(0, rgb([21, 32, 33], [54, 73, 72], day));
-            ground.addColorStop(1, rgb([4, 10, 11], [28, 42, 39], day));
-            ctx.fillStyle = ground;
             ctx.fill();
         }
     };

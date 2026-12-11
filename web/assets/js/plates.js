@@ -22,7 +22,7 @@ export async function loadPlates(layer, catalog, manifest) {
     });
     return {
         ids: new Set(plates.map(p => p.id)),
-        draw(visible, frame, project, w, h, fov, flat) {
+        draw(visible, frame, project, w, h, fov, equidistant) {
             layer.hidden = !visible;
             if (!visible)
                 return;
@@ -31,16 +31,11 @@ export async function loadPlates(layer, catalog, manifest) {
                 // Keep ray lengths so homogeneous coordinates vary linearly across the plate.
                 const [o, u, v] = corners.map(c => {
                     const p = project(frame(c.ra, c.dec));
-                    if (flat)
+                    if (equidistant)
                         return [p.x, p.y, 1];
                     const depth = p.depth * c.length;
                     return [w / 2 * depth + scale * p.dx * c.length, h / 2 * depth + scale * p.dy * c.length, depth];
                 });
-                if (flat) {
-                    const period = 360 * Math.min(w, h) / fov;
-                    for (const corner of [u, v])
-                        corner[0] -= period * Math.round((corner[0] - o[0]) / period);
-                }
                 const quad = [o, u, v, u.map((n, i) => n + v[i] - o[i])];
                 image.hidden = quad.every(p => p[2] <= 0) || quad.every(p => p[0] < 0) || quad.every(p => p[1] < 0)
                     || quad.every(p => p[0] > w * p[2]) || quad.every(p => p[1] > h * p[2]);

@@ -40,22 +40,23 @@ export function localFrame(site:Site, utc:number) {
         return {az:wrap(Math.atan2(east,north)/rad),alt:Math.asin(clamp(up,-1,1))/rad}
     }
 }
-export function screenProject(view:Direction, roll:number, fov:number, w:number, h:number,flat=true) {
-    if(flat){
-        const pixels=Math.min(w,h)/fov
-        return (p:Direction)=>{
-            const dx=wrap(p.az-view.az+180)-180,dy=view.alt-p.alt
-            return {x:w/2+pixels*dx,y:h/2+pixels*dy,dx,dy,depth:1}
-        }
-    }
-    const tilt=view.alt*rad, r=roll*rad, scale=Math.min(w,h)/(2*Math.tan(fov*rad/2))
+export function screenProject(view:Direction, roll:number, fov:number, w:number, h:number,equidistant=true) {
+    const tilt=view.alt*rad, r=roll*rad
+    const scale=Math.min(w,h)/(equidistant?fov*rad:2*Math.tan(fov*rad/2))
     return (p:Direction) => {
         const delta=(p.az-view.az)*rad, alt=p.alt*rad
         const right=Math.sin(delta)*Math.cos(alt)
-        const flat=Math.cos(delta)*Math.cos(alt)
-        const up=Math.sin(alt)*Math.cos(tilt)-flat*Math.sin(tilt)
-        const depth=Math.sin(alt)*Math.sin(tilt)+flat*Math.cos(tilt)
+        const forward=Math.cos(delta)*Math.cos(alt)
+        const up=Math.sin(alt)*Math.cos(tilt)-forward*Math.sin(tilt)
+        const depth=Math.sin(alt)*Math.sin(tilt)+forward*Math.cos(tilt)
         const x=right*Math.cos(r)+up*Math.sin(r), y=right*Math.sin(r)-up*Math.cos(r)
+        if(equidistant){
+            // Azimuthal equidistant: distance from the centre is the great-circle angle.
+            const radius=Math.hypot(x,y)
+            const angle=Math.atan2(radius,depth)
+            const factor=radius>1e-10?scale*angle/radius:scale
+            return {x:w/2+factor*x,y:h/2+factor*y,dx:x,dy:y,depth:angle<Math.PI-1e-8?1:-1}
+        }
         return {x:w/2+scale*x/Math.max(.001,depth),y:h/2+scale*y/Math.max(.001,depth),depth,dx:x,dy:y}
     }
 }

@@ -78,7 +78,7 @@ async function start() {
     const objects = [...planets, ...catalog.stars];
     let site = { lat: 0, lon: 0 }, view = { az: wrap(config.view.azimuth), alt: clamp(config.view.altitude, -90, 90) }, fov = clamp(config.view.fov, config.view.minFov, config.view.maxFov);
     let selected, following = false, lines = initial('lines'), dirty = true, lastTime = 0;
-    const flat = ((_a = config.view).projection ?? (_a.projection = 'fixed')) === 'fixed';
+    const equidistant = ((_a = config.view).projection ?? (_a.projection = 'fixed')) === 'fixed';
     let skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
     dimmer.oninput = () => {
         skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
@@ -263,7 +263,7 @@ async function start() {
             if (following)
                 track(false);
             const unit = fov / Math.min(sky.clientWidth, sky.clientHeight);
-            view = { az: wrap(view.az - (e.clientX - prev.x) * unit / (flat ? 1 : Math.max(.2, Math.cos(view.alt * rad)))), alt: clamp(view.alt + (e.clientY - prev.y) * unit, -90, 90) };
+            view = { az: wrap(view.az - (e.clientX - prev.x) * unit / Math.max(.2, Math.cos(view.alt * rad))), alt: clamp(view.alt + (e.clientY - prev.y) * unit, -90, 90) };
         }
         dirty = true;
     };
@@ -381,11 +381,11 @@ async function start() {
         engine?.view(view, 0, fov);
         pen.setTransform(dpr, 0, 0, dpr, 0, 0);
         pen.clearRect(0, 0, w, h);
-        const project = screenProject(view, 0, fov, w, h, flat);
-        const scene = landscape(view, fov, w, h, flat);
+        const project = screenProject(view, 0, fov, w, h, equidistant);
+        const scene = landscape(view, fov, w, h, equidistant);
         const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
         const daylight = enabled('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
-        const canvasSky = flat || !engine || skyLight < 1;
+        const canvasSky = equidistant || !engine || skyLight < 1;
         if (engine)
             sky.style.opacity = canvasSky ? '0' : '1';
         if (canvasSky) {
@@ -405,9 +405,9 @@ async function start() {
                 background.fillRect(0, 0, w, h);
             }
         }
-        plates.draw(art, frameAt, project, w, h, fov, flat);
+        plates.draw(art, frameAt, project, w, h, fov, equidistant);
         if (art)
-            drawArt(pen, frameAt, project, view, fov, w, h, flat);
+            drawArt(pen, frameAt, project, view, fov, w, h, equidistant);
         const points = new Map();
         for (const s of plotted) {
             const direction = directions.get(s[0]);
@@ -437,7 +437,7 @@ async function start() {
         if (lines)
             for (const [a, b] of catalog.lines) {
                 const u = points.get('HIP ' + a), v = points.get('HIP ' + b);
-                if (u && v && (!flat || Math.abs(u.dx - v.dx) < 180)) {
+                if (u && v && (!equidistant || Math.hypot(u.x - v.x, u.y - v.y) < Math.min(w, h) * 180 / fov)) {
                     pen.moveTo(u.x, u.y);
                     pen.lineTo(v.x, v.y);
                 }

@@ -52,7 +52,7 @@ export function registerPanel({ anchors, strokes }) {
 }
 export function artLayer(figures) {
     const panels = figures.flatMap(f => f.panels.map(registerPanel));
-    return (ctx, frame, project, view, fov, w, h, flat) => {
+    return (ctx, frame, project, view, fov, w, h, equidistant) => {
         const viewRadius = Math.atan(Math.hypot(w, h) / Math.min(w, h) * Math.tan(fov * rad / 2));
         const forward = unit(view.az, view.alt);
         ctx.save();
@@ -64,7 +64,7 @@ export function artLayer(figures) {
         ctx.beginPath();
         for (const panel of panels) {
             const d = frame(...panel.center);
-            if (!flat && dot(forward, unit(d.az, d.alt)) < Math.cos(Math.min(Math.PI, viewRadius + panel.radius)))
+            if (!equidistant && dot(forward, unit(d.az, d.alt)) < Math.cos(Math.min(Math.PI, viewRadius + panel.radius)))
                 continue;
             for (const path of panel.paths) {
                 let started = false, previous = 0;
@@ -74,11 +74,11 @@ export function artLayer(figures) {
                         started = false;
                         continue;
                     }
-                    if (started && (!flat || Math.abs(point.dx - previous) < 180))
+                    if (started && (!equidistant || Math.abs(point.x - previous) < Math.min(w, h) * 180 / fov))
                         ctx.lineTo(point.x, point.y);
                     else
                         ctx.moveTo(point.x, point.y);
-                    previous = point.dx;
+                    previous = point.x;
                     started = true;
                 }
             }
