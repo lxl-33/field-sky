@@ -138,7 +138,8 @@ description = "昼夜天空与日出日落辉光"
 enabled = true
 terrain = "alpine"
 fadeDegrees = 40
-description = "terrain 可选 alpine（雪山湖泊）、dunes（沙丘）、valley（雾谷），图片位于 terrain/。视野中心低于地平线时地表逐渐透明。fadeDegrees 为完全透明所需的俯角（1–90 度），设为 0 保持遮挡。"
+maxTransparency = 0.9
+description = "terrain 可选 alpine（雪山湖泊）、dunes（沙丘）、valley（雾谷），图片位于 terrain/。视野中心低于地平线时地表逐渐透明。maxTransparency 为透明度上限（0–1，0.9 保留 10% 地景）。fadeDegrees 为达到上限所需的俯角（1–90 度），设为 0 保持遮挡。"
 
 [features.directions]
 enabled = true

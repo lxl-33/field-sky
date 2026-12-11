@@ -79,6 +79,8 @@ async function start() {
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
     if(ground&&!['alpine','dunes','valley'].includes(ground.terrain??''))ground.terrain='alpine'
     const drawGround=ground?.enabled?await loadTerrain(ground.terrain!).catch(error=>{console.error(error);return null}):null
+    if(ground&&!Number.isFinite(ground.maxTransparency))ground.maxTransparency=0.9
+    const maxTransparency=clamp(ground?.maxTransparency??0.9,0,1)
     const fadeDegrees=clamp(ground?.fadeDegrees??0,0,90)
     const equidistant=(config.view.projection??='fixed')==='fixed'
     let skyLight=clamp(Number(dimmer.value)/100,0,1)
@@ -337,7 +339,7 @@ async function start() {
         plates.draw(art,frameAt,project,w,h,fov,equidistant)
         if(art)drawArt(pen,frameAt,project,view,fov,w,h,equidistant)
         const fade=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0
-        const groundOpacity=enabled('ground')?1-fade*fade*(3-2*fade):0
+        const groundOpacity=enabled('ground')?1-maxTransparency*fade*fade*(3-2*fade):0
         const points=new Map<string,ReturnType<typeof project>>()
         for(const s of plotted){
             const direction=directions.get(s[0])!
