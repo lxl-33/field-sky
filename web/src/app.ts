@@ -57,10 +57,10 @@ async function start() {
     document.documentElement.lang=locale.tag
     document.title=msg.appName
     const verse=config.features.starVerse??={enabled:true,durationMs:5000,verses:[]}
-    if(!verse.style&&!config.layout.top.includes('starVerse')&&!config.layout.bottom.includes('starVerse')&&
+    if(!verse.styles&&!verse.style&&!config.layout.top.includes('starVerse')&&!config.layout.bottom.includes('starVerse')&&
         !config.layout.readout.includes('starVerse')&&!config.layout.floating?.some(item=>item.id==='starVerse'))
         config.layout.top.push('starVerse')
-    starVerse(verse,locale.tag,state)
+    starVerse(verse,locale.tag,state,msg)
     for(const node of Array.from(document.querySelectorAll<HTMLElement>('[data-text]'))){
         node.textContent=msg[node.dataset.text as MessageKey]
     }
@@ -373,6 +373,7 @@ async function start() {
     document.addEventListener('keydown',closeMenu)
     configureMenuIcons(menus,config.layout.icons??={},enabled('menuDrag'),flushState)
     let lastSnapshot=''
+    el('verse-apply').addEventListener('click',flushState)
     function flushState(){
         if(!config.rememberPreferences&&!migrating)return
         const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,
@@ -381,7 +382,7 @@ async function start() {
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
             ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
-        const signature=JSON.stringify([snapshot,config.layout.icons,ground?.terrain,verse.style,state.lastVerse])
+        const signature=JSON.stringify([snapshot,config.layout.icons,ground?.terrain,verse.styles,state.lastVerse])
         if(signature===lastSnapshot)return
         if(config.rememberPreferences)importPreferences(config,snapshot)
         const value=stringify(config)

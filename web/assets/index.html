@@ -1,12 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寻星</title><link rel="stylesheet" href="style.css"></head>
 <body><main><canvas id="sky" aria-label="实时星图"></canvas><div id="plates" aria-hidden="true" hidden></div><canvas id="overlay" aria-hidden="true"></canvas>
 <details class="corner tools" name="corner-menu" id="tools-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a6 6 0 0 1-7.7 5.7l-8 8a2.1 2.1 0 0 1-3-3l8-8A6 6 0 0 1 18 2l-4 4 3 3 4-4z"/></svg><span class="sr-only" data-text="tools">工具</span></summary><div class="menu-frame" id="slot-top"><button id="search" data-text="search" aria-haspopup="dialog">搜索天体</button><button id="weather" data-text="weather" aria-haspopup="dialog">天气</button>
-<label id="verse-control" hidden><span data-text="starVerse">星语</span>
-<select id="verse-style">
-<option value="chinese" data-text="chinesePoets">中国古代诗人</option>
-<option value="western" data-text="westernPoets">西方诗人</option>
-<option value="astra">GPT-6.3-Astra</option>
-</select></label></div></details>
+<button id="verse-control" aria-haspopup="dialog" hidden><span data-text="starVerse">星语</span><span id="verse-summary"></span></button></div></details>
 <div id="slot-floating"></div>
 <div class="controls"><div id="readout"><div id="slot-readout"><div id="star-filter">
 <button type="button" id="limit-toggle" aria-expanded="false" aria-controls="limit-panel"><span id="limit-label" data-text="limit">最暗可见星等</span> <span id="limit-value">3.0</span></button>
@@ -17,6 +12,12 @@
 
 </div>
 <details class="corner graphics" name="corner-menu" id="graphics-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><span data-text="graphics">图形设置</span></summary><div class="menu-frame" id="slot-bottom"><button id="time-toggle" aria-controls="time-panel" aria-expanded="false" data-text="time">观测时间</button><button id="place" aria-haspopup="dialog" data-text="place">观测地点</button><button aria-pressed="false" id="follow" data-text="follow">举机跟随</button><button id="night" aria-pressed="false" data-text="night">红光</button><label id="terrain-control"><span data-text="terrain">地景</span><select id="terrain"><option value="alpine" data-text="alpine">雪山湖泊</option><option value="dunes" data-text="dunes">暮色沙丘</option><option value="valley" data-text="valley">青山雾谷</option></select></label><button id="constellations" data-text="constellations" aria-controls="constellation-panel" aria-expanded="false">星座</button></div></details>
+<dialog class="editor" id="verse-picker" aria-labelledby="verse-heading">
+<div class="editor-head"><h2 id="verse-heading" data-text="starVerse">星语</h2><button type="button" data-text="close">关闭</button></div>
+<small data-text="verseHint"></small>
+<div id="verse-choices"></div>
+<button id="verse-apply" data-text="applyVerse">确定并预览</button>
+</dialog>
 <dialog class="editor" id="weather-panel" aria-labelledby="weather-title">
 <div class="editor-head"><h2 id="weather-title" data-text="weather">天气</h2><button type="button" data-text="close">关闭</button></div>
 <div id="weather-content" role="status"></div>

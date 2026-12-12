@@ -1,7 +1,12 @@
+import type {MessageKey} from './i18n.js'
 import {clamp} from './sky.js'
 
 export type Verse={text:string,author:string,work:string}
-export type VerseOptions={enabled:boolean,style?:string,durationMs?:number,verses?:(Verse|string)[]}
+type Collection={name:string,verses:(Verse|string)[]}
+export type VerseOptions={
+    enabled:boolean,style?:string,styles?:string[],durationMs?:number,
+    verses?:(Verse|string)[],collections?:Record<string,Collection>
+}
 
 const chinese:Verse[]=[
     {text:'江畔何人初见月，江月何年初照人？',author:'张若虚',work:'春江花月夜'},
@@ -41,27 +46,70 @@ const astra:Verse[]=[
     '我在栏杆上，等一颗星越过屋脊。'
 ].map(text=>({text,author:'GPT-6.3-Astra',work:'寻星·星语'}))
 
-export function starVerse(options:VerseOptions,locale:string,state:Record<string,unknown>){
-    if(!options.enabled)return
-    const custom:Verse[]=[]
-    for(const item of Array.isArray(options.verses)?options.verses:[]){
+function readVerses(items:Collection['verses']){
+    const result:Verse[]=[]
+    for(const item of Array.isArray(items)?items:[]){
         const verse=typeof item==='string'?{text:item,author:'',work:''}:item
         if(verse&&typeof verse.text==='string'&&verse.text.trim()&&
-            typeof verse.author==='string'&&typeof verse.work==='string')custom.push(verse)
+            typeof verse.author==='string'&&typeof verse.work==='string')result.push(verse)
     }
-    const styles=new Map([['chinese',chinese],['western',western],['astra',astra]])
-    const select=document.querySelector<HTMLSelectElement>('#verse-style')!
-    if(custom.length){
-        styles.set('custom',custom)
-        select.add(new Option(locale.startsWith('zh')?'自定义':'Custom','custom'))
+    return result
+}
+
+export function starVerse(options:VerseOptions,locale:string,state:Record<string,unknown>,msg:Record<MessageKey,string>){
+    if(!options.enabled)return
+    const styles=new Map([
+        ['chinese',{name:msg.chinesePoets,verses:chinese}],
+        ['western',{name:msg.westernPoets,verses:western}],
+        ['astra',{name:'GPT-6.3-Astra',verses:astra}]
+    ])
+    const custom=readVerses(options.verses??[])
+    if(custom.length)styles.set('custom',{name:msg.customVerse,verses:custom})
+    for(const [id,collection] of Object.entries(options.collections??{})){
+        if(!id.trim()||styles.has(id)||id==='custom'||typeof collection?.name!=='string')continue
+        const verses=readVerses(collection.verses)
+        if(collection.name.trim()&&verses.length)styles.set(id,{name:collection.name,verses})
     }
     const fallback=custom.length?'custom':locale.startsWith('zh')?'chinese':'western'
-    options.style=options.style&&styles.has(options.style)?options.style:fallback
-    select.value=options.style
-    select.onchange=()=>{
-        options.style=select.value
-        const menu=select.closest('details')
+    const saved=Array.isArray(options.styles)?options.styles:[options.style??fallback]
+    let selected=Array.from(new Set(saved.filter(id=>styles.has(id))))
+    if(!selected.length)selected=[fallback]
+    options.styles=selected
+    delete options.style
+
+    const trigger=document.getElementById('verse-control')!
+    const dialog=document.querySelector<HTMLDialogElement>('#verse-picker')!
+    const choices=document.getElementById('verse-choices')!
+    const apply=document.querySelector<HTMLButtonElement>('#verse-apply')!
+    const inputs:HTMLInputElement[]=[]
+    for(const [id,style] of styles){
+        const label=document.createElement('label')
+        const input=document.createElement('input')
+        input.type='checkbox'
+        input.value=id
+        inputs.push(input)
+        label.append(input,style.name)
+        choices.append(label)
+    }
+    function summary(){
+        document.getElementById('verse-summary')!.textContent=selected.length===1?
+            styles.get(selected[0])!.name:msg.verseCount.replace('{count}',String(selected.length))
+    }
+    summary()
+    trigger.onclick=()=>{
+        const menu=trigger.closest('details')
         if(menu)menu.open=false
+        for(const input of inputs)input.checked=selected.includes(input.value)
+        apply.disabled=false
+        dialog.showModal()
+    }
+    choices.onchange=()=>{apply.disabled=!inputs.some(input=>input.checked)}
+    dialog.querySelector('button')!.onclick=()=>dialog.close()
+    apply.onclick=()=>{
+        selected=inputs.filter(input=>input.checked).map(input=>input.value)
+        options.styles=selected
+        summary()
+        dialog.close()
         show()
     }
     const duration=Number.isFinite(options.durationMs)?clamp(options.durationMs!,1000,30000):5000
@@ -74,7 +122,11 @@ export function starVerse(options:VerseOptions,locale:string,state:Record<string
     function show(){
         dismiss()
         if(document.hidden||document.querySelector('dialog[open]'))return
-        const verses=styles.get(select.value)!
+        // Pick a collection first so a longer collection gets no extra weight.
+        const fresh=selected.filter(id=>styles.get(id)!.verses.some(v=>v.text!==state.lastVerse))
+        const candidates=fresh.length?fresh:selected
+        const id=candidates[Math.floor(Math.random()*candidates.length)]
+        const verses=styles.get(id)!.verses
         const other=verses.filter(v=>v.text!==state.lastVerse)
         const pool=other.length?other:verses
         const line=pool[Math.floor(Math.random()*pool.length)]
@@ -84,7 +136,7 @@ export function starVerse(options:VerseOptions,locale:string,state:Record<string
         layer.replaceChildren(quote)
         if(line.author&&line.work){
             const credit=document.createElement('small')
-            credit.textContent=select.value!=='western'&&locale.startsWith('zh')?line.author+'《'+line.work+'》':line.author+' · '+line.work
+            credit.textContent=id!=='western'&&locale.startsWith('zh')?line.author+'《'+line.work+'》':line.author+' · '+line.work
             layer.append(credit)
         }
         layer.style.animationDuration=duration+'ms'
