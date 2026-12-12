@@ -185,3 +185,5 @@ label input{margin-top:6px;color:#edf5fc}
     14%,78%{opacity:1}
 }
 @media(prefers-reduced-motion:reduce){#star-verse{animation:none}}
+#star-verse span{white-space:pre-line}
+#star-verse small{margin-top:14px;font:400 14px/1.6 system-ui,sans-serif;letter-spacing:.04em;color:#d0d9df}
