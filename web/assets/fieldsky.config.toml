@@ -9,7 +9,7 @@ artOpacity = 0.35
 [guide]
 purpose = "功能、布局和默认值由本文件定义。调试版可通过 ./dev config get 或 ./dev config put 读取或替换，无需重建。"
 features = "enabled 为 false 或删除条目即停用已有功能；initial 设置启动默认值。此处配置只能启停仓库已经实现的功能，不能凭空创建新能力。新增功能需实现代码、定义输入输出和失败行为、添加测试，再登记稳定的配置入口。description 供人阅读，不会被程序解析为功能指令。"
-layout = "top 是工具菜单，bottom 是图形设置菜单；默认工具图标位于左下角图形设置图标正上方，两者可独立拖动，readout 是常驻读数。数组顺序即显示顺序。toolsXPercent 和 toolsYPercent 分别指定工具入口相对安全区左边和上边的位置百分比。edgeInsetPx 控制角落菜单、标题和读数距安全区边缘的留白（CSS 像素，0–64）。移动 ID 可换位置；移除 ID 仅隐藏入口。一个 ID 只放一次。也可以在 floating 加入 { id = \"night\", xPercent = 85, yPercent = 65 }，放在屏幕对应百分比位置。"
+layout = "top 是工具菜单，bottom 是图形设置菜单；默认工具图标位于左下角图形设置图标正上方，两者可独立拖动，readout 是常驻读数。数组顺序即显示顺序。toolsXPercent 和 toolsYPercent 分别指定工具入口相对安全区左边和上边的位置百分比。edgeInsetPx 控制角落菜单和读数距安全区边缘的留白（CSS 像素，0–64）。移动 ID 可换位置；移除 ID 仅隐藏入口。一个 ID 只放一次。也可以在 floating 加入 { id = \"night\", xPercent = 85, yPercent = 65 }，放在屏幕对应百分比位置。"
 presets = "预设是内置视角动作的命名快捷方式，可添加 [presets.south] 并设置 label、azimuth、altitude、fov，之后将 south 加入 layout.top。它们不是通用脚本或 AI 指令。要支持按名称定位星群，需增加已验证的天体目标目录和 goToTarget(targetId) 视角动作，并让预设引用稳定 targetId。"
 interface = "interface.accent 设置按钮、图标和滑杆强调色（六位十六进制颜色），keyboardGapPx 设置输入面板与键盘之间的距离（0–40 CSS 像素）。"
 theme = "active 取 entries 中的键。manifest 为包内主题文件，省略 manifest 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。"

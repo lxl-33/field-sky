@@ -23,14 +23,12 @@ main{
     position:relative;height:100dvh;overflow:hidden;
 }
 canvas,#plates{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#overlay,#plates,header,.controls,#slot-floating{pointer-events:none}
+#overlay,#plates,.controls,#slot-floating{pointer-events:none}
 #plates{overflow:hidden;opacity:var(--art-opacity,.35)}
 #plates img{position:absolute;left:0;top:0;width:512px;height:512px;transform-origin:0 0}
 body.night{filter:grayscale(1) sepia(1) saturate(10) hue-rotate(310deg) brightness(.65)}
 body.night:after{content:"";position:fixed;inset:0;background:red;mix-blend-mode:multiply;pointer-events:none;z-index:9}
 body.night .editor{--accent:#ff7363;color:#ff7363;background:#170505;filter:grayscale(1) sepia(1) saturate(10) hue-rotate(310deg) brightness(.65)}
-header{position:absolute;right:var(--ui-right);top:var(--ui-top);text-shadow:0 1px 6px #000}
-header strong{font-size:14px;letter-spacing:.16em;font-weight:500}
 button,input,select,summary{
     color:inherit;font:inherit;min-height:44px;border:1px solid transparent;
     border-radius:12px;background:transparent;pointer-events:auto;
