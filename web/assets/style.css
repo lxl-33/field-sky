@@ -178,12 +178,9 @@ label input{margin-top:6px;color:#edf5fc}
     color:#fff2d8;background:radial-gradient(ellipse at 50% 45%,#040b18cd,transparent 72%);
     font:400 clamp(18px,5vw,26px)/2 Georgia,"Noto Serif CJK SC",serif;
     letter-spacing:.06em;text-shadow:0 1px 8px #000;
-    animation:verse-fade ease-in-out both;
+    animation:verse-fade .55s ease-out both;
 }
-@keyframes verse-fade{
-    0%,100%{opacity:0}
-    14%,78%{opacity:1}
-}
+@keyframes verse-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#star-verse{animation:none}}
 #star-verse span{white-space:pre-line}
 #star-verse .verse-translation{margin-top:10px;font-size:.88em;line-height:1.65;color:#f6e7cf}

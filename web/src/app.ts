@@ -57,7 +57,7 @@ async function start() {
     const msg=locale.messages
     document.documentElement.lang=locale.tag
     document.title=msg.appName
-    const verse=config.features.starVerse??={enabled:true,durationMs:5000,verses:[]}
+    const verse=config.features.starVerse??={enabled:true,dismissDistancePx:32,verses:[]}
     if(!verse.styles&&!verse.style&&!config.layout.top.includes('starVerse')&&!config.layout.bottom.includes('starVerse')&&
         !config.layout.readout.includes('starVerse')&&!config.layout.floating?.some(item=>item.id==='starVerse'))
         config.layout.top.push('starVerse')

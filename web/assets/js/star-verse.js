@@ -151,15 +151,11 @@ export function starVerse(options, locale, state, msg) {
         dialog.close();
         show();
     };
-    const duration = Number.isFinite(options.durationMs) ? clamp(options.durationMs, 1000, 30000) : 5000;
     const layer = document.getElementById('star-verse');
-    let timer;
-    function dismiss() {
-        clearTimeout(timer);
-        layer.hidden = true;
-    }
+    const distance = Number.isFinite(options.dismissDistancePx) ? clamp(options.dismissDistancePx, 5, 200) : 32;
+    const touches = new Map();
     function show() {
-        dismiss();
+        touches.clear();
         if (document.hidden || document.querySelector('dialog[open]'))
             return;
         const { id, line } = drawVerse(styles, selected, state);
@@ -178,12 +174,29 @@ export function starVerse(options, locale, state, msg) {
             credit.textContent = id !== 'western' && locale.startsWith('zh') ? line.author + '《' + line.work + '》' : line.author + ' · ' + line.work;
             layer.append(credit);
         }
-        layer.style.animationDuration = duration + 'ms';
         layer.hidden = false;
-        timer = window.setTimeout(dismiss, duration);
     }
-    document.addEventListener('visibilitychange', show);
-    document.addEventListener('pointerdown', dismiss, true);
-    document.addEventListener('keydown', dismiss, true);
+    document.addEventListener('visibilitychange', () => {
+        touches.clear();
+        if (layer.hidden)
+            show();
+    });
+    document.addEventListener('pointerdown', e => {
+        if (!layer.hidden)
+            touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }, true);
+    function checkDistance(e) {
+        const start = touches.get(e.pointerId);
+        if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) >= distance) {
+            layer.hidden = true;
+            touches.clear();
+        }
+    }
+    document.addEventListener('pointermove', checkDistance, true);
+    document.addEventListener('pointerup', e => {
+        checkDistance(e);
+        touches.delete(e.pointerId);
+    }, true);
+    document.addEventListener('pointercancel', e => touches.delete(e.pointerId), true);
     show();
 }
