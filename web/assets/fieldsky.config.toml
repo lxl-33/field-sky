@@ -29,7 +29,7 @@ active = "classical"
 
 [theme.entries]
 [theme.entries.classical]
-name = "古典铜版画"
+name = "星穹刻像"
 manifest = "themes/classical/theme.json"
 
 [theme.entries.line]

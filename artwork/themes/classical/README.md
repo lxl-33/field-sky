@@ -1,4 +1,4 @@
-# 古典铜版画星图
+# 星穹刻像 · 古典铜版画星图
 
 [查看全天插画与星座线叠图](../../previews/classical.jpg) · [黄道十二星座](../../previews/zodiac/zodiac.jpg)
 
