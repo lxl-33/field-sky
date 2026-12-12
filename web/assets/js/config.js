@@ -8,6 +8,10 @@ export async function loadConfig() {
         localStorage.setItem('fieldsky.config.source', defaults);
     }
     const c = parse(stored ?? defaults);
+    if (!c.features.weather && c.layout.top.includes('search') && !c.layout.top.includes('weather')) {
+        c.features.weather = { enabled: true, maxCloud: 40, maxRain: 20, sunBelow: 12 };
+        c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
+    }
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);
@@ -37,7 +41,7 @@ export function rangeInput(input, r, saved) {
 }
 export function applyLayout(c, activate) {
     var _a, _b;
-    const ids = { search: 'search', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night',
+    const ids = { search: 'search', weather: 'weather', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night',
         constellations: 'constellations', terrain: 'terrain-control', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
     if (!c.features.constellations && [...c.layout.top, ...c.layout.bottom, ...c.layout.readout, ...(c.layout.floating ?? []).map(item => item.id)].some(id => id === 'lines' || id === 'art')) {
         c.features.constellations = { enabled: true };

@@ -76,6 +76,13 @@ deadbandDegrees = 0.3
 enabled = true
 description = "拖动工具或图形设置图标可分别调整位置，轻点展开菜单。rememberPreferences 开启时会恢复上次的位置。"
 
+[features.weather]
+enabled = true
+maxCloud = 40
+maxRain = 20
+sunBelow = 12
+description = "打开或刷新时将观测坐标保留两位小数发送给 Open-Meteo。按真实时间查询 7 天，在最近合适夜晚选连续 2 小时。maxCloud、maxRain 为云量与降水概率上限（%），sunBelow 为太阳低于地平线的最小角度，优先月光弱的时段。"
+
 [features.search]
 enabled = true
 durationMs = 1200
@@ -175,7 +182,7 @@ description = "天体名称标签"
 
 [layout]
 edgeInsetPx = 28
-top = [ "search", "time", "location", "follow" ]
+top = [ "search", "weather", "time", "location", "follow" ]
 readout = [ "target", "coordinates" ]
 bottom = [ "magnitude", "brightness", "night", "constellations", "terrain" ]
 floating = []

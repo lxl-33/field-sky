@@ -57,8 +57,10 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         }
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val uri = request.url
+                if (uri.scheme == "https" && uri.authority == "api.open-meteo.com" &&
+                    uri.path == "/v1/forecast" && request.method == "GET" && !request.isForMainFrame) return null
                 val path = uri.path.orEmpty().removePrefix("/")
                 if (uri.scheme == "https" && uri.authority == "appassets.androidplatform.net" &&
                     path.split("/").none { it == ".." }) {

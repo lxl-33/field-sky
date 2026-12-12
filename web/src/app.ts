@@ -1,3 +1,4 @@
+import {weatherTool} from './weather.js'
 import {constellationMap} from './boundaries.js'
 import {importPreferences} from './preferences.js'
 import {configureMenuIcons} from './menu-drag.js'
@@ -245,6 +246,7 @@ async function start() {
         if(enabled('time')&&Number.isFinite(p.offsetMinutes))clock.setOffset(p.offsetMinutes!)
         dirty=true
     })
+    if(enabled('weather'))weatherTool(locale.tag,config.features.weather,()=>hasSite?site:null)
     const terrain=el<HTMLSelectElement>('terrain')
     if(ground?.enabled){
         terrain.value=ground.terrain!

@@ -1,3 +1,4 @@
+import type {WeatherOptions} from './weather.js'
 import type {Terrain} from './terrain.js'
 import type {Icons} from './preferences.js'
 import {parse} from './vendor/smol-toml/index.js'
@@ -14,13 +15,17 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,{enabled:boolean,initial?:boolean,durationMs?:number,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&{enabled:boolean,initial?:boolean,durationMs?:number,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export async function loadConfig():Promise<Config>{
     const defaults=await (await fetch('fieldsky.config.toml')).text()
     const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
     if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
+    if(!c.features.weather&&c.layout.top.includes('search')&&!c.layout.top.includes('weather')){
+        c.features.weather={enabled:true,maxCloud:40,maxRain:20,sunBelow:12}
+        c.layout.top.splice(c.layout.top.indexOf('search')+1,0,'weather')
+    }
     c.observer??=null
     for(const entry of Object.values(c.theme.entries))entry.manifest??=null
     if(![1,2].includes(c.version) || !['preview','stellarium'].includes(c.engine))throw Error('fieldsky.config.toml: version / engine')
@@ -40,7 +45,7 @@ export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
     return Number(input.value)
 }
 export function applyLayout(c:Config,activate:(preset:Preset)=>void){
-    const ids:Record<string,string>={search:'search',time:'time-toggle',location:'place',follow:'follow',night:'night',
+    const ids:Record<string,string>={search:'search',weather:'weather',time:'time-toggle',location:'place',follow:'follow',night:'night',
         constellations:'constellations',terrain:'terrain-control',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
     if(!c.features.constellations&&[...c.layout.top,...c.layout.bottom,...c.layout.readout,...(c.layout.floating??[]).map(item=>item.id)].some(id=>id==='lines'||id==='art')){
         c.features.constellations={enabled:true}
