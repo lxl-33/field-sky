@@ -22,7 +22,8 @@ const chinese:Verse[]=[
     {text:'举杯邀明月，对影成三人。',author:'李白',work:'月下独酌四首·其一'},
     {text:'峨眉山月半轮秋，影入平羌江水流。',author:'李白',work:'峨眉山月歌'}
 ]
-const western:Verse[]=[
+const foreign:Verse[]=[
+    {text:'荒海や佐渡によこたふ天河',zh:'海涛汹涌，银河横卧佐渡岛上空。',author:'松尾芭蕉',work:'おくのほそ道'},
     {text:'Bright star, would I were stedfast as thou art—',zh:'明亮的星啊，愿我也能像你这般恒久——', author:'John Keats',work:'Bright star, would I were stedfast as thou art'},
     {text:'Dawn had taken in the stars\nAnd left the faint white moon.',zh:'黎明收起了群星，\n只留下一弯淡白的月。', author:'Sara Teasdale',work:'Morning Song'},
     {text:'The moon was a ghostly galleon tossed upon cloudy seas.',zh:'月亮像一艘幽灵巨舰，在云海中颠簸。', author:'Alfred Noyes',work:'The Highwayman'},
@@ -60,7 +61,7 @@ export function starVerse(options:VerseOptions,locale:string,state:Record<string
     if(!options.enabled)return
     const styles=new Map([
         ['chinese',{name:msg.chinesePoets,verses:chinese}],
-        ['western',{name:msg.westernPoets,verses:western}],
+        ['western',{name:msg.foreignPoets,verses:foreign}],
         ['astra',{name:'GPT-6.3-Astra',verses:astra}]
     ])
     const custom=readVerses(options.verses??[])
@@ -70,10 +71,10 @@ export function starVerse(options:VerseOptions,locale:string,state:Record<string
         const verses=readVerses(collection.verses)
         if(collection.name.trim()&&verses.length)styles.set(id,{name:collection.name,verses})
     }
-    const fallback=custom.length?'custom':locale.startsWith('zh')?'chinese':'western'
-    const saved=Array.isArray(options.styles)?options.styles:[options.style??fallback]
+    const fallback=custom.length?['custom']:['chinese','astra']
+    const saved=Array.isArray(options.styles)?options.styles:options.style?[options.style]:fallback
     let selected=Array.from(new Set(saved.filter(id=>styles.has(id))))
-    if(!selected.length)selected=[fallback]
+    if(!selected.length)selected=fallback
     options.styles=selected
     delete options.style
 
