@@ -1,4 +1,6 @@
-# 星穹刻像 · 古典铜版画星图
+# 星穹刻像 · 古典鎏金
+
+插画风格为古典鎏金（Gilded Classicism），以古典铜版画的细密线条描绘星座。
 
 [查看全天插画与星座线叠图](../../previews/classical.jpg) · [黄道十二星座](../../previews/zodiac/zodiac.jpg)
 
