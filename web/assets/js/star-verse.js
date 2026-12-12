@@ -1,5 +1,13 @@
 import { clamp } from './sky.js';
 const chinese = [
+    { text: '醉后不知天在水，满船清梦压星河。', author: '唐珙', work: '题龙阳县青草湖' },
+    { text: '明月皎皎照我床，星汉西流夜未央。', author: '曹丕', work: '燕歌行·其一' },
+    { text: '天接云涛连晓雾，星河欲转千帆舞。', author: '李清照', work: '渔家傲·天接云涛连晓雾' },
+    { text: '微微风簇浪，散作满河星。', author: '查慎行', work: '舟夜书所见' },
+    { text: '夜静水寒鱼不食，满船空载月明归。', author: '德诚', work: '船子和尚偈' },
+    { text: '云母屏风烛影深，长河渐落晓星沉。', author: '李商隐', work: '嫦娥' },
+    { text: '长沟流月去无声。', author: '陈与义', work: '临江仙·夜登小阁忆洛中旧游' },
+    { text: '天上星河转，人间帘幕垂。', author: '李清照', work: '南歌子·天上星河转' },
     { text: '江畔何人初见月，江月何年初照人？', author: '张若虚', work: '春江花月夜' },
     { text: '星垂平野阔，月涌大江流。', author: '杜甫', work: '旅夜书怀' },
     { text: '日月之行，若出其中；星汉灿烂，若出其里。', author: '曹操', work: '观沧海' },
@@ -14,6 +22,8 @@ const chinese = [
     { text: '峨眉山月半轮秋，影入平羌江水流。', author: '李白', work: '峨眉山月歌' }
 ];
 const foreign = [
+    { text: 'Look at the stars! look, look up at the skies!', author: 'Gerard Manley Hopkins', work: 'The Starlight Night', zh: '看那些星！看啊，抬头看那片天！' },
+    { text: 'The moon has a face like the clock in the hall', author: 'Robert Louis Stevenson', work: 'The Moon', zh: '月亮的脸，像门厅里那座钟的钟面。' },
     { text: '荒海や佐渡によこたふ天河', zh: '海涛汹涌，银河横卧佐渡岛上空。', author: '松尾芭蕉', work: 'おくのほそ道' },
     { text: 'Bright star, would I were stedfast as thou art—', zh: '明亮的星啊，愿我也能像你这般恒久——', author: 'John Keats', work: 'Bright star, would I were stedfast as thou art' },
     { text: 'Dawn had taken in the stars\nAnd left the faint white moon.', zh: '黎明收起了群星，\n只留下一弯淡白的月。', author: 'Sara Teasdale', work: 'Morning Song' },
@@ -23,6 +33,16 @@ const foreign = [
     { text: 'I have been one acquainted with the night.', zh: '我也曾与黑夜相熟。', author: 'Robert Frost', work: 'Acquainted with the Night' }
 ];
 const astra = [
+    '父亲教我认的那七颗星，\n如今由我指给他看。',
+    '停电的那一晚，\n整条街的人都找回了银河。',
+    '我把望远镜调到最清楚，\n月亮上仍没有那棵树。',
+    '井口那么小，\n也容一颗星，落了几千年。',
+    '流星划过，\n我们指着同一处黑暗，迟迟不肯放下手。',
+    '母亲喊我回家。\n山谷把我的小名，往群星那边又送了一程。',
+    '列车驶出隧道，\n车窗里，我的座位空给了月亮。',
+    '你说天亮了。\n我这边，月亮刚从电话线下钻出来。',
+    '雪停了。屋脊上第一颗星，\n把寂静钉在了那里。',
+    '若在月球上写一首乡愁，\n就写地球，今夜又缺了一角。',
     '我合上眼，几千颗太阳同时熄灭。',
     '这束光出发时，人类还没有名字。',
     '我只抬了一下头，就看见了几千年前。',
