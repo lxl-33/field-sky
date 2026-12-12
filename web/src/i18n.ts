@@ -1,7 +1,7 @@
 import type { Star } from './sky.js'
 
 const english = {
-    terrain:'Landscape', alpine:'Alpine lake', dunes:'Twilight dunes', valley:'Misty valley', terrainError:'Could not load landscape', weather:'Weather',refresh:'Refresh',tools:'Tools', graphics:'Graphics settings', constellations:'Constellations', back:'Back', centerArt:'Centered constellation art', constellationNames:'Constellation names', boundaries:'Constellation boundaries', art:'All constellation art', time:'Observing time', localTime:'Local date and time', scrub:'Timeline', earlier:'{hours} hours ago', present:'Now', later:'In {hours} hours', live:'Back to now',
+    terrain:'Landscape', alpine:'Alpine lake', dunes:'Twilight dunes', valley:'Misty valley', terrainError:'Could not load landscape', starVerse:'Star verse',chinesePoets:'Classical Chinese poets',westernPoets:'Western poets',weather:'Weather',refresh:'Refresh',tools:'Tools', graphics:'Graphics settings', constellations:'Constellations', back:'Back', centerArt:'Centered constellation art', constellationNames:'Constellation names', boundaries:'Constellation boundaries', art:'All constellation art', time:'Observing time', localTime:'Local date and time', scrub:'Timeline', earlier:'{hours} hours ago', present:'Now', later:'In {hours} hours', live:'Back to now',
     limit: 'Faintest visible magnitude', fewer: 'brightest only', more: 'all catalog stars', filtered: 'Hidden by star filter', brightness: 'Sky brightness', appName: 'Star Seeker', sky: 'Live sky map', place: 'Observing site',
     close:'Close', search: 'Search objects', placeholder: 'Search by name or HIP number',
     freeView: 'Explore the sky', follow: 'Follow phone', night: 'Red light', lines: 'Star lines',
@@ -18,7 +18,7 @@ const english = {
 type Messages = typeof english
 export type MessageKey = keyof Messages
 const chinese: Messages = {
-    terrain:'地景', alpine:'雪山湖泊', dunes:'暮色沙丘', valley:'青山雾谷', terrainError:'地景加载失败', weather:'天气',refresh:'刷新',tools:'工具', graphics:'图形设置', constellations:'星座', back:'返回', centerArt:'居中星座插画', constellationNames:'星座名称', boundaries:'星座边界', art:'所有星座插画',time:'观测时间',localTime:'本地日期和时间',scrub:'时间轴',earlier:'{hours} 小时前',present:'现在',later:'{hours} 小时后',live:'回到现在',
+    terrain:'地景', alpine:'雪山湖泊', dunes:'暮色沙丘', valley:'青山雾谷', terrainError:'地景加载失败', starVerse:'星语',chinesePoets:'中国古代诗人',westernPoets:'西方诗人',weather:'天气',refresh:'刷新',tools:'工具', graphics:'图形设置', constellations:'星座', back:'返回', centerArt:'居中星座插画', constellationNames:'星座名称', boundaries:'星座边界', art:'所有星座插画',time:'观测时间',localTime:'本地日期和时间',scrub:'时间轴',earlier:'{hours} 小时前',present:'现在',later:'{hours} 小时后',live:'回到现在',
     limit: '最暗可见星等', fewer: '仅最亮恒星', more: '全部恒星', filtered: '已被星等设置隐藏', brightness: '天空亮度', appName: '寻星', sky: '实时星图', place: '观测地点', close:'关闭', search: '搜索天体', placeholder: '搜索天体名称或 HIP 编号',
     freeView: '自由观测', follow: '举机跟随', night: '红光', lines: '星座线', lat: '纬度（北纬为正）', lon: '经度（东经为正）',
     gps: '卫星定位', useSite: '使用此地点', manual: '请手动输入经纬度。', gpsTimeout: '卫星定位超时，请手动输入地点。',

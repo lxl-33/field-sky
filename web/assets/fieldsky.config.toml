@@ -78,9 +78,10 @@ description = "拖动工具或图形设置图标可分别调整位置，轻点�
 
 [features.starVerse]
 enabled = true
+style = "chinese"
 durationMs = 5000
 verses = []
-description = "星语：打开寻星或从后台返回时随机显示一句，轻触跳过。durationMs 为显示毫秒数（1000–30000）。verses 留空时使用有出处的诗文，作者与作品名显示在下方。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
+description = "星语：打开寻星或从后台返回时随机显示一句，轻触跳过。durationMs 为显示毫秒数（1000–30000）。style 选 chinese（中国古代诗人）、western（西方诗人原文）、astra（GPT-6.3-Astra 离线原创）或 custom（自定义 verses），作者与作品名显示在下方。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
 
 [features.weather]
 enabled = true
@@ -193,7 +194,7 @@ description = "天体名称标签"
 
 [layout]
 edgeInsetPx = 28
-top = [ "search", "weather", "time", "location", "follow" ]
+top = [ "search", "weather", "time", "location", "follow", "starVerse" ]
 readout = [ "target", "coordinates" ]
 bottom = [ "magnitude", "brightness", "night", "constellations", "terrain" ]
 floating = []

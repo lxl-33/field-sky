@@ -187,3 +187,10 @@ label input{margin-top:6px;color:#edf5fc}
 @media(prefers-reduced-motion:reduce){#star-verse{animation:none}}
 #star-verse span{white-space:pre-line}
 #star-verse small{margin-top:14px;font:400 14px/1.6 system-ui,sans-serif;letter-spacing:.04em;color:#d0d9df}
+#verse-control{display:flex;align-items:center;gap:12px;padding:2px 12px;pointer-events:auto;color:inherit;font-size:15px}
+#verse-control::before{
+    content:"";flex:none;width:20px;height:20px;background:var(--accent);
+    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'><path d='M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21'/></svg>") center/contain no-repeat;
+}
+#verse-style{margin-left:auto;max-width:62%;color:var(--accent);font-size:14px;border:0;background:transparent}
+#verse-style option{background:#101d2b}

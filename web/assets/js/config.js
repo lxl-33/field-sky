@@ -41,7 +41,7 @@ export function rangeInput(input, r, saved) {
 }
 export function applyLayout(c, activate) {
     var _a, _b;
-    const ids = { search: 'search', weather: 'weather', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night',
+    const ids = { search: 'search', weather: 'weather', starVerse: 'verse-control', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night',
         constellations: 'constellations', terrain: 'terrain-control', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
     if (!c.features.constellations && [...c.layout.top, ...c.layout.bottom, ...c.layout.readout, ...(c.layout.floating ?? []).map(item => item.id)].some(id => id === 'lines' || id === 'art')) {
         c.features.constellations = { enabled: true };

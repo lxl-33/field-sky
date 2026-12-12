@@ -1,7 +1,7 @@
 import {clamp} from './sky.js'
 
 export type Verse={text:string,author:string,work:string}
-export type VerseOptions={enabled:boolean,durationMs?:number,verses?:(Verse|string)[]}
+export type VerseOptions={enabled:boolean,style?:string,durationMs?:number,verses?:(Verse|string)[]}
 
 const chinese:Verse[]=[
     {text:'江畔何人初见月，江月何年初照人？',author:'张若虚',work:'春江花月夜'},
@@ -17,22 +17,53 @@ const chinese:Verse[]=[
     {text:'举杯邀明月，对影成三人。',author:'李白',work:'月下独酌四首·其一'},
     {text:'峨眉山月半轮秋，影入平羌江水流。',author:'李白',work:'峨眉山月歌'}
 ]
-const english:Verse[]=[
+const western:Verse[]=[
+    {text:'Bright star, would I were stedfast as thou art—',author:'John Keats',work:'Bright star, would I were stedfast as thou art'},
+    {text:'Dawn had taken in the stars\nAnd left the faint white moon.',author:'Sara Teasdale',work:'Morning Song'},
+    {text:'The moon was a ghostly galleon tossed upon cloudy seas.',author:'Alfred Noyes',work:'The Highwayman'},
     {text:'Look’d up in perfect silence at the stars.',author:'Walt Whitman',work:'When I Heard the Learn’d Astronomer'},
     {text:'She walks in beauty, like the night\nOf cloudless climes and starry skies;',author:'Lord Byron',work:'She Walks in Beauty'},
     {text:'I have been one acquainted with the night.',author:'Robert Frost',work:'Acquainted with the Night'}
 ]
 
+const astra:Verse[]=[
+    '我合上眼，几千颗太阳同时熄灭。',
+    '这束光出发时，人类还没有名字。',
+    '我只抬了一下头，就看见了几千年前。',
+    '一颗星死去很久以后，才第一次被人看见。',
+    '一颗恒星的遗骸，正随我的心跳流遍全身。',
+    '把地球缩成一粒尘埃，所有的故乡都在上面。',
+    '今夜，几十亿年的黑暗，裂开了一道光。',
+    '有些星光还在赶来。等它抵达，海已成山。',
+    '如果宇宙只有我们，谁在我们睡着时仰望它？',
+    '我们给星星取了名字。它们叫我们什么？',
+    '宇宙用了一百多亿年，长出一双仰望它的眼睛。',
+    '我在栏杆上，等一颗星越过屋脊。'
+].map(text=>({text,author:'GPT-6.3-Astra',work:'寻星·星语'}))
+
 export function starVerse(options:VerseOptions,locale:string,state:Record<string,unknown>){
     if(!options.enabled)return
-    const defaults=locale.startsWith('zh')?chinese:english
     const custom:Verse[]=[]
     for(const item of Array.isArray(options.verses)?options.verses:[]){
         const verse=typeof item==='string'?{text:item,author:'',work:''}:item
         if(verse&&typeof verse.text==='string'&&verse.text.trim()&&
             typeof verse.author==='string'&&typeof verse.work==='string')custom.push(verse)
     }
-    const verses=custom.length?custom:defaults
+    const styles=new Map([['chinese',chinese],['western',western],['astra',astra]])
+    const select=document.querySelector<HTMLSelectElement>('#verse-style')!
+    if(custom.length){
+        styles.set('custom',custom)
+        select.add(new Option(locale.startsWith('zh')?'自定义':'Custom','custom'))
+    }
+    const fallback=custom.length?'custom':locale.startsWith('zh')?'chinese':'western'
+    options.style=options.style&&styles.has(options.style)?options.style:fallback
+    select.value=options.style
+    select.onchange=()=>{
+        options.style=select.value
+        const menu=select.closest('details')
+        if(menu)menu.open=false
+        show()
+    }
     const duration=Number.isFinite(options.durationMs)?clamp(options.durationMs!,1000,30000):5000
     const layer=document.getElementById('star-verse')!
     let timer:number
@@ -43,6 +74,7 @@ export function starVerse(options:VerseOptions,locale:string,state:Record<string
     function show(){
         dismiss()
         if(document.hidden||document.querySelector('dialog[open]'))return
+        const verses=styles.get(select.value)!
         const other=verses.filter(v=>v.text!==state.lastVerse)
         const pool=other.length?other:verses
         const line=pool[Math.floor(Math.random()*pool.length)]
@@ -52,7 +84,7 @@ export function starVerse(options:VerseOptions,locale:string,state:Record<string
         layer.replaceChildren(quote)
         if(line.author&&line.work){
             const credit=document.createElement('small')
-            credit.textContent=locale.startsWith('zh')?line.author+'《'+line.work+'》':line.author+' · '+line.work
+            credit.textContent=select.value!=='western'&&locale.startsWith('zh')?line.author+'《'+line.work+'》':line.author+' · '+line.work
             layer.append(credit)
         }
         layer.style.animationDuration=duration+'ms'
