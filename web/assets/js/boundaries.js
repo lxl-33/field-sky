@@ -18,11 +18,14 @@ export async function constellationMap(locale) {
     const labels = Object.values(names).map(([cn, en, ra, dec]) => ({
         name: locale.startsWith('zh') ? cn : en, point: j2000(ra, dec)
     }));
-    function drawNames(ctx, frame, project, w, h, occupied) {
+    const offsets = new Map();
+    function drawNames(ctx, frame, project, w, h, occupied, enabled, opacity) {
+        if (!enabled && !offsets.size)
+            return;
         const visible = labels.map(({ name, point }) => {
             const p = project(frame(...point));
             return { name, ...p, distance: Math.hypot(p.x - w / 2, p.y - h / 2) };
-        }).filter(p => p.depth > 0 && p.x > 0 && p.x < w && p.y > 0 && p.y < h);
+        });
         visible.sort((a, b) => a.distance - b.distance);
         ctx.save();
         ctx.font = '500 14px system-ui,sans-serif';
@@ -33,19 +36,34 @@ export async function constellationMap(locale) {
         ctx.lineJoin = 'round';
         ctx.lineWidth = 3;
         for (const p of visible) {
+            const previous = offsets.get(p.name);
             const width = ctx.measureText(p.name).width;
-            if (p.x < width / 2 + 6 || p.x > w - width / 2 - 6)
+            let chosen;
+            const inside = p.depth > 0 && p.x >= width / 2 + 6 && p.x <= w - width / 2 - 6 && p.y > 0 && p.y < h;
+            if (enabled && inside)
+                for (const offset of previous === undefined ? [0, 20, -20, 40, -40] : [previous]) {
+                    const y = p.y + offset;
+                    if (y < 12 || y > h - 12)
+                        continue;
+                    if (occupied.some(b => Math.abs(b.y - y) < 20 && Math.abs(b.x - p.x) < (width + b.width) / 2 + 8))
+                        continue;
+                    chosen = offset;
+                    occupied.push({ x: p.x, y, width });
+                    break;
+                }
+            const alpha = opacity('label:' + p.name, chosen !== undefined);
+            if (chosen === undefined && !alpha) {
+                offsets.delete(p.name);
+                if (enabled && inside && previous !== undefined)
+                    opacity('label:' + p.name, true);
                 continue;
-            for (const offset of [0, 20, -20, 40, -40]) {
-                const y = p.y + offset;
-                if (y < 12 || y > h - 12)
-                    continue;
-                if (occupied.some(b => Math.abs(b.y - y) < 20 && Math.abs(b.x - p.x) < (width + b.width) / 2 + 8))
-                    continue;
-                ctx.strokeText(p.name, p.x, y);
-                ctx.fillText(p.name, p.x, y);
-                occupied.push({ x: p.x, y, width });
-                break;
+            }
+            const offset = chosen ?? previous ?? 0;
+            offsets.set(p.name, offset);
+            if (alpha && p.depth > 0) {
+                ctx.globalAlpha = alpha;
+                ctx.strokeText(p.name, p.x, p.y + offset);
+                ctx.fillText(p.name, p.x, p.y + offset);
             }
         }
         ctx.restore();

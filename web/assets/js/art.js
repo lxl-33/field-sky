@@ -52,22 +52,24 @@ export function registerPanel({ anchors, strokes }) {
 }
 export function artLayer(figures) {
     const panels = figures.flatMap(f => f.panels.map(panel => ({ ...registerPanel(panel), id: f.id })));
-    return (ctx, frame, project, view, fov, w, h, equidistant, only) => {
+    return (ctx, frame, project, view, fov, w, h, equidistant, weights) => {
         const viewRadius = equidistant ? Math.hypot(w, h) * fov * rad / (2 * Math.min(w, h)) : Math.atan(Math.hypot(w, h) / Math.min(w, h) * Math.tan(fov * rad / 2));
         const forward = unit(view.az, view.alt);
         ctx.save();
         ctx.strokeStyle = '#a5c1ca';
-        ctx.globalAlpha = Number(document.documentElement.style.getPropertyValue('--art-opacity'));
+        const opacity = Number(document.documentElement.style.getPropertyValue('--art-opacity'));
         ctx.lineWidth = 1.25;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
-        ctx.beginPath();
         for (const panel of panels) {
-            if (only && panel.id !== only)
+            const weight = weights.get(panel.id);
+            if (!weight)
                 continue;
             const d = frame(...panel.center);
             if (dot(forward, unit(d.az, d.alt)) < Math.cos(Math.min(Math.PI, viewRadius + panel.radius)))
                 continue;
+            ctx.globalAlpha = opacity * weight;
+            ctx.beginPath();
             for (const path of panel.paths) {
                 let previous;
                 for (const star of path) {
@@ -83,8 +85,8 @@ export function artLayer(figures) {
                     previous = point;
                 }
             }
+            ctx.stroke();
         }
-        ctx.stroke();
         ctx.restore();
     };
 }

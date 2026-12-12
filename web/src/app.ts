@@ -5,6 +5,7 @@ import {importPreferences} from './preferences.js'
 import {configureMenuIcons} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,loadConfig,rangeInput} from './config.js'
+import {transitions} from './fade.js'
 import {loadPlates} from './plates.js'
 import {artLayer,Figure} from './art.js'
 import {loadTerrain,Terrain} from './terrain.js'
@@ -126,11 +127,12 @@ async function start() {
         limitPanel.hidden=!limitPanel.hidden
         toggle.setAttribute('aria-expanded',String(!limitPanel.hidden))
     }
-    const visible=(s:Star)=>s[3]<=limit || (lines && constellationStars.has(s[0]))
+    let lineStars=lines
+    const visible=(s:Star)=>s[3]<=limit || (lineStars && constellationStars.has(s[0]))
     let plotted:Star[]=[]
     function updateVisibility(){
         plotted=objects.filter(visible)
-        engine?.limitMagnitude(limit,lines)
+        engine?.limitMagnitude(limit,lineStars)
         dirty=true
     }
     let motion:{from:Direction,start:number,target:string}|undefined
@@ -243,7 +245,7 @@ async function start() {
     night(initial('night'))
     el('night').onclick=()=>night(!document.body.classList.contains('night'))
     el('lines').setAttribute('aria-pressed',String(lines))
-    el('lines').onclick=()=>{lines=!lines;el('lines').setAttribute('aria-pressed',String(lines));updateVisibility()}
+    el('lines').onclick=()=>{lines=!lines;el('lines').setAttribute('aria-pressed',String(lines));dirty=true}
     applyLayout(config,p=>{
         if([p.azimuth,p.altitude].some(Number.isFinite))track(false)
         if(Number.isFinite(p.azimuth))view.az=wrap(p.azimuth!)
@@ -397,6 +399,10 @@ async function start() {
     flushState()
     setInterval(flushState,500)
     document.addEventListener('visibilitychange',flushState)
+    const fadeMs=config.features.constellations?.fadeMs
+    const layers=transitions(Number.isFinite(fadeMs)?clamp(fadeMs!,0,3000):550)
+    const artIds=new Set([...plates.ids,...figures.map(f=>f.id)])
+    const weights=new Map<string,number>()
     let frameAt=localFrame(site,clock.now())
     function draw(now:number){
         if(document.hidden)return
@@ -447,10 +453,22 @@ async function start() {
             }
         }
         const only=centerArt?regions.at(view,frameAt):undefined
-        const showArt=art||!!only
-        plates.draw(showArt,frameAt,project,view,w,h,fov,equidistant,only)
-        if(showArt)drawArt(pen,frameAt,project,view,fov,w,h,equidistant,only)
-        if(boundaries)regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov)
+        layers.begin(now)
+        const lineAlpha=layers.opacity('lines',lines)
+        if(lineStars!==(lines||lineAlpha>0)){
+            lineStars=!lineStars
+            updateVisibility()
+        }
+        weights.clear()
+        for(const id of artIds){
+            const alpha=layers.opacity('art:'+id,art||id===only)
+            if(alpha)weights.set(id,alpha)
+        }
+        plates.draw(weights,frameAt,project,view,w,h,fov,equidistant)
+        if(weights.size)drawArt(pen,frameAt,project,view,fov,w,h,equidistant,weights)
+        pen.globalAlpha=layers.opacity('boundaries',boundaries)
+        if(pen.globalAlpha)regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov)
+        pen.globalAlpha=1
         const fade=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0
         const groundOpacity=enabled('ground')?1-maxTransparency*fade*fade*(3-2*fade):0
         const occupied:LabelBox[]=[]
@@ -458,6 +476,7 @@ async function start() {
         for(const s of plotted){
             const direction=directions.get(s[0])!
             pen.globalAlpha=s[0]==='Sun'?.35+.65*skyLight:s[0]==='Moon'?1:(1-daylight*skyLight)**2
+            if(s[3]>limit&&constellationStars.has(s[0]))pen.globalAlpha*=lineAlpha
             const p=project(direction)
             if(p.depth<=0||p.x< -50||p.x>w+50||p.y< -50||p.y>h+50)continue
             points.set(s[0],p)
@@ -490,12 +509,15 @@ async function start() {
         }
         pen.globalAlpha=1
         pen.strokeStyle='rgba(76,123,137,.36)';pen.beginPath()
-        if(lines)for(const [a,b] of catalog.lines){
+        pen.globalAlpha=lineAlpha
+        if(pen.globalAlpha)for(const [a,b] of catalog.lines){
             const u=points.get('HIP '+a),v=points.get('HIP '+b)
             if(u&&v&&(!equidistant||Math.hypot(u.x-v.x,u.y-v.y)<Math.min(w,h)*180/fov)){pen.moveTo(u.x,u.y);pen.lineTo(v.x,v.y)}
         }
         pen.stroke()
-        if(constellationNames)regions.drawNames(pen,frameAt,project,w,h,occupied)
+        pen.globalAlpha=1
+        regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity)
+        if(layers.active())dirty=true
         if(drawGround&&groundOpacity>0){
             pen.globalAlpha=groundOpacity
             drawGround(pen,view,fov,w,h,equidistant,daylight)

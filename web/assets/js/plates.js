@@ -24,15 +24,17 @@ export async function loadPlates(layer, catalog, manifest) {
     });
     return {
         ids: new Set(plates.map(p => p.id)),
-        draw(visible, frame, project, view, w, h, fov, equidistant, only) {
-            layer.hidden = !visible;
-            if (!visible)
+        draw(weights, frame, project, view, w, h, fov, equidistant) {
+            layer.hidden = !weights.size;
+            if (!weights.size)
                 return;
             for (const { id, center, corners, image, url } of pictures) {
-                if (only && id !== only) {
+                const weight = weights.get(id);
+                if (!weight) {
                     image.hidden = true;
                     continue;
                 }
+                image.style.opacity = String(weight);
                 const origin = frame(center.ra, center.dec);
                 const anchor = project(origin);
                 // Project each plate in its own tangent frame. Its corners can straddle

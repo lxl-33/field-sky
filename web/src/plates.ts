@@ -26,11 +26,13 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:stri
     })
     return {
         ids:new Set(plates.map(p=>p.id)),
-        draw(visible:boolean,frame:(ra:number,dec:number)=>Direction,project:ReturnType<typeof screenProject>,view:Direction,w:number,h:number,fov:number,equidistant:boolean,only?:string){
-            layer.hidden=!visible
-            if(!visible)return
+        draw(weights:ReadonlyMap<string,number>,frame:(ra:number,dec:number)=>Direction,project:ReturnType<typeof screenProject>,view:Direction,w:number,h:number,fov:number,equidistant:boolean){
+            layer.hidden=!weights.size
+            if(!weights.size)return
             for(const {id,center,corners,image,url} of pictures){
-                if(only&&id!==only){image.hidden=true;continue}
+                const weight=weights.get(id)
+                if(!weight){image.hidden=true;continue}
+                image.style.opacity=String(weight)
                 const origin=frame(center.ra,center.dec)
                 const anchor=project(origin)
                 // Project each plate in its own tangent frame. Its corners can straddle

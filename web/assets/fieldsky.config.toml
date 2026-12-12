@@ -132,7 +132,8 @@ description = "红光模式"
 
 [features.constellations]
 enabled = true
-description = "星座子菜单，布局 ID 为 constellations。全部插画和居中插画互斥。"
+fadeMs = 550
+description = "fadeMs 为星座插画、名称、线和边界淡入淡出毫秒数（0–3000，0 关闭）。星座子菜单，布局 ID 为 constellations。全部插画和居中插画互斥。"
 
 [features.centerArt]
 enabled = true
