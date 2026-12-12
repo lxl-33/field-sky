@@ -9,6 +9,7 @@ type Preset={label:string,azimuth?:number,altitude?:number,fov?:number,offsetMin
 type Slot='top'|'readout'|'bottom'
 type Placement={id:string,xPercent:number,yPercent:number}
 export type Config={
+    interface?:{accent?:string,keyboardGapPx?:number},
     state?:Record<string,unknown>,native:{nightBrightnessCap:number,gpsTimeoutMs:number,sensorIntervalMs:number},version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,

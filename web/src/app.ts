@@ -33,6 +33,11 @@ async function start() {
     const state=config.state??={}
     const number=(key:string,fallback:number)=>typeof state[key]==='number'&&Number.isFinite(state[key])?Number(state[key]):fallback
     const root=document.documentElement.style
+    const ui=config.interface??={}
+    ui.accent??='#93d9d0'
+    ui.keyboardGapPx??=12
+    if(/^#[a-f0-9]{6}$/i.test(ui.accent))root.setProperty('--accent',ui.accent)
+    root.setProperty('--keyboard-gap',clamp(ui.keyboardGapPx,0,40)+'px')
     const {toolsXPercent,toolsYPercent}=config.layout
     if(typeof toolsXPercent==='number'&&Number.isFinite(toolsXPercent))
         root.setProperty('--tools-left',`calc(env(safe-area-inset-left) + (100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) * ${clamp(toolsXPercent,0,100)/100})`)
@@ -134,7 +139,8 @@ async function start() {
         const viewport=window.visualViewport
         const height=viewport?.height??innerHeight
         root.setProperty('--editor-height',Math.min(height,keyboardTop||height)+'px')
-        root.setProperty('--editor-top',(viewport?.offsetTop??0)+'px')
+        const bottom=(viewport?.offsetTop??0)+Math.min(height,keyboardTop||height)
+        root.setProperty('--editor-bottom',Math.max(0,innerHeight-bottom)+'px')
         const active=document.activeElement
         if(active instanceof HTMLInputElement&&active.closest('.editor'))
             active.scrollIntoView({block:'nearest'})
