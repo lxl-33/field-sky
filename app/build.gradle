@@ -6,8 +6,8 @@ android {
         applicationId 'org.fieldsky.app'
         minSdk 28
         targetSdk 35
-        versionCode 16
-        versionName '0.1.15'
+        versionCode providers.gradleProperty('fieldskyVersionCode').getOrElse('16').toInteger()
+        versionName providers.gradleProperty('fieldskyVersionName').getOrElse('0.1.15')
     }
     sourceSets.main.assets.srcDirs = ['../web/assets']
 }
