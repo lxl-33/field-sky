@@ -85,7 +85,7 @@ def render(plate, theme, output, stars, lookup, segments):
     observed = np.array([points[h] for h in anchor_ids])
     registered = (np.column_stack((pixels, np.ones(3))) @ matrix)[:,:2]
     assert np.max(abs(observed-registered)) < .01, ident
-    sky.convert('RGB').save(output/f'{ident}.jpg', quality=93)
+    sky.convert('RGB').save(output/(Path(plate['image']).stem+'.jpg'), quality=93)
     return sky
 
 
@@ -109,7 +109,7 @@ def main():
         sheet.paste(sky.resize((360,360),Image.Resampling.LANCZOS),(x+40,y))
         draw.text((x+34,y+359),plate['name'],font=font,fill=(225,225,209))
         draw.text((x+134,y+368),plate['latin'],font=small,fill=(141,174,185))
-    sheet.save(output/'zodiac.jpg',quality=93)
+    sheet.save(output/('zodiac.jpg' if len(plates)==12 else 'atlas.jpg'),quality=93)
 
 
 if __name__ == '__main__':

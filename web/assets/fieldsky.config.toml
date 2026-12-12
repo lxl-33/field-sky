@@ -157,7 +157,7 @@ description = "星座连线"
 [features.art]
 enabled = true
 initial = false
-description = "主题星座插画"
+description = "显示全部星座插画。classical 覆盖 88 个星座，其中巨蛇座分蛇头、蛇尾两幅。切换到 line 可使用线描。"
 
 [features.brightness]
 enabled = true
