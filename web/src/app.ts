@@ -105,8 +105,8 @@ async function start() {
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
     if(ground&&ground.terrain!=='prairie')ground.terrain='cabin'
     let drawGround=ground?.enabled?await loadTerrain(ground.terrain!).catch(error=>{console.error(error);return null}):null
-    if(ground&&!Number.isFinite(ground.maxTransparency))ground.maxTransparency=0.9
-    const maxTransparency=clamp(ground?.maxTransparency??0.9,0,1)
+    const maxTransparency=Number.isFinite(ground?.maxTransparency)?clamp(ground.maxTransparency!,0,0.8):0.8
+    if(ground)ground.maxTransparency=maxTransparency
     const fadeDegrees=clamp(ground?.fadeDegrees??0,0,90)
     const equidistant=(config.view.projection??='fixed')==='fixed'
     let skyLight=clamp(Number(dimmer.value)/100,0,1)

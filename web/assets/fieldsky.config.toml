@@ -187,8 +187,8 @@ description = "地景选择器，布局 ID 为 terrain，选项写入 features.g
 enabled = true
 terrain = "cabin"
 fadeDegrees = 40
-maxTransparency = 0.9
-description = "terrain 可选 cabin（草原木屋，朝南偏西）或 prairie（纯草原）。旧版地景自动切换为 cabin。视野中心低于地平线时地表逐渐透明。maxTransparency 为透明度上限（0–1，0.9 保留 10% 地景）。fadeDegrees 为达到上限所需的俯角（1–90 度），设为 0 保持遮挡。"
+maxTransparency = 0.8
+description = "terrain 可选 cabin（草原木屋，朝南偏西）或 prairie（纯草原）。旧版地景自动切换为 cabin。视野中心低于地平线时地表逐渐透明。maxTransparency 为透明度上限（0–0.8，0.8 保留 20% 地景）。fadeDegrees 为达到上限所需的俯角（1–90 度），设为 0 保持遮挡。"
 
 [features.directions]
 enabled = true
