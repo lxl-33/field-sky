@@ -57,6 +57,8 @@ export function applyLayout(c, activate) {
         c.features.terrain = { enabled: true };
         c.layout.bottom.push('terrain');
     }
+    if (c.features.constellations && c.features.constellationNames === undefined)
+        c.features.constellationNames = { enabled: true, initial: true };
     const controls = new Map();
     for (const [key, id] of Object.entries(ids)) {
         const node = document.getElementById(id);

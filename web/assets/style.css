@@ -168,3 +168,7 @@ label input{margin-top:6px;color:#edf5fc}
 #weather-content h3{border-top:1px solid var(--rim);margin:16px 0 8px;padding-top:16px;font-size:14px;color:var(--muted)}
 #weather-content b{font-size:18px;color:var(--accent)}
 #weather-panel .editor-actions button{background:var(--tint);color:var(--accent)}
+#constellationNames::before{
+    content:"";flex:none;width:20px;height:20px;background:var(--accent);
+    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round'><path d='M4 8V4h16v4M12 4v16M8 20h8'/></svg>") center/contain no-repeat;
+}

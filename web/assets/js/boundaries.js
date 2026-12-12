@@ -12,7 +12,44 @@ function j2000(ra, dec) {
     return [(Math.atan2(y, u) - zeta) / rad, Math.atan2(v, Math.hypot(u, y)) / rad];
 }
 const axes = [j2000(0, 0), j2000(90, 0), j2000(0, 90)];
-export async function constellationMap() {
+export async function constellationMap(locale) {
+    // Label positions are interior points near the star pattern, in B1875 degrees.
+    const names = await (await fetch('constellation-labels.json')).json();
+    const labels = Object.values(names).map(([cn, en, ra, dec]) => ({
+        name: locale.startsWith('zh') ? cn : en, point: j2000(ra, dec)
+    }));
+    function drawNames(ctx, frame, project, w, h, occupied) {
+        const visible = labels.map(({ name, point }) => {
+            const p = project(frame(...point));
+            return { name, ...p, distance: Math.hypot(p.x - w / 2, p.y - h / 2) };
+        }).filter(p => p.depth > 0 && p.x > 0 && p.x < w && p.y > 0 && p.y < h);
+        visible.sort((a, b) => a.distance - b.distance);
+        ctx.save();
+        ctx.font = '500 14px system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#e6cf9e';
+        ctx.strokeStyle = 'rgba(4,10,19,.85)';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 3;
+        for (const p of visible) {
+            const width = ctx.measureText(p.name).width;
+            if (p.x < width / 2 + 6 || p.x > w - width / 2 - 6)
+                continue;
+            for (const offset of [0, 20, -20, 40, -40]) {
+                const y = p.y + offset;
+                if (y < 12 || y > h - 12)
+                    continue;
+                if (occupied.some(b => Math.abs(b.y - y) < 20 && Math.abs(b.x - p.x) < (width + b.width) / 2 + 8))
+                    continue;
+                ctx.strokeText(p.name, p.x, y);
+                ctx.fillText(p.name, p.x, y);
+                occupied.push({ x: p.x, y, width });
+                break;
+            }
+        }
+        ctx.restore();
+    }
     const data = await (await fetch('boundaries.json')).json();
     const paths = data.edges.map(([a, b, c, d]) => {
         const n = Math.ceil(Math.hypot(c - a, d - b));
@@ -45,5 +82,5 @@ export async function constellationMap() {
         ctx.stroke();
         ctx.restore();
     }
-    return { at, draw };
+    return { at, draw, drawNames };
 }
