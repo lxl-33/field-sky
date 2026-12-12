@@ -1,50 +1,2581 @@
 [
   {
-    "id": "Ari",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Aries, a powerful wild ram in three-quarter side view, facing upper right and bounding diagonally from left to right. Rear rump on the left around (15%,53%), shoulder ridge (53%,26%), beautiful curled horn and forehead (75%,22%). Curling fleece, bronze spiraled horns, graceful separated legs."
+    "id": "And",
+    "initialPlan": [
+      [
+        677,
+        "63,10",
+        "crowned head"
+      ],
+      [
+        5447,
+        "56,55",
+        "jeweled waist"
+      ],
+      [
+        9640,
+        "40,91",
+        "pointed sandals"
+      ],
+      [
+        3881,
+        "35,48",
+        "chain cuff"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Andromeda, graceful fully clothed princess in flowing emerald stola, broken golden chains on both wrists, head upper right above hips, feet lower left. Both arms spread laterally, dramatic billowing fabric, dark curls. Placement targets: crowned head at (63,10); jeweled waist at (56,55); pointed sandals at (40,91); chain cuff at (35,48)."
   },
   {
-    "id": "Tau",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Taurus: a powerful bull turning its head toward the upper left, in dynamic foreshortened three-quarter view. Two very long separate sweeping ivory horns on the upper left of the image, their extreme tips near (24%,8%) and (9%,23%). Eye about (39%,48%). Massive muscular shoulder and torso extend across to lower right, rear hoof around (79%,85%)."
+    "id": "Ant",
+    "initialPlan": [
+      [
+        51172,
+        "20,21",
+        "brass piston handle"
+      ],
+      [
+        48926,
+        "80,79",
+        "flared base"
+      ],
+      [
+        47758,
+        "71,32",
+        "glass bell"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Antlia historical pneumatic air pump, an elegant compact baroque apparatus in oblique perspective with a high upright piston on left, transparent bell jar on the right, brass tubing, polished wooden plinth and flywheel. Placement targets: brass piston handle at (20,21); flared base at (80,79); glass bell at (71,32)."
   },
   {
-    "id": "Gem",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Gemini, exactly two distinct adult classical twin brothers Castor and Pollux, graceful intertwined mythic duo, full bodies floating diagonally, both heads high left, feet down right, an oblique nearly parallel paired composition. Pollux foreground head around (22%,27%), his brother's head higher and farther right (39%,15%). One brother in moon silver, one in muted warm bronze, teal draped mantles, visually distinct silhouettes and readable anatomy."
+    "id": "Aps",
+    "initialPlan": [
+      [
+        72370,
+        "80,64",
+        "long tail"
+      ],
+      [
+        81065,
+        "26,51",
+        "wing root"
+      ],
+      [
+        81852,
+        "20,36",
+        "head"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Apus golden bird of paradise flying upper left, rust red and yellow plumage and iridescent green gorget. Head left, wings spread, magnificent flowing filamentous ribbon feathers trail across to lower right. Placement targets: long tail at (80,64); wing root at (26,51); head at (20,36)."
   },
   {
-    "id": "Cnc",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Cancer: one detailed broad-shelled crab seen from above, diagonally asymmetrical. Body around (42%,57%), one magnificent raised open pincer high at (63%,17%), other pincer toward left at (15%,54%), rear walking leg extending downward to (40%,89%). Graceful slender segmented limbs, finely engraved carapace with lapis and copper markings."
-  },
-  {
-    "id": "Leo",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Leo, regal male lion, rearing diagonally with a sweeping mane, facing upper right. The top of its proud head near (65%,16%), the heart below the mane at (69%,40%), powerful hindquarters near (30%,57%), long tail curves down left and ends at (13%,82%). Both forepaws stretched up and to the right, dramatic clear silhouette."
-  },
-  {
-    "id": "Vir",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Virgo, winged maiden in teal and gold moving horizontally. Both feet at left, face looking up to right, raised fingertips at upper right, arm extended down with a single golden ear of wheat at lower center. Her wings rise above her back."
-  },
-  {
-    "id": "Lib",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Libra: an exquisite antique equal-arm BALANCE SCALE, elegant symmetric pair of pans, fine suspension chains, ornate central upright and sculpted base. Tilt the crossbeam slightly upward toward the right. Left beam suspension ring around (17%,24%), right ring about (79%,16%), left pan center (22%,65%), right pan center (81%,58%), fulcrum near (49%,24%) and central pedestal at (50%,86%). Brass and ivory with tiny teal enamel details."
-  },
-  {
-    "id": "Sco",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Scorpius, a single beautifully articulated copper-black scorpion seen from above. Diagonal composition, two open claws in upper right, broad cephalothorax around (65%,30%), abdomen runs diagonally down to (43%,60%), long seven-segment tail descends, loops at bottom left (15%,88%) and curls back to place the sting tip around (19%,70%). Emphasize crisp separation of all limbs and negative space."
-  },
-  {
-    "id": "Sgr",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Sagittarius: a powerful classical centaur archer seen in profile, galloping toward the right, drawing a beautiful long recurved bow. Fully depict the horse body and four legs. Head at (51%,19%), drawing hand near cheek (51%,31%), arrow horizontal near (70%,31%), bow grip at (77%,34%), lower bow limb curls at (79%,54%). Very clear elegant silhouette; silver cloak, walnut bow and burnished bronze accents."
-  },
-  {
-    "id": "Cap",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Capricornus: one mythological sea-goat, face toward upper right, ribbed curving ibex horns and goat head at (76%,22%), forequarters and two front hooves at right, rest of body curves back to the left into a brilliant long scaled fish tail. Tail fins terminate in lower left at (12%,80%), coil dips through (43%,84%). Fin rays, scales and fur all delicately articulated."
+    "id": "Aql",
+    "initialPlan": [
+      [
+        97649,
+        "47,27",
+        "keen eagle eye"
+      ],
+      [
+        93244,
+        "94,34",
+        "right outer flight feathers"
+      ],
+      [
+        99473,
+        "13,43",
+        "left outer flight feathers"
+      ],
+      [
+        95501,
+        "54,54",
+        "shoulders"
+      ],
+      [
+        93805,
+        "52,85",
+        "fanned tail"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Aquila, golden eagle sacred to Zeus seen FROM ABOVE flying straight UP the page. Tawny upturned head slightly in profile, golden beak pointing upper left. Enormous broad fully extended symmetrical wings left and right, feathers fanning out. Natural eagle anatomy, subtly asymmetric diagonal across wings. Rich gold, umber and slate plumage. No crown or heraldic emblems. Placement targets: keen eagle eye at (47,27); right outer flight feathers at (94,34); left outer flight feathers at (13,43); shoulders at (54,54); fanned tail at (52,85)."
   },
   {
     "id": "Aqr",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Aquarius: full-length youthful adult classical water bearer, balanced contrapposto, bare forearms, tasteful flowing robes, tilting an antique amphora to viewer's left. Amphora mouth (25%,32%), left shoulder (39%,26%), other shoulder (61%,24%), one raised arm reaches toward upper right (87%,16%), feet below. One flowing arcing stream of water spills from vessel downward to lower left around (29%,85%). Elegant transparent water."
+    "initialPlan": [
+      [
+        106278,
+        "64,19",
+        "shoulder"
+      ],
+      [
+        109074,
+        "40,28",
+        "earthenware jar"
+      ],
+      [
+        113136,
+        "39,79",
+        "stream"
+      ],
+      [
+        102618,
+        "91,8",
+        "outstretched hand"
+      ],
+      [
+        114341,
+        "42,92",
+        "water end"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Aquarius, beautiful fully clothed young Ganymede in classical drapery kneeling at upper RIGHT, tipping a richly embossed golden amphora to left at upper third, a single luminous translucent winding stream of silver blue water curls gracefully down left then lower center to bottom. Placement targets: shoulder at (64,19); earthenware jar at (40,28); stream at (39,79); outstretched hand at (91,8); water end at (42,92)."
+  },
+  {
+    "id": "Ara",
+    "initialPlan": [
+      [
+        85258,
+        "48,43",
+        "ornate basin"
+      ],
+      [
+        85792,
+        "21,67",
+        "left support"
+      ],
+      [
+        85727,
+        "79,30",
+        "right rim"
+      ],
+      [
+        88714,
+        "43,91",
+        "base center"
+      ],
+      [
+        83081,
+        "40,20",
+        "sacred flame"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Ara ancient Greco-Roman marble altar on two steps. Dramatic golden flames leaping from broad bowl of bronze atop a compact decorated carved column with garlands. Centered and vertical. Placement targets: ornate basin at (48,43); left support at (21,67); right rim at (79,30); base center at (43,91); sacred flame at (40,20)."
+  },
+  {
+    "id": "Ari",
+    "initialPlan": [
+      [
+        9884,
+        "54,17",
+        "spiral horn"
+      ],
+      [
+        8903,
+        "72,17",
+        "eye"
+      ],
+      [
+        13209,
+        "14,48",
+        "tail root"
+      ],
+      [
+        8832,
+        "81,18",
+        "muzzle"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Aries, full golden fleece ram in a leaping diagonal to the right, head at upper right with curled gilded horns, hindquarters at mid left and trailing hind legs, textured ivory curled fleece. Placement targets: spiral horn at (54,17); eye at (72,17); tail root at (14,48); muzzle at (81,18)."
+  },
+  {
+    "id": "Aur",
+    "initialPlan": [
+      [
+        24608,
+        "80,37",
+        "little goat head"
+      ],
+      [
+        28360,
+        "58,16",
+        "helmet"
+      ],
+      [
+        25428,
+        "20,78",
+        "knee"
+      ],
+      [
+        23015,
+        "52,84",
+        "boot"
+      ],
+      [
+        23453,
+        "72,59",
+        "hand"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Auriga charioteer, bearded classical figure in bronze helmet and flowing midnight robes, clearly cradling one small ivory goat over shoulder at viewer RIGHT, a loop of reins in other hand. Kneeling, seen slightly from below. Placement targets: little goat head at (80,37); helmet at (58,16); knee at (20,78); boot at (52,84); hand at (72,59)."
+  },
+  {
+    "id": "Boo",
+    "initialPlan": [
+      [
+        69673,
+        "41,66",
+        "golden knee clasp"
+      ],
+      [
+        72105,
+        "50,40",
+        "belt"
+      ],
+      [
+        74666,
+        "58,16",
+        "head"
+      ],
+      [
+        73555,
+        "79,14",
+        "staff tip"
+      ],
+      [
+        67459,
+        "42,86",
+        "sandals"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Bootes the celestial herdsman, standing bearded shepherd in rough emerald cloak and belted tunic, tall carved wooden crook on viewer right, leaning to upper right, opposite arm stretched to left. Placement targets: golden knee clasp at (41,66); belt at (50,40); head at (58,16); staff tip at (79,14); sandals at (42,86)."
+  },
+  {
+    "id": "CMa",
+    "initialPlan": [
+      [
+        32349,
+        "69,29",
+        "brilliant gold collar"
+      ],
+      [
+        30324,
+        "89,44",
+        "raised paw"
+      ],
+      [
+        35904,
+        "11,67",
+        "tail"
+      ],
+      [
+        33579,
+        "35,75",
+        "hind leg"
+      ],
+      [
+        30122,
+        "67,91",
+        "front paw"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Canis Major large powerful spotted classical hunting hound, bounding diagonally up toward the right with its nose upper right, hind legs left. Fine silky coat, flying ears, gold collar with a tiny unlettered jewel. Placement targets: brilliant gold collar at (69,29); raised paw at (89,44); tail at (11,67); hind leg at (35,75); front paw at (67,91)."
+  },
+  {
+    "id": "CMi",
+    "initialPlan": [
+      [
+        37279,
+        "30,62",
+        "haunch"
+      ],
+      [
+        36188,
+        "70,38",
+        "head"
+      ],
+      [
+        37921,
+        "61,21",
+        "ear"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Canis Minor, one small nimble ancient Mediterranean dog leaping to upper right, curled tail to left, bright alert face at right above center and pricked ears. Ivory and chestnut hair. Placement targets: haunch at (30,62); head at (70,38); ear at (61,21)."
+  },
+  {
+    "id": "CVn",
+    "initialPlan": [
+      [
+        63125,
+        "26,66",
+        "lower hound collar"
+      ],
+      [
+        61317,
+        "74,34",
+        "upper hound collar"
+      ],
+      [
+        63901,
+        "34,35",
+        "second dog haunch"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Canes Venatici, TWO distinct slim long greyhounds galloping in parallel toward the right, upper one slightly ahead of the lower one. One cream and one smoky gray, antique gold collars and fine linked leashes. Placement targets: lower hound collar at (26,66); upper hound collar at (74,34); second dog haunch at (34,35)."
+  },
+  {
+    "id": "Cae",
+    "initialPlan": [
+      [
+        21770,
+        "39,47",
+        "crossing"
+      ],
+      [
+        21861,
+        "83,21",
+        "chisel handle"
+      ],
+      [
+        21060,
+        "17,79",
+        "blade edge"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Caelum, two antique sculptor chisels tied in a pair with a simple thin leather thong. Rich wood handles at upper right and sharp steel chisel edges lower left. Diagonal composition, fine metal highlights. Placement targets: crossing at (39,47); chisel handle at (83,21); blade edge at (17,79)."
+  },
+  {
+    "id": "Cam",
+    "initialPlan": [
+      [
+        16228,
+        "81,70",
+        "hindquarters"
+      ],
+      [
+        22783,
+        "41,70",
+        "foreleg"
+      ],
+      [
+        17959,
+        "49,45",
+        "long neck"
+      ],
+      [
+        25110,
+        "19,30",
+        "head"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Camelopardalis, elegant spotted giraffe with long slender sloping neck, head turned left near upper left, body lower right, legs fully visible, small horns and large eyes. Placement targets: hindquarters at (81,70); foreleg at (41,70); long neck at (49,45); head at (19,30)."
+  },
+  {
+    "id": "Cap",
+    "initialPlan": [
+      [
+        107556,
+        "10,86",
+        "curled forked tail"
+      ],
+      [
+        100345,
+        "67,14",
+        "ibex horn"
+      ],
+      [
+        104139,
+        "40,62",
+        "scaled coil"
+      ],
+      [
+        102978,
+        "86,79",
+        "raised hoof"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Capricornus mythological sea goat, ONE continuous body, bearded horned ibex head at top right, two front hooves on right, lower body transforms into glittering curling turquoise fish tail curling toward lower left with large forked tailfin. Placement targets: curled forked tail at (10,86); ibex horn at (67,14); scaled coil at (40,62); raised hoof at (86,79)."
+  },
+  {
+    "id": "Car",
+    "initialPlan": [
+      [
+        30438,
+        "87,52",
+        "golden prow"
+      ],
+      [
+        45238,
+        "40,80",
+        "bottom of keel"
+      ],
+      [
+        39429,
+        "61,17",
+        "broken mast"
+      ],
+      [
+        52419,
+        "19,76",
+        "stern"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Carina, a lone antique Greek ship hull in carved dark timber with ornate golden prow at right, emphasizing curved keel from lower left to right, one short broken bare mast without sails. No water. Placement targets: golden prow at (87,52); bottom of keel at (40,80); broken mast at (61,17); stern at (19,76)."
+  },
+  {
+    "id": "Cas",
+    "initialPlan": [
+      [
+        3179,
+        "35,31",
+        "mirror"
+      ],
+      [
+        746,
+        "15,49",
+        "left throne arm"
+      ],
+      [
+        4427,
+        "49,52",
+        "jeweled waist"
+      ],
+      [
+        6686,
+        "68,49",
+        "right armrest"
+      ],
+      [
+        8886,
+        "85,69",
+        "folded robe"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Cassiopeia, dignified enthroned ancient queen in a starless embroidered petrol blue dress, ornate diadem, holding up a small round hand mirror at upper left, gold throne, feet to right, a sweeping mantle trailing down right. Placement targets: mirror at (35,31); left throne arm at (15,49); jeweled waist at (49,52); right armrest at (68,49); folded robe at (85,69)."
+  },
+  {
+    "id": "Cen",
+    "initialPlan": [
+      [
+        71683,
+        "38,84",
+        "forehoof"
+      ],
+      [
+        68702,
+        "47,78",
+        "second hoof"
+      ],
+      [
+        68933,
+        "21,23",
+        "human head"
+      ],
+      [
+        61932,
+        "68,43",
+        "horse flank"
+      ],
+      [
+        71352,
+        "15,43",
+        "extended hand"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Centaurus a noble wise centaur in profile facing LEFT. One continuous body, human torso at upper LEFT merging into powerful chestnut horse, four full legs, tail at right, green cloak, holding a leafy branch. Placement targets: forehoof at (38,84); second hoof at (47,78); human head at (21,23); horse flank at (68,43); extended hand at (15,43)."
+  },
+  {
+    "id": "Cep",
+    "initialPlan": [
+      [
+        105199,
+        "56,22",
+        "crowned head"
+      ],
+      [
+        106032,
+        "34,40",
+        "left shoulder"
+      ],
+      [
+        116727,
+        "19,78",
+        "robe hem"
+      ],
+      [
+        109492,
+        "81,35",
+        "raised hand"
+      ],
+      [
+        112724,
+        "58,59",
+        "jeweled belt"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Cepheus, a standing ancient majestic bearded king in ornate layered gold and teal robes wearing tall crown, one arm raised to viewer right with scepter, flowing hem to left. Placement targets: crowned head at (56,22); left shoulder at (34,40); robe hem at (19,78); raised hand at (81,35); jeweled belt at (58,59)."
+  },
+  {
+    "id": "Cet",
+    "initialPlan": [
+      [
+        14135,
+        "24,18",
+        "sea monster head"
+      ],
+      [
+        12706,
+        "32,21",
+        "jaw"
+      ],
+      [
+        5364,
+        "61,72",
+        "curved body"
+      ],
+      [
+        1562,
+        "86,85",
+        "tail fin"
+      ],
+      [
+        3419,
+        "63,90",
+        "tail coil"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Cetus ancient Greek sea monster, peaked dragonlike whale head with open jaws upper left, huge sinuous leviathan curving to lower right, ornate fins and a prominent forked whale tail at right. No ocean. Placement targets: sea monster head at (24,18); jaw at (32,21); curved body at (61,72); tail fin at (86,85); tail coil at (63,90)."
+  },
+  {
+    "id": "Cha",
+    "initialPlan": [
+      [
+        40702,
+        "83,17",
+        "head"
+      ],
+      [
+        51839,
+        "35,50",
+        "body"
+      ],
+      [
+        60000,
+        "14,88",
+        "spiral tail"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Chamaeleon, a single exquisite emerald chameleon creeping diagonally from bottom left to top right on thin twig, big turret eye at upper right, clawed feet and a tight spiral curling tail at bottom left. Placement targets: head at (83,17); body at (35,50); spiral tail at (14,88)."
+  },
+  {
+    "id": "Cir",
+    "initialPlan": [
+      [
+        71908,
+        "76,79",
+        "hinge"
+      ],
+      [
+        74824,
+        "30,17",
+        "long leg tip"
+      ],
+      [
+        75323,
+        "15,39",
+        "other tip"
+      ]
+    ],
+    "prompt": "A single square museum-quality 18th century copperplate illustration for a historical celestial atlas. Hand colored luminous ivory highlights, warm antique gold, petrol teal shadows, delicate fine hatching and expressive silhouette legible on deep navy. Transparent background. The placements are percentages from the top left for design only. No writing, numbers, stars, guides, decorative border or scenery. Entire subject inside the canvas. Circinus a single antique brass drafting compass lying diagonally, finely engraved pivot hinge at LOWER RIGHT (79%,82%). IMPORTANT: legs almost closed. The two long slender straight brass legs extend to two needle tips CLOSE TOGETHER at UPPER LEFT (27%,15%) and (18%,24%) forming a narrow 9 degree opening between the two straight legs. Thin close parallel lines almost touching. Show entire instrument isolated and front-on, classic small engraved screw dial at the hinge only. Nothing else."
+  },
+  {
+    "id": "Cnc",
+    "initialPlan": [
+      [
+        42911,
+        "38,44",
+        "shell"
+      ],
+      [
+        44066,
+        "9,49",
+        "left claw"
+      ],
+      [
+        40843,
+        "83,40",
+        "right claw"
+      ],
+      [
+        43103,
+        "66,12",
+        "raised pincer"
+      ],
+      [
+        40526,
+        "39,88",
+        "left hind leg"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Cancer top view of a marine crab, broad mottled vermilion and dark blue shell, two enormous serrated pincers raised to left and right, eight walking legs. No water. Placement targets: shell at (38,44); left claw at (9,49); right claw at (83,40); raised pincer at (66,12); left hind leg at (39,88)."
+  },
+  {
+    "id": "Col",
+    "initialPlan": [
+      [
+        26634,
+        "87,72",
+        "eye"
+      ],
+      [
+        27628,
+        "67,63",
+        "breast"
+      ],
+      [
+        30277,
+        "55,10",
+        "raised wing"
+      ],
+      [
+        28328,
+        "13,80",
+        "tail"
+      ],
+      [
+        25859,
+        "84,90",
+        "olive sprig"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Columba, gentle white dove in flight, head and beak angled down to lower RIGHT with tiny olive sprig, wings raised in a grand arc to top center, spread ivory tail to lower left. Placement targets: eye at (87,72); breast at (67,63); raised wing at (55,10); tail at (13,80); olive sprig at (84,90)."
+  },
+  {
+    "id": "Com",
+    "initialPlan": [
+      [
+        64394,
+        "23,20",
+        "golden ribbon"
+      ],
+      [
+        64241,
+        "18,80",
+        "long curl"
+      ],
+      [
+        60742,
+        "82,22",
+        "upper curl"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Coma Berenices queen Berenice's offering of rich amber tresses, one luxurious waving lock of golden hair looped and bound by a single teal satin ribbon at upper left. Free curling ends sweeping across right then down and back left. No person. Placement targets: golden ribbon at (23,20); long curl at (18,80); upper curl at (82,22)."
+  },
+  {
+    "id": "CrA",
+    "initialPlan": [
+      [
+        94114,
+        "19,65",
+        "left band"
+      ],
+      [
+        93542,
+        "63,83",
+        "bottom gold leaf"
+      ],
+      [
+        90887,
+        "85,17",
+        "right tip"
+      ],
+      [
+        91875,
+        "57,25",
+        "top sprig"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Corona Australis, ancient Greek golden olive wreath, an open oval at diagonal, tips rising toward top right, fine overlapping leaves and small pearl berries. No head. Placement targets: left band at (19,65); bottom gold leaf at (63,83); right tip at (85,17); top sprig at (57,25)."
+  },
+  {
+    "id": "CrB",
+    "initialPlan": [
+      [
+        76267,
+        "86,56",
+        "largest sapphire"
+      ],
+      [
+        75695,
+        "83,25",
+        "right finial"
+      ],
+      [
+        78159,
+        "40,87",
+        "lower band"
+      ],
+      [
+        78493,
+        "14,65",
+        "left band"
+      ],
+      [
+        76127,
+        "59,13",
+        "top pearl"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Corona Borealis an intricate raised golden diadem seen in three quarter view, elliptical arched circlet with large sapphire at right front, seven inset luminous jewels following a curved U. Hollow center, no fabric. Placement targets: largest sapphire at (86,56); right finial at (83,25); lower band at (40,87); left band at (14,65); top pearl at (59,13)."
+  },
+  {
+    "id": "Crt",
+    "initialPlan": [
+      [
+        55282,
+        "64,52",
+        "bowl"
+      ],
+      [
+        55705,
+        "41,54",
+        "cup base"
+      ],
+      [
+        53740,
+        "58,90",
+        "foot"
+      ],
+      [
+        57283,
+        "19,27",
+        "left handle"
+      ],
+      [
+        55687,
+        "84,29",
+        "right handle"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Crater Greek two-handled drinking vessel of Apollo, broad flared rim at top, engraved bronze and amber crater with turquoise ornament and foot, curved handles. Placement targets: bowl at (64,52); cup base at (41,54); foot at (58,90); left handle at (19,27); right handle at (84,29)."
+  },
+  {
+    "id": "Cru",
+    "initialPlan": [
+      [
+        61084,
+        "50,12",
+        "upper jewel"
+      ],
+      [
+        60718,
+        "50,90",
+        "lower jewel"
+      ],
+      [
+        62434,
+        "19,43",
+        "left jewel"
+      ],
+      [
+        59747,
+        "81,45",
+        "right jewel"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Crux, slender vertical antique gold Latin cross, four diamond cut brilliant jewels at four tips. One long arm below, short arm above, short horizontal arms, elegant filigree, no figure. Placement targets: upper jewel at (50,12); lower jewel at (50,90); left jewel at (19,43); right jewel at (81,45)."
+  },
+  {
+    "id": "Crv",
+    "initialPlan": [
+      [
+        59803,
+        "56,16",
+        "shoulder"
+      ],
+      [
+        61359,
+        "23,88",
+        "tail feathers"
+      ],
+      [
+        60965,
+        "17,13",
+        "raised wing"
+      ],
+      [
+        59316,
+        "81,68",
+        "claws"
+      ],
+      [
+        59199,
+        "89,90",
+        "beak"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Corvus, one black raven swooping diagonally down right, raised wing fans to upper LEFT, glossy blue black iridescent feathers, trailing tail left, golden eye. Placement targets: shoulder at (56,16); tail feathers at (23,88); raised wing at (17,13); claws at (81,68); beak at (89,90)."
+  },
+  {
+    "id": "Cyg",
+    "initialPlan": [
+      [
+        102098,
+        "54,21",
+        "short tail"
+      ],
+      [
+        100453,
+        "50,38",
+        "shoulders"
+      ],
+      [
+        95947,
+        "50,82",
+        "head"
+      ],
+      [
+        94779,
+        "92,25",
+        "right wingtip"
+      ],
+      [
+        107310,
+        "5,26",
+        "left wingtip"
+      ],
+      [
+        102488,
+        "32,42",
+        "left wing"
+      ],
+      [
+        97165,
+        "70,38",
+        "right wing"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Cygnus a single elegant ivory swan seen directly ABOVE the back in orthographic dorsal view, flying exactly DOWN the page, northern cross silhouette. Head at bottom center orange beak pointing vertically down, straight slender long white neck, pointed short white tail at top center. BOTH broad wings stretched horizontally side to side to LEFT and RIGHT in a shallow arc, each tip curves towards TOP, leading edges below, primary feathers trailing toward top. No legs. Whole silhouette visible. Placement targets: short tail at (54,21); shoulders at (50,38); head at (50,82); right wingtip at (92,25); left wingtip at (5,26); left wing at (32,42); right wing at (70,38)."
+  },
+  {
+    "id": "Del",
+    "initialPlan": [
+      [
+        101769,
+        "53,41",
+        "back"
+      ],
+      [
+        101958,
+        "43,29",
+        "dorsal fin"
+      ],
+      [
+        101421,
+        "76,71",
+        "tail"
+      ],
+      [
+        102532,
+        "24,33",
+        "beak"
+      ],
+      [
+        102281,
+        "36,41",
+        "chest"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Delphinus, playful blue-gray dolphin in profile arcing in a leap toward upper LEFT, beak left, tail flukes lower right. No water. Placement targets: back at (53,41); dorsal fin at (43,29); tail at (76,71); beak at (24,33); chest at (36,41)."
+  },
+  {
+    "id": "Dor",
+    "initialPlan": [
+      [
+        21281,
+        "68,29",
+        "gill"
+      ],
+      [
+        26069,
+        "26,70",
+        "caudal peduncle"
+      ],
+      [
+        19893,
+        "86,11",
+        "sword tip"
+      ],
+      [
+        27100,
+        "22,89",
+        "lower tail"
+      ],
+      [
+        27890,
+        "14,76",
+        "upper tail"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Dorado antique celestial swordfish rising diagonally from lower left to upper right, long elegant bill, forked gold tail, raised dorsal fin, metallic teal and gold scales. Placement targets: gill at (68,29); caudal peduncle at (26,70); sword tip at (86,11); lower tail at (22,89); upper tail at (14,76)."
+  },
+  {
+    "id": "Dra",
+    "initialPlan": [
+      [
+        87833,
+        "89,18",
+        "dragon eye"
+      ],
+      [
+        85670,
+        "84,16",
+        "head"
+      ],
+      [
+        94376,
+        "92,63",
+        "lower neck"
+      ],
+      [
+        89937,
+        "76,66",
+        "lower bend"
+      ],
+      [
+        80331,
+        "58,34",
+        "spine"
+      ],
+      [
+        68756,
+        "23,49",
+        "tail bend"
+      ],
+      [
+        56211,
+        "8,83",
+        "tail tip"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Draco the classical constellation a single very elongated wingless dragon. Trace a LARGE sideways S. Small fierce crested head facing left on UPPER RIGHT; neck curves down right to lower right, sweeps up through center, arches over upper left and continues down to a long pointed tail at lower left. Rich bronze and blue green scales. No loops or extra heads. Placement targets: dragon eye at (89,18); head at (84,16); lower neck at (92,63); lower bend at (76,66); spine at (58,34); tail bend at (23,49); tail tip at (8,83)."
+  },
+  {
+    "id": "Equ",
+    "initialPlan": [
+      [
+        104987,
+        "71,31",
+        "ear"
+      ],
+      [
+        104858,
+        "35,69",
+        "jaw"
+      ],
+      [
+        104521,
+        "25,63",
+        "muzzle"
+      ],
+      [
+        105570,
+        "75,56",
+        "mane"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Equuleus, portrait of the head and curved neck only of a young chestnut pony in profile facing left and slightly down, swept flaxen mane to right, erect ears, no body. Placement targets: ear at (71,31); jaw at (35,69); muzzle at (25,63); mane at (75,56)."
+  },
+  {
+    "id": "Eri",
+    "initialPlan": [
+      [
+        23875,
+        "9,18",
+        "source"
+      ],
+      [
+        17378,
+        "35,16",
+        "headwater"
+      ],
+      [
+        15474,
+        "56,32",
+        "first bend"
+      ],
+      [
+        20042,
+        "40,58",
+        "second bend"
+      ],
+      [
+        13847,
+        "66,61",
+        "third bend"
+      ],
+      [
+        7588,
+        "90,88",
+        "mouth"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Eridanus, one winding narrow river ribbon drawn like an allegory from a baroque star map. Starts upper left goes across to middle right, bends back around towards middle left, then zigzags down towards bottom right. Iridescent pale blue wavelets and ivory curling foam picking out its sinuous course. No land, no vase. Placement targets: source at (9,18); headwater at (35,16); first bend at (56,32); second bend at (40,58); third bend at (66,61); mouth at (90,88)."
+  },
+  {
+    "id": "For",
+    "initialPlan": [
+      [
+        14879,
+        "18,49",
+        "left wall"
+      ],
+      [
+        13147,
+        "82,51",
+        "right wall"
+      ],
+      [
+        13202,
+        "55,11",
+        "chimney"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Fornax an alchemical furnace, old round brick fire oven with copper chimney at top, warm glow inside central open arched firebox, compact rounded silhouette. Placement targets: left wall at (18,49); right wall at (82,51); chimney at (55,11)."
+  },
+  {
+    "id": "Gem",
+    "initialPlan": [
+      [
+        37826,
+        "19,29",
+        "Pollux face"
+      ],
+      [
+        36850,
+        "41,13",
+        "Castor face"
+      ],
+      [
+        32246,
+        "70,57",
+        "Castor knee"
+      ],
+      [
+        31681,
+        "75,88",
+        "lower sandal"
+      ],
+      [
+        30343,
+        "92,71",
+        "other sandal"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Gemini the Dioscuri Castor and Pollux, two distinct young adult Greek twin men in classical short tunics and contrasting red and teal cloaks, shoulders together, one embracing his brother. Diagonal tandem flying pose, BOTH heads near UPPER LEFT, feet extending to LOWER RIGHT, all four legs and four arms anatomically correct. Placement targets: Pollux face at (19,29); Castor face at (41,13); Castor knee at (70,57); lower sandal at (75,88); other sandal at (92,71)."
+  },
+  {
+    "id": "Gru",
+    "initialPlan": [
+      [
+        109268,
+        "67,60",
+        "shoulder"
+      ],
+      [
+        112122,
+        "36,57",
+        "body"
+      ],
+      [
+        108085,
+        "89,12",
+        "head"
+      ],
+      [
+        112623,
+        "30,80",
+        "long leg"
+      ],
+      [
+        114421,
+        "11,48",
+        "wingtip"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Grus graceful grey crowned crane flying to upper RIGHT with long outstretched neck, beak to upper right, dramatic feathered wing to left, two long legs trailing to lower left. Placement targets: shoulder at (67,60); body at (36,57); head at (89,12); long leg at (30,80); wingtip at (11,48)."
+  },
+  {
+    "id": "Her",
+    "initialPlan": [
+      [
+        80816,
+        "16,16",
+        "raised fist"
+      ],
+      [
+        81693,
+        "40,41",
+        "shoulder"
+      ],
+      [
+        84380,
+        "67,47",
+        "waist"
+      ],
+      [
+        81833,
+        "52,62",
+        "bent knee"
+      ],
+      [
+        86974,
+        "77,11",
+        "lion pelt"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Hercules the Kneeler, powerful bearded ancient athlete kneeling, wearing a tawny lion skin mantle and short Greek tunic. Raised clenched fist above left gripping a rustic olive wood club; on the right holds the Nemean lion pelt in his other hand, graceful contrapposto. No gore. Placement targets: raised fist at (16,16); shoulder at (40,41); waist at (67,47); bent knee at (52,62); lion pelt at (77,11)."
+  },
+  {
+    "id": "Hor",
+    "initialPlan": [
+      [
+        19747,
+        "11,84",
+        "pendulum bob"
+      ],
+      [
+        14240,
+        "86,37",
+        "dial edge"
+      ],
+      [
+        12484,
+        "74,16",
+        "clock crown"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Horologium, elaborate astronomical pendulum wall clock inclined diagonally. Round enamel dial and brass gears upper right, long polished gold swinging pendulum ending lower left, carved wood. Blank dial with tick marks but no digits. Placement targets: pendulum bob at (11,84); dial edge at (86,37); clock crown at (74,16)."
+  },
+  {
+    "id": "Hya",
+    "initialPlan": [
+      [
+        43109,
+        "90,12",
+        "head"
+      ],
+      [
+        46390,
+        "74,32",
+        "heart"
+      ],
+      [
+        52943,
+        "52,50",
+        "bend"
+      ],
+      [
+        56343,
+        "41,70",
+        "coil"
+      ],
+      [
+        68895,
+        "16,84",
+        "tail"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Hydra the single-headed water serpent, very long and slender marine snake, one small broad serpent head at top RIGHT, elongated sinuous spine sweeping diagonally in two gentle bends down to a tapering tail at bottom LEFT. Rich olive and gold scales, ivory belly. No legs, no extra heads. Placement targets: head at (90,12); heart at (74,32); bend at (52,50); coil at (41,70); tail at (16,84)."
+  },
+  {
+    "id": "Hyi",
+    "initialPlan": [
+      [
+        2021,
+        "79,16",
+        "head"
+      ],
+      [
+        9236,
+        "10,80",
+        "tail tip"
+      ],
+      [
+        17678,
+        "90,81",
+        "right coil"
+      ],
+      [
+        11001,
+        "47,74",
+        "underbelly"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Hydrus small water snake in a long U, little head high at upper right, down right side to bottom right then across to tail tip curled at left, blue green and golden spotted skin. Placement targets: head at (79,16); tail tip at (10,80); right coil at (90,81); underbelly at (47,74)."
+  },
+  {
+    "id": "Ind",
+    "initialPlan": [
+      [
+        101772,
+        "21,81",
+        "foot"
+      ],
+      [
+        103227,
+        "68,19",
+        "head"
+      ],
+      [
+        105319,
+        "79,59",
+        "forearm"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Indus, dignified historical Indigenous South American man in traditional woven patterned mantle, dark straight hair and small feather hair ornament, full figure leaning diagonally from upper right to lower left, walking staff. Placement targets: foot at (21,81); head at (68,19); forearm at (79,59)."
+  },
+  {
+    "id": "LMi",
+    "initialPlan": [
+      [
+        53229,
+        "10,31",
+        "tail tip"
+      ],
+      [
+        51233,
+        "39,36",
+        "haunch"
+      ],
+      [
+        49593,
+        "56,57",
+        "shoulder"
+      ],
+      [
+        46952,
+        "90,69",
+        "paw"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Leo Minor, young tawny lion cub leaping down to the right, both paws extended, long tail waving towards upper left, alert ears, no mane. Placement targets: tail tip at (10,31); haunch at (39,36); shoulder at (56,57); paw at (90,69)."
+  },
+  {
+    "id": "Lac",
+    "initialPlan": [
+      [
+        111169,
+        "70,13",
+        "head"
+      ],
+      [
+        109937,
+        "12,90",
+        "tail tip"
+      ],
+      [
+        111022,
+        "57,27",
+        "neck"
+      ],
+      [
+        111104,
+        "29,48",
+        "hip"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Lacerta one jewel green lacertid lizard viewed from above, head at upper right, toes splayed and long undulating tapered tail to lower left, warm ivory highlights on scales, no rock. Placement targets: head at (70,13); tail tip at (12,90); neck at (57,27); hip at (29,48)."
+  },
+  {
+    "id": "Leo",
+    "initialPlan": [
+      [
+        49669,
+        "66,39",
+        "heart"
+      ],
+      [
+        57632,
+        "10,88",
+        "tail tip"
+      ],
+      [
+        50583,
+        "45,33",
+        "shoulder"
+      ],
+      [
+        54872,
+        "17,62",
+        "haunch"
+      ],
+      [
+        47908,
+        "56,12",
+        "brow"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Leo, regal male lion rearing diagonally toward upper right, face turned toward viewer at top, enormous bronze mane, golden chest, haunches at lower left, tufted tail curves downward on left, four paws. Placement targets: heart at (66,39); tail tip at (10,88); shoulder at (45,33); haunch at (17,62); brow at (56,12)."
+  },
+  {
+    "id": "Lep",
+    "initialPlan": [
+      [
+        25985,
+        "51,46",
+        "heart"
+      ],
+      [
+        25606,
+        "52,67",
+        "belly"
+      ],
+      [
+        23685,
+        "82,88",
+        "hind foot"
+      ],
+      [
+        24305,
+        "84,46",
+        "rump"
+      ],
+      [
+        27288,
+        "35,20",
+        "ear"
+      ],
+      [
+        27072,
+        "25,70",
+        "forefoot"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Lepus, one alert wild brown hare racing LEFT in a long leap. Head left center, two long erect ears, powerful hindquarters at right, hind feet kicked back and front paws reaching left. Placement targets: heart at (51,46); belly at (52,67); hind foot at (82,88); rump at (84,46); ear at (35,20); forefoot at (25,70)."
+  },
+  {
+    "id": "Lib",
+    "initialPlan": [
+      [
+        74785,
+        "20,30",
+        "left beam"
+      ],
+      [
+        72622,
+        "79,18",
+        "right beam"
+      ],
+      [
+        76333,
+        "34,67",
+        "pan"
+      ],
+      [
+        77853,
+        "30,85",
+        "pan base"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Libra, antique gold equal-arm balance with delicate filigree, central vertical suspension ring and slim beam slightly tilted upwards at right, two elegant hanging brass pans on fine chains. No pedestal. Placement targets: left beam at (20,30); right beam at (79,18); pan at (34,67); pan base at (30,85)."
+  },
+  {
+    "id": "Lup",
+    "initialPlan": [
+      [
+        71860,
+        "26,79",
+        "hindleg"
+      ],
+      [
+        73273,
+        "47,68",
+        "haunch"
+      ],
+      [
+        76297,
+        "58,38",
+        "shoulder"
+      ],
+      [
+        78384,
+        "70,15",
+        "head"
+      ],
+      [
+        74395,
+        "10,54",
+        "tail tip"
+      ],
+      [
+        77634,
+        "93,22",
+        "muzzle"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Lupus a powerful slender grey wolf leaping from bottom left to top right, head clearly in profile facing to upper right. Alert pointed ears, rich fur, extended paws, sweeping tail at left. Placement targets: hindleg at (26,79); haunch at (47,68); shoulder at (58,38); head at (70,15); tail tip at (10,54); muzzle at (93,22)."
+  },
+  {
+    "id": "Lyn",
+    "initialPlan": [
+      [
+        45860,
+        "10,68",
+        "hindfoot"
+      ],
+      [
+        44248,
+        "25,57",
+        "rear leg"
+      ],
+      [
+        41075,
+        "42,61",
+        "pelvis"
+      ],
+      [
+        33449,
+        "82,33",
+        "head"
+      ],
+      [
+        30060,
+        "91,32",
+        "forepaw"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Lynx long spotted feline leaping toward right in a shallow rising diagonal, black tufted ears, cheek ruff, short tail on left, extended forepaws right. Placement targets: hindfoot at (10,68); rear leg at (25,57); pelvis at (42,61); head at (82,33); forepaw at (91,32)."
+  },
+  {
+    "id": "Lyr",
+    "initialPlan": [
+      [
+        91262,
+        "62,18",
+        "luminous top sapphire"
+      ],
+      [
+        93194,
+        "40,82",
+        "lower resonator"
+      ],
+      [
+        92420,
+        "54,72",
+        "soundbox"
+      ],
+      [
+        92791,
+        "38,43",
+        "left arm"
+      ],
+      [
+        91971,
+        "52,32",
+        "crossbar"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Lyra, exquisite Greek lyre of Orpheus with gilded curving arms, slender taut strings and a carved tortoise shell base. Large unique blue jewel on upper right arm. Centered vertical silhouette, tilted a little clockwise. Placement targets: luminous top sapphire at (62,18); lower resonator at (40,82); soundbox at (54,72); left arm at (38,43); crossbar at (52,32)."
+  },
+  {
+    "id": "Men",
+    "initialPlan": [
+      [
+        25918,
+        "76,73",
+        "right foothill"
+      ],
+      [
+        21949,
+        "24,27",
+        "left summit"
+      ],
+      [
+        22871,
+        "64,46",
+        "plateau"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Mensa, Table Mountain at the Cape of Good Hope. Isolated broad flat-topped sandstone massif with detailed vertical cliffs, low ivory tablecloth cloud spilling over upper rim, deep green lower slopes. Vignette fades into transparency at bottom, no rectangular scene. Placement targets: right foothill at (76,73); left summit at (24,27); plateau at (64,46)."
+  },
+  {
+    "id": "Mic",
+    "initialPlan": [
+      [
+        103738,
+        "46,40",
+        "lens mount"
+      ],
+      [
+        105140,
+        "27,74",
+        "tripod foot"
+      ],
+      [
+        102831,
+        "73,26",
+        "eyepiece"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Microscopium, early brass optical microscope, ornate scroll-shaped gold stand, black lacquer and bronze tubes leaning from lower left to upper right with glass eyepiece. Placement targets: lens mount at (46,40); tripod foot at (27,74); eyepiece at (73,26)."
+  },
+  {
+    "id": "Mon",
+    "initialPlan": [
+      [
+        37447,
+        "28,81",
+        "hind hoof"
+      ],
+      [
+        29651,
+        "95,70",
+        "forehoof"
+      ],
+      [
+        34769,
+        "50,52",
+        "body"
+      ],
+      [
+        39863,
+        "9,60",
+        "tail"
+      ],
+      [
+        30419,
+        "87,36",
+        "head"
+      ],
+      [
+        31978,
+        "74,19",
+        "horn root"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Monoceros white unicorn in profile cantering RIGHT. Classical flowing mane rising over neck, long upright single spiraling horn, head upper right, slender legs reaching lower right, flowing tail on left, silver and gold highlights. Placement targets: hind hoof at (28,81); forehoof at (95,70); body at (50,52); tail at (9,60); head at (87,36); horn root at (74,19)."
+  },
+  {
+    "id": "Mus",
+    "initialPlan": [
+      [
+        61585,
+        "59,26",
+        "head"
+      ],
+      [
+        62322,
+        "73,22",
+        "right eye"
+      ],
+      [
+        57363,
+        "55,84",
+        "abdomen tip"
+      ],
+      [
+        61199,
+        "27,16",
+        "left wing"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Musca one beautiful detailed blue bottle fly, scientific dorsal view, head at upper center, abdomen pointing down, two wide translucent wings with silvery iridescent veins on either side, six thin legs, emerald and bronze sheen. Placement targets: head at (59,26); right eye at (73,22); abdomen tip at (55,84); left wing at (27,16)."
+  },
+  {
+    "id": "Nor",
+    "initialPlan": [
+      [
+        80000,
+        "40,52",
+        "joint"
+      ],
+      [
+        80582,
+        "19,76",
+        "lower leg"
+      ],
+      [
+        78639,
+        "20,29",
+        "short arm"
+      ],
+      [
+        79509,
+        "81,24",
+        "long arm"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Norma an elaborate carpenters right angle square, two lustrous brass and rosewood straightedge arms meeting near middle, one reaching up right and the other up left. Vintage measuring marks without digits. Placement targets: joint at (40,52); lower leg at (19,76); short arm at (20,29); long arm at (81,24)."
+  },
+  {
+    "id": "Oct",
+    "initialPlan": [
+      [
+        107089,
+        "88,89",
+        "right arc"
+      ],
+      [
+        112405,
+        "90,55",
+        "right side"
+      ],
+      [
+        70638,
+        "11,10",
+        "pivot"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Octans a historical navigational octant tilted diagonally. Narrow black ebony triangular frame and etched brass graduated arc with a polished index arm, mirrors and sight. Apex upper left, wide curved measuring edge below right. No text. Placement targets: right arc at (88,89); right side at (90,55); pivot at (11,10)."
+  },
+  {
+    "id": "Oph",
+    "initialPlan": [
+      [
+        86032,
+        "32,12",
+        "head"
+      ],
+      [
+        84012,
+        "47,69",
+        "belt"
+      ],
+      [
+        81377,
+        "63,57",
+        "right hand"
+      ],
+      [
+        86742,
+        "28,29",
+        "shoulder"
+      ],
+      [
+        79882,
+        "72,45",
+        "right forearm"
+      ],
+      [
+        85755,
+        "38,89",
+        "ankle"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Ophiuchus, bearded Asclepius standing full length in forest green belted classical tunic with bronze trim, both hands grasp the thick midsection of a single great olive serpent that passes across his waist from one side to the other, head of man upper left, feet below. No wings or staff, no multiple coils, no separate animals. Placement targets: head at (32,12); belt at (47,69); right hand at (63,57); shoulder at (28,29); right forearm at (72,45); ankle at (38,89)."
+  },
+  {
+    "id": "Ori",
+    "initialPlan": [
+      [
+        24436,
+        "65,91",
+        "right sandal"
+      ],
+      [
+        27989,
+        "35,29",
+        "left shoulder"
+      ],
+      [
+        25336,
+        "55,31",
+        "right shoulder"
+      ],
+      [
+        26311,
+        "49,55",
+        "belt buckle"
+      ],
+      [
+        27366,
+        "30,94",
+        "left sandal"
+      ],
+      [
+        22449,
+        "78,24",
+        "lion hide"
+      ],
+      [
+        26207,
+        "48,17",
+        "forehead"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Orion the Hunter, traditional full length bronze-age Greek man. Unusual pose: his right arm (viewer left) is raised vertically VERY HIGH ABOVE his head and holds a tall wooden hunting club which points straight up toward top left corner. Leave a generous TOP QUARTER of the picture just for his extended arm and raised club. His face is one THIRD below the top, shoulders almost halfway down, hips and three stars belt at TWO THIRDS. A short tunic under copper cuirass with an intricately engraved golden belt on which sit THREE small ivory studs diagonally ascending towards the viewer right. A sheathed sword hangs down from the belt. His left arm extends straight sideways horizontally to viewer RIGHT holding a tawny lion skin. A stable slightly wide stance. His left sandal on viewer right slightly higher than the other sandal. Keep his torso compact, front-facing. Composition map: CLUB TIP(28,5), head at (48,34), left shoulder of picture (32,39), right shoulder (55,41), middle belt buckle (48,63), low sandal (37,93), right sandal (68,89), lion skin hanging at (84,44)."
+  },
+  {
+    "id": "Pav",
+    "initialPlan": [
+      [
+        100751,
+        "21,20",
+        "eye"
+      ],
+      [
+        102395,
+        "22,58",
+        "chest"
+      ],
+      [
+        99240,
+        "36,55",
+        "body"
+      ],
+      [
+        86929,
+        "90,55",
+        "train end"
+      ],
+      [
+        98495,
+        "44,80",
+        "foot"
+      ],
+      [
+        92609,
+        "69,38",
+        "tail eyes"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Pav o peacock in three quarter profile facing LEFT, cobalt neck, head with crown of feathers upper left, graceful semi-fanned sweeping train unfurling to the right with luminous gold and turquoise eye spots. Placement targets: eye at (21,20); chest at (22,58); body at (36,55); train end at (90,55); foot at (44,80); tail eyes at (69,38)."
+  },
+  {
+    "id": "Peg",
+    "initialPlan": [
+      [
+        677,
+        "60,91",
+        "rear hoof"
+      ],
+      [
+        107315,
+        "32,10",
+        "muzzle"
+      ],
+      [
+        113881,
+        "40,67",
+        "shoulder"
+      ],
+      [
+        113963,
+        "61,46",
+        "wing root"
+      ],
+      [
+        1067,
+        "89,75",
+        "tail"
+      ],
+      [
+        112029,
+        "58,29",
+        "neck"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Pegasus full white winged horse rearing high toward upper left, proud curved neck, ivory mane, extended forelegs to left, wings swept up behind it on the right, hindlegs at bottom, tail streaming right. Placement targets: rear hoof at (60,91); muzzle at (32,10); shoulder at (40,67); wing root at (61,46); tail at (89,75); neck at (58,29)."
+  },
+  {
+    "id": "Per",
+    "initialPlan": [
+      [
+        15863,
+        "50,29",
+        "bronze breastplate"
+      ],
+      [
+        14576,
+        "73,55",
+        "Medusa eye"
+      ],
+      [
+        18246,
+        "19,88",
+        "winged sandal"
+      ],
+      [
+        18532,
+        "15,62",
+        "extended knee"
+      ],
+      [
+        14328,
+        "66,16",
+        "winged cap"
+      ],
+      [
+        14354,
+        "78,62",
+        "snake locks"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Perseus carrying the head of Medusa. Ancient muscular adult man in engraved breastplate, winged helmet, winged sandals, Roman tunic. Vertical full-length heroic triumph pose. His helmeted head is HIGH in the middle at (52,14), his chest at (49,30). His right hand on the left of the image holds a curved antique harpe raised aloft. IMPORTANT: he is standing on his RIGHT leg, a bent knee at (32,63) and sandal at (29,93). LEFT LEG bent and trailing toward bottom right. Left arm viewer right hanging nearly vertically DOWN close to his body, gripping the snake-hair of a large beautiful gorgon's head. Place the striking visible face of Medusa on viewer RIGHT at (66,58) right beside his hip, head alone with curling green serpents instead of hair, a sculptural depiction, no blood, no wound, no gore. Hero looks away toward left. No shield. Keep Medusa near his belly, do not hold it far out to the side. Fine teal cloak behind."
+  },
+  {
+    "id": "Phe",
+    "initialPlan": [
+      [
+        2081,
+        "50,12",
+        "crest"
+      ],
+      [
+        5165,
+        "45,54",
+        "heart"
+      ],
+      [
+        6867,
+        "15,63",
+        "left plumes"
+      ],
+      [
+        765,
+        "79,12",
+        "right wing"
+      ],
+      [
+        7083,
+        "43,82",
+        "tail"
+      ],
+      [
+        5348,
+        "85,84",
+        "right plumes"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Phoenix, a fiery gold and vermilion mythical bird reborn from flame, facing left, bright crest at top, wings raised and extended outward, luminous long tail plumes curl down and mingle with individual tongues of flame at bottom. No background fire. Placement targets: crest at (50,12); heart at (45,54); left plumes at (15,63); right wing at (79,12); tail at (43,82); right plumes at (85,84)."
+  },
+  {
+    "id": "Pic",
+    "initialPlan": [
+      [
+        32607,
+        "15,90",
+        "front foot"
+      ],
+      [
+        27321,
+        "78,10",
+        "easel top"
+      ],
+      [
+        27530,
+        "77,47",
+        "wood clamp"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Pictor artist's antique walnut easel seen from three quarters tilted to upper right, standing tripod legs, blank ivory stretched canvas in the middle, small palette and brushes. No images or writing on canvas. Placement targets: front foot at (15,90); easel top at (78,10); wood clamp at (77,47)."
+  },
+  {
+    "id": "PsA",
+    "initialPlan": [
+      [
+        113368,
+        "81,15",
+        "open mouth"
+      ],
+      [
+        111954,
+        "83,45",
+        "gill"
+      ],
+      [
+        111188,
+        "46,37",
+        "fin"
+      ],
+      [
+        109422,
+        "28,61",
+        "tail root"
+      ],
+      [
+        107608,
+        "17,89",
+        "tail fin"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Piscis Austrinus single great southern fish swimming diagonally toward top RIGHT with open mouth catching a drop of water. Golden bronze belly, jade dorsal scales, large flowing forked tail at lower left, elegant historical naturalist engraving. Placement targets: open mouth at (81,15); gill at (83,45); fin at (46,37); tail root at (28,61); tail fin at (17,89)."
   },
   {
     "id": "Psc",
-    "prompt": "Use case: illustration-story. A single museum-quality hand-colored copperplate illustration for a celestial atlas over dark sky, classical mythology and antique scientific engraving. Square canvas, real transparent background, isolated full figure, 7% transparent margin, whole silhouette visible including all extremities. Rich dimensional form, refined expressive design, exquisite hatching, muted petrol teal, antique gold, pale ivory highlights, clear at phone scale. No sky, drawn stars, lines connecting stars, typography, labels, glyphs, border, pedestal (except scales), paper, or scenery. Image coordinates described as percentages from upper left indicate desired pose only, never print coordinates. Subject: Pisces: exactly two graceful individual fish connected by a single fine, visibly continuous looping gold cord. The left fish swims upward, head at (18%,21%), tail at (23%,57%); right fish swims to the upper right, head (85%,27%) and tail (62%,45%). From the base of each fish tail flow two lengths of the same cord, meeting at one clearly visible knot at (28%,85%). Finely engraved sea-green and silver scales, strong silhouettes, ample open space between fish."
+    "initialPlan": [
+      [
+        7097,
+        "20,50",
+        "left fish"
+      ],
+      [
+        114971,
+        "91,21",
+        "right fish head"
+      ],
+      [
+        118268,
+        "71,32",
+        "right fish tail"
+      ],
+      [
+        9487,
+        "28,86",
+        "ribbon knot"
+      ],
+      [
+        8198,
+        "24,67",
+        "left fish tail"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Pisces two separate elegant silver and golden carp tied by their tails with a long slender ochre ribbon which forms a great V with a single knot at the bottom left of center. One fish vertical along left facing up, second fish horizontal at upper right facing right. Both fish distinct and complete. Placement targets: left fish at (20,50); right fish head at (91,21); right fish tail at (71,32); ribbon knot at (28,86); left fish tail at (24,67)."
+  },
+  {
+    "id": "Pup",
+    "initialPlan": [
+      [
+        39429,
+        "29,62",
+        "stern gallery"
+      ],
+      [
+        35264,
+        "60,47",
+        "carved balcony"
+      ],
+      [
+        39757,
+        "14,10",
+        "mast top"
+      ],
+      [
+        32768,
+        "80,89",
+        "rudder"
+      ],
+      [
+        31685,
+        "88,68",
+        "right bulwark"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Puppis, ornate high stern of the mythical Argo viewed from the rear three quarter angle, gilded acanthus carvings and dark wooden planks, carved windows, rudder beneath, one short mast with rigging. No sails, no water. Placement targets: stern gallery at (29,62); carved balcony at (60,47); mast top at (14,10); rudder at (80,89); right bulwark at (88,68)."
+  },
+  {
+    "id": "Pyx",
+    "initialPlan": [
+      [
+        43409,
+        "83,22",
+        "rim"
+      ],
+      [
+        42828,
+        "35,61",
+        "needle center"
+      ],
+      [
+        42515,
+        "17,78",
+        "brass hinge"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Pyxis antique mariner's compass in a brass box tilted in three-quarter view. Cobalt enamel face with elaborate compass rose and north-pointing needle from lower left to upper right, no letters or numbers. Placement targets: rim at (83,22); needle center at (35,61); brass hinge at (17,78)."
+  },
+  {
+    "id": "Ret",
+    "initialPlan": [
+      [
+        19780,
+        "58,65",
+        "lower crosshair"
+      ],
+      [
+        17440,
+        "75,23",
+        "upper rim"
+      ],
+      [
+        19921,
+        "25,77",
+        "bottom rim"
+      ],
+      [
+        18597,
+        "42,48",
+        "crossing"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Reticulum, ornate tilted circular gilt telescope reticle, a brass annulus with visible narrow taut golden threads intersecting at the center and a fine diamond mesh. Entirely open and transparent between grid wires. Placement targets: lower crosshair at (58,65); upper rim at (75,23); bottom rim at (25,77); crossing at (42,48)."
+  },
+  {
+    "id": "Scl",
+    "initialPlan": [
+      [
+        4577,
+        "11,80",
+        "left base"
+      ],
+      [
+        116231,
+        "87,52",
+        "marble shoulder"
+      ],
+      [
+        115102,
+        "78,24",
+        "head"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Sculptor, classical sculptor's workshop vignette, finely carved marble bust of an ancient Roman man on an ornate low pedestal on right and a sculptor's wooden mallet and chisels laid on the base to the left. Placement targets: left base at (11,80); marble shoulder at (87,52); head at (78,24)."
+  },
+  {
+    "id": "Sco",
+    "initialPlan": [
+      [
+        80763,
+        "65,37",
+        "red heart"
+      ],
+      [
+        85927,
+        "24,74",
+        "stinger"
+      ],
+      [
+        86228,
+        "24,90",
+        "tail curve"
+      ],
+      [
+        82396,
+        "50,62",
+        "segmented tail"
+      ],
+      [
+        78820,
+        "85,14",
+        "upper pincer"
+      ],
+      [
+        78265,
+        "87,35",
+        "lower pincer"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Scorpius astronomical scorpion seen from above, oriented diagonal toward upper right, claws on the right side, eight arachnid legs, one tiny glowing red garnet in armored thorax upper right, dark copper and indigo armor, single long segmented tail sweeps down and curls into upward pointing hook at lower left. Anatomically credible. Placement targets: red heart at (65,37); stinger at (24,74); tail curve at (24,90); segmented tail at (50,62); upper pincer at (85,14); lower pincer at (87,35)."
+  },
+  {
+    "id": "Sct",
+    "initialPlan": [
+      [
+        91117,
+        "49,19",
+        "crest"
+      ],
+      [
+        92175,
+        "17,17",
+        "upper rim"
+      ],
+      [
+        90595,
+        "88,56",
+        "right rim"
+      ],
+      [
+        92814,
+        "51,91",
+        "bottom tip"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Scutum Sobiescianum, curved heraldic shield with a broad cross in low relief, gilded rim with a few precious stones and dark teal enamel. Broad shoulders at top, tapered pointed bottom. No writing. Placement targets: crest at (49,19); upper rim at (17,17); right rim at (88,56); bottom tip at (51,91)."
+  },
+  {
+    "id": "Ser",
+    "initialPlan": [
+      [
+        77450,
+        "53,15",
+        "top of head"
+      ],
+      [
+        78072,
+        "47,23",
+        "snout"
+      ],
+      [
+        77233,
+        "55,24",
+        "lower jaw"
+      ],
+      [
+        76276,
+        "64,39",
+        "neck curve"
+      ],
+      [
+        77070,
+        "57,52",
+        "middle bend"
+      ],
+      [
+        77516,
+        "53,83",
+        "lower bend"
+      ],
+      [
+        79593,
+        "33,84",
+        "thick body end"
+      ]
+    ],
+    "prompt": "A single square museum-quality 18th century copperplate illustration for a historical celestial atlas. Hand colored luminous ivory highlights, warm antique gold, petrol teal shadows, delicate fine hatching and expressive silhouette legible on deep navy. Transparent background. The placements are percentages from the top left for design only. No writing, numbers, stars, guides, decorative border or scenery. Entire subject inside the canvas. Serpens Caput. A naturalistic ancient celestial great serpent with a large broad olive viper head at the TOP CENTER, mouth shut and a fine forked tongue pointing left. Head must be big enough to fill triangle with crown at (52,10), snout at (44,22), jaw at (57,23). One continuous VERTICAL, elongated olive green and gold scaled snake neck curves out right to (65,38), back into center at (53,56), down along center, then sweeps to lower left towards (29,85) where the thick body disappears behind a narrow fold of dark teal cloth belonging to distant Ophiuchus, no person. A very restrained shallow S wave along an almost vertical body, no coil loops. No tail or tapering at bottom; this is just the head and trunk section, base as thick as the neck. Slim body around 9% of width, detailed bronze and golden diamond scale patterns and ivory belly, amber eye at (51,16)."
+  },
+  {
+    "id": "SerTail",
+    "initialPlan": [
+      [
+        84880,
+        "87,69",
+        "thick base"
+      ],
+      [
+        86263,
+        "73,77",
+        "lower bend"
+      ],
+      [
+        88048,
+        "57,59",
+        "midbody"
+      ],
+      [
+        89962,
+        "40,37",
+        "upper bend"
+      ],
+      [
+        92946,
+        "11,14",
+        "tapered tip"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Serpens Cauda, ONLY THE LONG TAPERING TAIL of a great olive green serpent, no head. One slender sinuous slightly S shaped length of emerald reptile scales with golden and ivory belly plates. Thick end emerging from behind a small fold of olive green drapery at lower RIGHT near (87,69), bending at (73,77), extending diagonally up and left in a shallow irregular wave all the way to a very fine tapered point at upper LEFT. No ring or coil. Placement targets: thick base at (87,69); lower bend at (73,77); midbody at (57,59); upper bend at (40,37); tapered tip at (11,14)."
+  },
+  {
+    "id": "Sex",
+    "initialPlan": [
+      [
+        49641,
+        "78,38",
+        "upper sight"
+      ],
+      [
+        51437,
+        "22,62",
+        "left arc"
+      ],
+      [
+        50885,
+        "52,90",
+        "graduated base"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Sextans, a beautiful nautical sextant with turned brass fittings, a triangular pierced arc frame, adjustable index, and mirrored telescope above, precision graduation ticks without text. Placement targets: upper sight at (78,38); left arc at (22,62); graduated base at (52,90)."
+  },
+  {
+    "id": "Sge",
+    "initialPlan": [
+      [
+        98920,
+        "25,25",
+        "arrowhead"
+      ],
+      [
+        98337,
+        "37,37",
+        "shaft"
+      ],
+      [
+        97365,
+        "60,58",
+        "shaft"
+      ],
+      [
+        96837,
+        "71,75",
+        "feather"
+      ],
+      [
+        96757,
+        "75,71",
+        "feather"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Sagitta, a single decorative mythological arrow of polished gold, metallic leaf shaped tip pointing upper left, trailing feather fletching lower right. Straight diagonal running from upper left to lower right. Placement targets: arrowhead at (25,25); shaft at (37,37); shaft at (60,58); feather at (71,75); feather at (75,71)."
+  },
+  {
+    "id": "Sgr",
+    "initialPlan": [
+      [
+        92855,
+        "51,28",
+        "head"
+      ],
+      [
+        93506,
+        "49,45",
+        "torso"
+      ],
+      [
+        90185,
+        "87,51",
+        "bow bottom"
+      ],
+      [
+        90496,
+        "75,15",
+        "bow tip"
+      ],
+      [
+        89931,
+        "86,31",
+        "drawing hand"
+      ],
+      [
+        88635,
+        "94,30",
+        "arrow tip"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Sagittarius the centaur archer facing RIGHT, bearded muscular Greek adult male upper body with single horse lower body galloping right, tail to left, four hooves, one extended arm holds a great curved bow at right edge, drawing an arrow pointing to upper right. Barely raised forelegs and verdigris mantle. Placement targets: head at (51,28); torso at (49,45); bow bottom at (87,51); bow tip at (75,15); drawing hand at (86,31); arrow tip at (94,30)."
+  },
+  {
+    "id": "Tau",
+    "initialPlan": [
+      [
+        21421,
+        "35,38",
+        "golden eye"
+      ],
+      [
+        25428,
+        "25,9",
+        "horn tip"
+      ],
+      [
+        26451,
+        "8,19",
+        "second horn"
+      ],
+      [
+        18724,
+        "53,51",
+        "shoulder"
+      ],
+      [
+        15900,
+        "75,65",
+        "haunch"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Taurus an immense muscular dark bull charging toward upper LEFT, broad forehead angled downward with two long pale gold horns pointing to upper left corner, amber eye, flowing curled hair, powerful shoulders and forelegs. No nose ring. Placement targets: golden eye at (35,38); horn tip at (25,9); second horn at (8,19); shoulder at (53,51); haunch at (75,65)."
+  },
+  {
+    "id": "Tel",
+    "initialPlan": [
+      [
+        90422,
+        "49,33",
+        "tube upper"
+      ],
+      [
+        90568,
+        "51,67",
+        "tube lower"
+      ],
+      [
+        91461,
+        "30,58",
+        "mount"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Telescopium an ornate baroque long brass refractor telescope with long segmented tube, supported on three-legged rosewood tripod. Lens towards upper left, eyepiece towards lower right. No stars. Placement targets: tube upper at (49,33); tube lower at (51,67); mount at (30,58)."
+  },
+  {
+    "id": "TrA",
+    "initialPlan": [
+      [
+        82273,
+        "43,90",
+        "bottom vertex"
+      ],
+      [
+        77952,
+        "15,10",
+        "left vertex"
+      ],
+      [
+        74946,
+        "85,12",
+        "right vertex"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Triangulum Australe a single ornate gold INVERTED triangle frame, vertex pointing DOWN, empty hollow center, three prominent bezel-set red jewels at the three corners, front-on view. Wide top edge. Placement targets: bottom vertex at (43,90); left vertex at (15,10); right vertex at (85,12)."
+  },
+  {
+    "id": "Tri",
+    "initialPlan": [
+      [
+        10064,
+        "22,36",
+        "upper left vertex"
+      ],
+      [
+        8796,
+        "86,64",
+        "right vertex"
+      ],
+      [
+        10670,
+        "14,56",
+        "lower left vertex"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Triangulum slim elongated scalene triangular frame in gold, HORIZONTAL very narrow wedge pointing RIGHT. Tallest edge on LEFT, tips near upper left and lower left and third far right, three pearl studs marking vertices. Hollow center. Placement targets: upper left vertex at (22,36); right vertex at (86,64); lower left vertex at (14,56)."
+  },
+  {
+    "id": "Tuc",
+    "initialPlan": [
+      [
+        110130,
+        "88,59",
+        "beak tip"
+      ],
+      [
+        114996,
+        "58,37",
+        "eye"
+      ],
+      [
+        1599,
+        "18,63",
+        "tail"
+      ],
+      [
+        2484,
+        "12,54",
+        "tail end"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Tucana, one elegant tropical toucan in profile facing right, conspicuously long orange and yellow bill reaching to the right, polished black and teal body, white throat, long tail extending toward bottom left. No branches. Placement targets: beak tip at (88,59); eye at (58,37); tail at (18,63); tail end at (12,54)."
+  },
+  {
+    "id": "UMa",
+    "initialPlan": [
+      [
+        67301,
+        "8,17",
+        "tail tip"
+      ],
+      [
+        65378,
+        "21,19",
+        "tail"
+      ],
+      [
+        62956,
+        "28,27",
+        "tail root"
+      ],
+      [
+        54061,
+        "58,40",
+        "shoulder"
+      ],
+      [
+        53910,
+        "52,49",
+        "belly"
+      ],
+      [
+        58001,
+        "36,44",
+        "hip"
+      ],
+      [
+        50801,
+        "48,83",
+        "hind paw"
+      ],
+      [
+        44127,
+        "83,80",
+        "front paw"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Ursa Major classical celestial she bear walking to the RIGHT, recognizable realistic powerful brown bear with massive shoulders and long shaggy fur, four visible paws, head on right. Crucial special constellation trait: an unusually LONG furry tail that sweeps from upper rump up toward the upper LEFT like the Big Dipper handle, not a natural short tail. Placement targets: tail tip at (8,17); tail at (21,19); tail root at (28,27); shoulder at (58,40); belly at (52,49); hip at (36,44); hind paw at (48,83); front paw at (83,80)."
+  },
+  {
+    "id": "UMi",
+    "initialPlan": [
+      [
+        11767,
+        "18,9",
+        "tail tip"
+      ],
+      [
+        85822,
+        "21,28",
+        "tail"
+      ],
+      [
+        82080,
+        "32,53",
+        "tail bend"
+      ],
+      [
+        77055,
+        "55,70",
+        "rump"
+      ],
+      [
+        72607,
+        "82,76",
+        "head"
+      ],
+      [
+        75097,
+        "81,89",
+        "forepaw"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Ursa Minor one small cinnamon bear cub walking to lower right, bright alert eyes and rounded ears at lower right, with an extraordinarily LONG tapering furry tail that reaches high up to the UPPER LEFT ending near top left. In celestial charts Little Bear has a long tail like the Little Dipper handle. Do not crop the tail. Placement targets: tail tip at (18,9); tail at (21,28); tail bend at (32,53); rump at (55,70); head at (82,76); forepaw at (81,89)."
+  },
+  {
+    "id": "Vel",
+    "initialPlan": [
+      [
+        39953,
+        "91,55",
+        "right corner"
+      ],
+      [
+        52727,
+        "9,60",
+        "left corner"
+      ],
+      [
+        46651,
+        "48,25",
+        "top of mast"
+      ],
+      [
+        42913,
+        "70,75",
+        "clew"
+      ],
+      [
+        45941,
+        "52,74",
+        "lower spar"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Vela, loose full billowing antique ivory canvas sails attached to a single vertical wooden mast, dark brass fittings, wide diagonal horizontal yard, tensioned ropes at sides, the sails seen in three-quarter view. No ship hull or ocean. Placement targets: right corner at (91,55); left corner at (9,60); top of mast at (48,25); clew at (70,75); lower spar at (52,74)."
+  },
+  {
+    "id": "Vir",
+    "initialPlan": [
+      [
+        57380,
+        "94,26",
+        "raised fingertip"
+      ],
+      [
+        65474,
+        "46,79",
+        "golden ear of wheat"
+      ],
+      [
+        72220,
+        "7,49",
+        "left foot"
+      ],
+      [
+        71957,
+        "7,70",
+        "flowing hem"
+      ],
+      [
+        63608,
+        "57,20",
+        "wingtip"
+      ],
+      [
+        61941,
+        "67,51",
+        "shoulder"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Virgo, ancient winged maiden of harvest flying HORIZONTALLY to right in a long flowing emerald Greco-Roman gown, feet at far left, head at upper right. One arm stretches out past her face to upper right. The other stretches DOWN holding one prominent ripe ear of golden wheat in the LOWER CENTER. Twin ivory feathered wings swept up above her back, delicate gold trim, windblown silk flowing towards left. Placement targets: raised fingertip at (94,26); golden ear of wheat at (46,79); left foot at (7,49); flowing hem at (7,70); wingtip at (57,20); shoulder at (67,51)."
+  },
+  {
+    "id": "Vol",
+    "initialPlan": [
+      [
+        34481,
+        "83,64",
+        "head"
+      ],
+      [
+        41312,
+        "41,27",
+        "wingtip"
+      ],
+      [
+        37504,
+        "62,73",
+        "belly"
+      ],
+      [
+        35228,
+        "84,47",
+        "eye"
+      ],
+      [
+        44382,
+        "16,29",
+        "tail"
+      ],
+      [
+        39794,
+        "52,44",
+        "wing root"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Volans a single flying fish gliding to the right and slightly downward with two very broad translucent fin wings spread to upper left. Turquoise and iridescent silver scales, forked amber tail at upper left. Placement targets: head at (83,64); wingtip at (41,27); belly at (62,73); eye at (84,47); tail at (16,29); wing root at (52,44)."
+  },
+  {
+    "id": "Vul",
+    "initialPlan": [
+      [
+        95771,
+        "82,49",
+        "muzzle"
+      ],
+      [
+        98543,
+        "18,51",
+        "tail"
+      ],
+      [
+        97679,
+        "51,81",
+        "paws"
+      ]
+    ],
+    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Vulpecula, a single red fox in profile trotting toward right, plumed ivory-tipped tail trailing to the left, black paws, fine copper fur and attentive ears. In the historical Fox and Goose tradition gently carrying one small white goose in its mouth, intact goose, no blood. Placement targets: muzzle at (82,49); tail at (18,51); paws at (51,81)."
   }
 ]
