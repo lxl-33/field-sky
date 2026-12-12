@@ -13,7 +13,7 @@ export type Config={
     state?:Record<string,unknown>,native:{nightBrightnessCap:number,gpsTimeoutMs:number,sensorIntervalMs:number},version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
-    brightness:Range,magnitude:Range,time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
+    brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
     features:Record<string,{enabled:boolean,initial?:boolean,durationMs?:number,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export async function loadConfig():Promise<Config>{

@@ -85,6 +85,17 @@ async function start() {
     const background = skyField.getContext('2d');
     const planets = engine?.planets ?? solarNames.map(([id, cn]) => [id, 0, 0, 0, cn, id]);
     const objects = [...planets, ...catalog.stars];
+    const contrast = clamp(config.magnitude.contrast ?? 1.4, .5, 2);
+    config.magnitude.contrast = contrast;
+    // Compress the magnitude scale for display, preserving differences within each magnitude.
+    const starStyles = new Map(catalog.stars.map(star => {
+        const magnitude = star[3];
+        const intensity = 10 ** (-.1 * contrast * magnitude);
+        const radius = clamp(.55 + 1.85 * intensity, .65, 4);
+        const glow = clamp((1.6 - magnitude) / 3, 0, 1);
+        const color = 'rgba(240,247,255,' + clamp(intensity, .21, 1) + ')';
+        return [star, { radius, glow, color }];
+    }));
     let site = { lat: 0, lon: 0 }, view = { az: wrap(config.view.azimuth), alt: clamp(config.view.altitude, -90, 90) }, fov = clamp(config.view.fov, config.view.minFov, config.view.maxFov);
     let selected, following = false, lines = initial('lines'), dirty = true, lastTime = 0;
     const ground = config.features.ground;
@@ -525,10 +536,19 @@ async function start() {
                 continue;
             points.set(s[0], p);
             if (canvasSky) {
-                // Use both size and luminance to distinguish faint stars in a dark field.
-                pen.fillStyle = s[3] < 1 ? '#cabd9e' : s[3] < 3 ? '#8997a3' : s[3] < 5 ? '#5c6874' : '#424e59';
+                const style = starStyles.get(s);
+                if (style?.glow) {
+                    const outer = style.radius * 4;
+                    const halo = pen.createRadialGradient(p.x, p.y, 0, p.x, p.y, outer);
+                    halo.addColorStop(0, 'rgba(202,227,255,' + style.glow * .65 + ')');
+                    halo.addColorStop(.4, 'rgba(152,198,255,' + style.glow * .18 + ')');
+                    halo.addColorStop(1, 'rgba(152,198,255,0)');
+                    pen.fillStyle = halo;
+                    pen.fillRect(p.x - outer, p.y - outer, outer * 2, outer * 2);
+                }
+                pen.fillStyle = style?.color ?? '#cabd9e';
                 pen.beginPath();
-                pen.arc(p.x, p.y, Math.max(.65, 2.7 - s[3] * .33), 0, 2 * Math.PI);
+                pen.arc(p.x, p.y, style?.radius ?? Math.max(.65, 2.7 - s[3] * .33), 0, 2 * Math.PI);
                 pen.fill();
             }
             if (enabled('starNames') && (s[4] || s[5]) && s[3] < 1.5) {

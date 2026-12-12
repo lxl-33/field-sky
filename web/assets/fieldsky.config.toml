@@ -50,6 +50,7 @@ max = 100
 step = 1
 
 [magnitude]
+contrast = 1.4
 value = 3
 min = 1
 max = 6
@@ -139,7 +140,7 @@ description = "天空亮度百分比。0 使天幕变暗并显示符合星等阈
 
 [features.magnitude]
 enabled = true
-description = "最暗可见恒星阈值控件"
+description = "value 控制最暗可见星等。magnitude.contrast 控制星等间的明暗差（0.5–2），越大亮星越突出，默认 1.4。"
 
 [features.coordinates]
 enabled = true
