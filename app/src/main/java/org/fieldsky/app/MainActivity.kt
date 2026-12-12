@@ -80,9 +80,12 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         }
         web.addJavascriptInterface(Bridge(), "FieldSky")
         setContentView(web)
-        if (Build.VERSION.SDK_INT >= 35) web.setOnApplyWindowInsetsListener { v, insets ->
+        if (Build.VERSION.SDK_INT >= 30) web.setOnApplyWindowInsetsListener { v, insets ->
             val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            if (Build.VERSION.SDK_INT >= 35) v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            val ime = insets.getInsets(android.view.WindowInsets.Type.ime())
+            val bottom = if (ime.bottom > 0) v.rootView.height - ime.bottom - bars.top else 0
+            web.evaluateJavascript("window.dispatchEvent(new CustomEvent('keyboardTop',{detail:$bottom}))", null)
             insets
         }
         web.loadUrl(origin + "index.html")

@@ -131,6 +131,49 @@ async function start() {
         updateVisibility();
     };
     const directions = new Map();
+    const searchEditor = el('search-editor');
+    const locationEditor = el('panel');
+    let keyboardTop = 0;
+    window.addEventListener('keyboardTop', event => {
+        keyboardTop = event.detail / devicePixelRatio;
+        fitEditor();
+    });
+    function fitEditor() {
+        const viewport = window.visualViewport;
+        const height = viewport?.height ?? innerHeight;
+        root.setProperty('--editor-height', Math.min(height, keyboardTop || height) + 'px');
+        root.setProperty('--editor-top', (viewport?.offsetTop ?? 0) + 'px');
+        const active = document.activeElement;
+        if (active instanceof HTMLInputElement && active.closest('.editor'))
+            active.scrollIntoView({ block: 'nearest' });
+    }
+    window.visualViewport?.addEventListener('resize', fitEditor);
+    window.visualViewport?.addEventListener('scroll', fitEditor);
+    function bindEditor(button, dialog, input) {
+        const trigger = el(button);
+        trigger.onclick = () => {
+            const menu = trigger.closest('details');
+            if (menu)
+                menu.open = false;
+            if (dialog === locationEditor) {
+                field('lat').value = hasSite ? String(site.lat) : '';
+                field('lon').value = hasSite ? String(site.lon) : '';
+            }
+            fitEditor();
+            dialog.showModal();
+            field(input).focus();
+        };
+        dialog.querySelector('button').onclick = () => dialog.close();
+        dialog.onclick = event => {
+            if (event.target !== dialog)
+                return;
+            const rect = dialog.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)
+                dialog.close();
+        };
+    }
+    bindEditor('search', searchEditor, 'query');
+    bindEditor('place', locationEditor, 'lat');
     let hasSite = false;
     const setSite = (s) => {
         if (!validSite(s))
@@ -138,24 +181,20 @@ async function start() {
         site = s;
         hasSite = true;
         window.FieldSky?.setObserver(s.lat, s.lon);
-        el('panel').hidden = true;
-        el('place').textContent = s.lat.toFixed(2) + '°, ' + s.lon.toFixed(2) + '°';
+        locationEditor.close();
         lastTime = 0;
         dirty = true;
     };
     const observer = config.observer;
     if (validSite(observer))
         setSite(observer);
-    else
-        el('panel').hidden = !enabled('location');
     el('gps').hidden = !enabled('gps');
-    el('place').onclick = () => { field('lat').value = String(site.lat); field('lon').value = String(site.lon); el('panel').hidden = false; };
     el('location').onsubmit = e => { e.preventDefault(); setSite({ lat: field('lat').valueAsNumber, lon: field('lon').valueAsNumber }); };
     el('gps').onclick = () => { if (window.FieldSky)
         window.FieldSky.gps();
     else
         el('gpsStatus').textContent = msg.manual; };
-    window.addEventListener('fix', e => { if (!el('panel').hidden)
+    window.addEventListener('fix', e => { if (locationEditor.open)
         setSite(e.detail); });
     window.addEventListener('gpsStatus', e => el('gpsStatus').textContent = msg[e.detail.key] ?? msg.manual);
     const mode = el('view-mode');
@@ -287,9 +326,7 @@ async function start() {
                 results.replaceChildren();
                 field('query').value = '';
                 field('query').blur();
-                const menu = field('query').closest('details');
-                if (menu)
-                    menu.open = false;
+                searchEditor.close();
                 el('target-name').textContent = title(s);
                 dirty = true;
             };
@@ -340,7 +377,8 @@ async function start() {
         field('query').value = state.query;
         field('query').dispatchEvent(new Event('input'));
     }
-    const panels = [['location', 'panel', 'place'], ['time', 'time-panel', 'time-toggle'], ['magnitude', 'limit-panel', 'limit-toggle']];
+    delete state.panel;
+    const panels = [['time', 'time-panel', 'time-toggle'], ['magnitude', 'limit-panel', 'limit-toggle']];
     for (const [feature, id, button] of panels) {
         if (enabled(feature) && typeof state[id] === 'boolean') {
             el(id).hidden = !state[id];

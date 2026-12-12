@@ -73,7 +73,7 @@ description = "拖动工具或图形设置图标可分别调整位置，轻点�
 [features.search]
 enabled = true
 durationMs = 1200
-description = "点击搜索结果或回车定位首项。durationMs 为转向时长（毫秒），0 为立即居中。"
+description = "点击搜索天体后显示输入框，点选结果定位或回车定位首项。durationMs 为转向时长（毫秒），0 为立即居中。"
 
 [features.time]
 enabled = true
@@ -81,7 +81,7 @@ description = "本地日期、以现在为中心的时间轴及回到现在"
 
 [features.location]
 enabled = true
-description = "手动设置观测地点；省略 observer 时首次打开地点面板"
+description = "点击观测地点后输入经纬度或使用卫星定位。输入面板随键盘调整高度。"
 
 [features.gps]
 enabled = true
