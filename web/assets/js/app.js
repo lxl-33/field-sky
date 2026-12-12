@@ -109,8 +109,8 @@ async function start() {
     const ground = config.features.ground;
     if (ground && !Number.isFinite(ground.fadeDegrees))
         ground.fadeDegrees = 40;
-    if (ground && !['alpine', 'dunes', 'valley'].includes(ground.terrain ?? ''))
-        ground.terrain = 'alpine';
+    if (ground && ground.terrain !== 'prairie')
+        ground.terrain = 'cabin';
     let drawGround = ground?.enabled ? await loadTerrain(ground.terrain).catch(error => { console.error(error); return null; }) : null;
     if (ground && !Number.isFinite(ground.maxTransparency))
         ground.maxTransparency = 0.9;

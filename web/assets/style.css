@@ -175,9 +175,9 @@ label input{margin-top:6px;color:#edf5fc}
 #star-verse{
     position:absolute;inset:0;z-index:5;display:grid;place-content:center;
     padding:0 10vw 10dvh;pointer-events:none;text-align:center;text-wrap:balance;
-    color:#fff2d8;background:radial-gradient(ellipse at 50% 45%,#040b18cd,transparent 72%);
+    color:#fff2d8;background:transparent;
     font:400 clamp(18px,5vw,26px)/2 Georgia,"Noto Serif CJK SC",serif;
-    letter-spacing:.06em;text-shadow:0 1px 8px #000;
+    letter-spacing:.06em;text-shadow:0 1px 3px #000,0 0 10px #000;
     animation:verse-fade .55s ease-out both;
 }
 @keyframes verse-fade{from{opacity:0}to{opacity:1}}
