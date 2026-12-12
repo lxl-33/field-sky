@@ -1,27 +1,31 @@
 import { clamp } from './sky.js';
 const chinese = [
-    '山那边的月亮，也照着我来时的路。',
-    '我在栏杆上，等一颗星越过屋脊。',
-    '夜深了，银河还在河里流。',
-    '星光走了很远，才落在今晚的窗台。',
-    '月亮升起来，山也有了背影。',
-    '我把灯关了，窗外多出一座星城。',
-    '风吹过旷野，北斗盛着一勺夜色。',
-    '那颗星出发时，脚下的树还没有年轮。',
-    '月光穿过树叶，落了一地小小的月亮。',
-    '宇宙很静，听得见身旁的草在响。'
+    '这束光出发时，人类还没有名字。',
+    '我只抬了一下头，就看见了几千年前。',
+    '一颗星死去很久以后，才第一次被人看见。',
+    '月球上，至今没有一场雨抹去那行脚印。',
+    '一颗恒星的遗骸，正随我的心跳流遍全身。',
+    '把地球缩成一粒尘埃，所有的故乡都在上面。',
+    '今夜，几十亿年的黑暗，裂开了一道光。',
+    '有些星光还在赶来。等它抵达，海已成山。',
+    '如果宇宙只有我们，谁在我们睡着时仰望它？',
+    '我合上眼，几千颗太阳同时熄灭。',
+    '我们给星星取了名字。它们叫我们什么？',
+    '宇宙用了一百多亿年，长出一双仰望它的眼睛。'
 ];
 const english = [
-    'The moon beyond the hills lights the road I took here.',
-    'I lean on the rail and wait for a star to clear the rooftops.',
-    'Long past midnight, the Milky Way still runs through the river.',
-    'Starlight came a long way to reach this windowsill.',
-    'The moon rises and the mountains find their shadows.',
-    'I turn off the light. A city of stars appears.',
-    'The Dipper holds a spoonful of night.',
-    'When that light set out, these trees had no rings.',
-    'Through the leaves, the moon falls in little pieces.',
-    'The universe is quiet enough to hear the grass.'
+    'When this light set out, our species had no name.',
+    'One tilt of my head, and I see thousands of years into the past.',
+    'A star can die before anyone sees it shine.',
+    'On the Moon, no rain has ever washed those footprints away.',
+    'The iron in my blood was forged in a star.',
+    'Shrink Earth to a speck. Every home is still there.',
+    'Tonight a seam of light splits a billion years of dark.',
+    'Some light is still on its way. Mountains may rise from the sea before it arrives.',
+    'If we are alone, who will keep watch when we sleep?',
+    'I close my eyes. A thousand suns go out at once.',
+    'We named the stars. What do they call us?',
+    'It took the universe billions of years to grow eyes that could look back.'
 ];
 export function starVerse(options, locale, state) {
     if (!options.enabled)
