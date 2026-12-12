@@ -14,12 +14,12 @@ const chinese = [
     { text: '峨眉山月半轮秋，影入平羌江水流。', author: '李白', work: '峨眉山月歌' }
 ];
 const western = [
-    { text: 'Bright star, would I were stedfast as thou art—', author: 'John Keats', work: 'Bright star, would I were stedfast as thou art' },
-    { text: 'Dawn had taken in the stars\nAnd left the faint white moon.', author: 'Sara Teasdale', work: 'Morning Song' },
-    { text: 'The moon was a ghostly galleon tossed upon cloudy seas.', author: 'Alfred Noyes', work: 'The Highwayman' },
-    { text: 'Look’d up in perfect silence at the stars.', author: 'Walt Whitman', work: 'When I Heard the Learn’d Astronomer' },
-    { text: 'She walks in beauty, like the night\nOf cloudless climes and starry skies;', author: 'Lord Byron', work: 'She Walks in Beauty' },
-    { text: 'I have been one acquainted with the night.', author: 'Robert Frost', work: 'Acquainted with the Night' }
+    { text: 'Bright star, would I were stedfast as thou art—', zh: '明亮的星啊，愿我也能像你这般恒久——', author: 'John Keats', work: 'Bright star, would I were stedfast as thou art' },
+    { text: 'Dawn had taken in the stars\nAnd left the faint white moon.', zh: '黎明收起了群星，\n只留下一弯淡白的月。', author: 'Sara Teasdale', work: 'Morning Song' },
+    { text: 'The moon was a ghostly galleon tossed upon cloudy seas.', zh: '月亮像一艘幽灵巨舰，在云海中颠簸。', author: 'Alfred Noyes', work: 'The Highwayman' },
+    { text: 'Look’d up in perfect silence at the stars.', zh: '在一片寂静中，抬头仰望群星。', author: 'Walt Whitman', work: 'When I Heard the Learn’d Astronomer' },
+    { text: 'She walks in beauty, like the night\nOf cloudless climes and starry skies;', zh: '她步履生辉，宛如晴朗的夜，\n万里无云，繁星满天；', author: 'Lord Byron', work: 'She Walks in Beauty' },
+    { text: 'I have been one acquainted with the night.', zh: '我也曾与黑夜相熟。', author: 'Robert Frost', work: 'Acquainted with the Night' }
 ];
 const astra = [
     '我合上眼，几千颗太阳同时熄灭。',
@@ -130,6 +130,12 @@ export function starVerse(options, locale, state, msg) {
         const quote = document.createElement('span');
         quote.textContent = line.text;
         layer.replaceChildren(quote);
+        if (locale.startsWith('zh') && typeof line.zh === 'string' && line.zh.trim()) {
+            const translation = document.createElement('span');
+            translation.className = 'verse-translation';
+            translation.textContent = line.zh;
+            layer.append(translation);
+        }
         if (line.author && line.work) {
             const credit = document.createElement('small');
             credit.textContent = id !== 'western' && locale.startsWith('zh') ? line.author + '《' + line.work + '》' : line.author + ' · ' + line.work;

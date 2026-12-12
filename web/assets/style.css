@@ -186,6 +186,7 @@ label input{margin-top:6px;color:#edf5fc}
 }
 @media(prefers-reduced-motion:reduce){#star-verse{animation:none}}
 #star-verse span{white-space:pre-line}
+#star-verse .verse-translation{margin-top:10px;font-size:.88em;line-height:1.65;color:#f6e7cf}
 #star-verse small{margin-top:14px;font:400 14px/1.6 system-ui,sans-serif;letter-spacing:.04em;color:#d0d9df}
 #verse-control{display:flex;align-items:center;gap:12px;padding:2px 12px;pointer-events:auto;color:inherit;font-size:15px}
 #verse-control::before{
