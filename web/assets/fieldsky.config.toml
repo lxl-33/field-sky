@@ -76,6 +76,12 @@ deadbandDegrees = 0.3
 enabled = true
 description = "拖动工具或图形设置图标可分别调整位置，轻点展开菜单。rememberPreferences 开启时会恢复上次的位置。"
 
+[features.starVerse]
+enabled = true
+durationMs = 5000
+verses = []
+description = "星语：打开寻星或从后台返回时随机显示一句，轻触跳过。durationMs 为显示毫秒数（1000–30000）。verses 留空时使用内置中英文句库，也可填入自定义句子数组。"
+
 [features.weather]
 enabled = true
 maxCloud = 40

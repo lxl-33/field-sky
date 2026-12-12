@@ -1,3 +1,4 @@
+import { starVerse } from './star-verse.js';
 import { weatherTool } from './weather.js';
 import { constellationMap } from './boundaries.js';
 import { importPreferences } from './preferences.js';
@@ -19,7 +20,7 @@ const pen = overlay.getContext('2d');
 const field = (id) => el(id);
 const report = (text) => el('status').textContent = text;
 async function start() {
-    var _a, _b;
+    var _a, _b, _c;
     const config = await loadConfig();
     const enabled = (id) => config.features[id]?.enabled === true;
     const initial = (id) => enabled(id) && config.features[id].initial === true;
@@ -57,6 +58,8 @@ async function start() {
     const msg = locale.messages;
     document.documentElement.lang = locale.tag;
     document.title = msg.appName;
+    const verse = (_a = config.features).starVerse ?? (_a.starVerse = { enabled: true, durationMs: 5000, verses: [] });
+    starVerse(verse, locale.tag, state);
     for (const node of Array.from(document.querySelectorAll('[data-text]'))) {
         node.textContent = msg[node.dataset.text];
     }
@@ -109,7 +112,7 @@ async function start() {
         ground.maxTransparency = 0.9;
     const maxTransparency = clamp(ground?.maxTransparency ?? 0.9, 0, 1);
     const fadeDegrees = clamp(ground?.fadeDegrees ?? 0, 0, 90);
-    const equidistant = ((_a = config.view).projection ?? (_a.projection = 'fixed')) === 'fixed';
+    const equidistant = ((_b = config.view).projection ?? (_b.projection = 'fixed')) === 'fixed';
     let skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
     dimmer.oninput = () => {
         skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
@@ -428,7 +431,7 @@ async function start() {
     }
     document.addEventListener('pointerdown', closeMenu);
     document.addEventListener('keydown', closeMenu);
-    configureMenuIcons(menus, (_b = config.layout).icons ?? (_b.icons = {}), enabled('menuDrag'), flushState);
+    configureMenuIcons(menus, (_c = config.layout).icons ?? (_c.icons = {}), enabled('menuDrag'), flushState);
     let lastSnapshot = '';
     function flushState() {
         if (!config.rememberPreferences && !migrating)
@@ -439,7 +442,7 @@ async function start() {
             selected: selected?.[0] ?? '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const signature = JSON.stringify([snapshot, config.layout.icons, ground?.terrain]);
+        const signature = JSON.stringify([snapshot, config.layout.icons, ground?.terrain, state.lastVerse]);
         if (signature === lastSnapshot)
             return;
         if (config.rememberPreferences)

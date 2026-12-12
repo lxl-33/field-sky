@@ -1,3 +1,4 @@
+import {starVerse} from './star-verse.js'
 import {weatherTool} from './weather.js'
 import {constellationMap,LabelBox} from './boundaries.js'
 import {importPreferences} from './preferences.js'
@@ -55,6 +56,8 @@ async function start() {
     const msg=locale.messages
     document.documentElement.lang=locale.tag
     document.title=msg.appName
+    const verse=config.features.starVerse??={enabled:true,durationMs:5000,verses:[]}
+    starVerse(verse,locale.tag,state)
     for(const node of Array.from(document.querySelectorAll<HTMLElement>('[data-text]'))){
         node.textContent=msg[node.dataset.text as MessageKey]
     }
@@ -375,7 +378,7 @@ async function start() {
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
             ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
-        const signature=JSON.stringify([snapshot,config.layout.icons,ground?.terrain])
+        const signature=JSON.stringify([snapshot,config.layout.icons,ground?.terrain,state.lastVerse])
         if(signature===lastSnapshot)return
         if(config.rememberPreferences)importPreferences(config,snapshot)
         const value=stringify(config)
