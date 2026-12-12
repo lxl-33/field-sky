@@ -384,7 +384,7 @@ async function start() {
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
             ...Object.fromEntries(panels.map(([,id])=>[id,!el(id).hidden]))}
-        const signature=JSON.stringify([snapshot,config.layout.icons,ground?.terrain,verse.styles,state.lastVerse])
+        const signature=JSON.stringify([snapshot,config.layout.icons,ground?.terrain,verse.styles,state.lastVerse,state.verseSeen,state.verseRecent])
         if(signature===lastSnapshot)return
         if(config.rememberPreferences)importPreferences(config,snapshot)
         const value=stringify(config)

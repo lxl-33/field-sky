@@ -66,6 +66,29 @@ function readVerses(items) {
     }
     return result;
 }
+function drawVerse(styles, selected, state) {
+    const key = (v) => v.text.trim();
+    const texts = new Set(selected.flatMap(id => styles.get(id).verses.map(key)));
+    const previous = typeof state.lastVerse === 'string' ? [state.lastVerse.trim()] : [];
+    const history = (value) => Array.isArray(value) ? value.filter((s) => typeof s === 'string') : previous;
+    const seen = new Set(history(state.verseSeen).filter(text => texts.has(text)));
+    if (seen.size === texts.size)
+        seen.clear();
+    // Keep a short rolling exclusion window even when a new round starts.
+    const recent = history(state.verseRecent).slice(-8);
+    const available = [...texts].filter(text => !seen.has(text));
+    const blocked = new Set(recent);
+    while (available.every(text => blocked.has(text)))
+        blocked.delete(recent.shift());
+    const choices = selected.map(id => ({
+        id, verses: styles.get(id).verses.filter(v => !seen.has(key(v)) && !blocked.has(key(v)))
+    })).filter(group => group.verses.length);
+    const group = choices[Math.floor(Math.random() * choices.length)];
+    const line = group.verses[Math.floor(Math.random() * group.verses.length)];
+    state.verseSeen = [...seen, key(line)];
+    state.verseRecent = [...recent, key(line)].slice(-8);
+    return { id: group.id, line };
+}
 export function starVerse(options, locale, state, msg) {
     if (!options.enabled)
         return;
@@ -139,14 +162,7 @@ export function starVerse(options, locale, state, msg) {
         dismiss();
         if (document.hidden || document.querySelector('dialog[open]'))
             return;
-        // Pick a collection first so a longer collection gets no extra weight.
-        const fresh = selected.filter(id => styles.get(id).verses.some(v => v.text !== state.lastVerse));
-        const candidates = fresh.length ? fresh : selected;
-        const id = candidates[Math.floor(Math.random() * candidates.length)];
-        const verses = styles.get(id).verses;
-        const other = verses.filter(v => v.text !== state.lastVerse);
-        const pool = other.length ? other : verses;
-        const line = pool[Math.floor(Math.random() * pool.length)];
+        const { id, line } = drawVerse(styles, selected, state);
         state.lastVerse = line.text;
         const quote = document.createElement('span');
         quote.textContent = line.text;
