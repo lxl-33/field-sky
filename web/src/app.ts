@@ -57,7 +57,7 @@ async function start() {
     const msg=locale.messages
     document.documentElement.lang=locale.tag
     document.title=msg.appName
-    const verse=config.features.starVerse??={enabled:true,dismissDistancePx:32,verses:[]}
+    const verse=config.features.starVerse??={enabled:true,verses:[]}
     if(!verse.styles&&!verse.style&&!config.layout.top.includes('starVerse')&&!config.layout.bottom.includes('starVerse')&&
         !config.layout.readout.includes('starVerse')&&!config.layout.floating?.some(item=>item.id==='starVerse'))
         config.layout.top.push('starVerse')
@@ -307,7 +307,7 @@ async function start() {
         if(!(event.target as HTMLDetailsElement).open)showLayers(false)
     })
     const title=locale.name
-    field('query').oninput=()=>{
+    function updateSearchResults(){
         const results=el('results');results.replaceChildren()
         const q=field('query').value
         for(const s of search(objects,q)){
@@ -319,6 +319,7 @@ async function start() {
         }
         if(q.trim()&&!results.children.length)results.textContent=msg.noResults
     }
+    field('query').oninput=updateSearchResults
     field('query').onkeydown=event=>{
         if(event.key==='Enter'&&!event.isComposing){
             event.preventDefault()
@@ -349,7 +350,7 @@ async function start() {
     if(selected){engine?.select(selected[0]);el('target-name').textContent=title(selected)}
     if(enabled('search')&&typeof state.query==='string'){
         field('query').value=state.query
-        field('query').dispatchEvent(new Event('input'))
+        updateSearchResults()
     }
     delete state.panel
     const panels=[['time','time-panel','time-toggle'],['magnitude','limit-panel','limit-toggle']]

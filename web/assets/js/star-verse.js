@@ -1,4 +1,3 @@
-import { clamp } from './sky.js';
 const chinese = [
     { text: '醉后不知天在水，满船清梦压星河。', author: '唐珙', work: '题龙阳县青草湖' },
     { text: '明月皎皎照我床，星汉西流夜未央。', author: '曹丕', work: '燕歌行·其一' },
@@ -152,10 +151,7 @@ export function starVerse(options, locale, state, msg) {
         show();
     };
     const layer = document.getElementById('star-verse');
-    const distance = Number.isFinite(options.dismissDistancePx) ? clamp(options.dismissDistancePx, 5, 200) : 32;
-    const touches = new Map();
     function show() {
-        touches.clear();
         if (document.hidden || document.querySelector('dialog[open]'))
             return;
         const { id, line } = drawVerse(styles, selected, state);
@@ -177,26 +173,15 @@ export function starVerse(options, locale, state, msg) {
         layer.hidden = false;
     }
     document.addEventListener('visibilitychange', () => {
-        touches.clear();
         if (layer.hidden)
             show();
     });
-    document.addEventListener('pointerdown', e => {
-        if (!layer.hidden)
-            touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    }, true);
-    function checkDistance(e) {
-        const start = touches.get(e.pointerId);
-        if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) >= distance) {
-            layer.hidden = true;
-            touches.clear();
-        }
+    function dismiss() {
+        layer.hidden = true;
     }
-    document.addEventListener('pointermove', checkDistance, true);
-    document.addEventListener('pointerup', e => {
-        checkDistance(e);
-        touches.delete(e.pointerId);
-    }, true);
-    document.addEventListener('pointercancel', e => touches.delete(e.pointerId), true);
+    // Capture before controls handle the same event, including non-pointer activation.
+    for (const event of ['pointerdown', 'click', 'wheel', 'keydown', 'input', 'change', 'contextmenu']) {
+        document.addEventListener(event, dismiss, { capture: true, passive: true });
+    }
     show();
 }

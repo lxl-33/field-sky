@@ -4,7 +4,7 @@ import {clamp} from './sky.js'
 export type Verse={text:string,zh?:string,author:string,work:string}
 type Collection={name:string,verses:(Verse|string)[]}
 export type VerseOptions={
-    enabled:boolean,style?:string,styles?:string[],durationMs?:number,dismissDistancePx?:number,
+    enabled:boolean,style?:string,styles?:string[],durationMs?:number,
     verses?:(Verse|string)[],collections?:Record<string,Collection>
 }
 
@@ -156,10 +156,7 @@ export function starVerse(options:VerseOptions,locale:string,state:Record<string
         show()
     }
     const layer=document.getElementById('star-verse')!
-    const distance=Number.isFinite(options.dismissDistancePx)?clamp(options.dismissDistancePx!,5,200):32
-    const touches=new Map<number,{x:number,y:number}>()
     function show(){
-        touches.clear()
         if(document.hidden||document.querySelector('dialog[open]'))return
         const {id,line}=drawVerse(styles,selected,state)
         state.lastVerse=line.text
@@ -180,24 +177,14 @@ export function starVerse(options:VerseOptions,locale:string,state:Record<string
         layer.hidden=false
     }
     document.addEventListener('visibilitychange',()=>{
-        touches.clear()
         if(layer.hidden)show()
     })
-    document.addEventListener('pointerdown',e=>{
-        if(!layer.hidden)touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
-    },true)
-    function checkDistance(e:PointerEvent){
-        const start=touches.get(e.pointerId)
-        if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>=distance){
-            layer.hidden=true
-            touches.clear()
-        }
+    function dismiss(){
+        layer.hidden=true
     }
-    document.addEventListener('pointermove',checkDistance,true)
-    document.addEventListener('pointerup',e=>{
-        checkDistance(e)
-        touches.delete(e.pointerId)
-    },true)
-    document.addEventListener('pointercancel',e=>touches.delete(e.pointerId),true)
+    // Capture before controls handle the same event, including non-pointer activation.
+    for(const event of ['pointerdown','click','wheel','keydown','input','change','contextmenu']){
+        document.addEventListener(event,dismiss,{capture:true,passive:true})
+    }
     show()
 }

@@ -79,9 +79,8 @@ description = "拖动工具或图形设置图标可分别调整位置，轻点�
 [features.starVerse]
 enabled = true
 styles = ["chinese", "astra"]
-dismissDistancePx = 32
 verses = []
-description = "扩展方式：添加 [features.starVerse.collections.moon]，填写 name 和 verses 数组，moon 可换为任意唯一 ID。打开寻星时随机显示一句，轻点或等待不会关闭，滑动后关闭。返回前台时保留未关闭的句子，否则换一句。dismissDistancePx 设置滑动关闭距离（5–200 CSS 像素）。styles 数组可多选，按风格随机抽取，选中句库全部看完再开始下一轮，新一轮尽量避开最近 8 句。可选 chinese（中国诗人）、western（外国诗人原文，含日本等各国诗作，中文界面附译文）、astra（GPT-6.3-Astra 离线原创）或 custom（自定义 verses），作者与作品名显示在下方。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
+description = "扩展方式：添加 [features.starVerse.collections.moon]，填写 name 和 verses 数组，moon 可换为任意唯一 ID。打开寻星时随机显示一句，静置时持续显示，触碰屏幕任意位置、点击控件、滚动、按键或输入立即关闭，原操作照常生效。返回前台时保留未关闭的句子，否则换一句。styles 数组可多选，按风格随机抽取，选中句库全部看完再开始下一轮，新一轮尽量避开最近 8 句。可选 chinese（中国诗人）、western（外国诗人原文，含日本等各国诗作，中文界面附译文）、astra（GPT-6.3-Astra 离线原创）或 custom（自定义 verses），作者与作品名显示在下方。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
 
 # 外语条目可在 text 旁添加 zh = "中文译文"，仅中文界面显示。
 # 新增风格示例：取消下方三行注释，在工具 → 星语中勾选，或将 moon 加入 styles。
