@@ -31,6 +31,24 @@ async function test(browser,projection,mode){
     assert.equal(await black(),false)
     await page.mouse.move(190,610)
     await page.mouse.down()
+    // Sample the same part of the lower sky while crossing the horizon.
+    async function brightnessAt(y,altitude){
+        await page.mouse.move(190,y)
+        await page.waitForFunction(alt=>document.querySelector('#coordinates').textContent.includes(alt+'°'),altitude)
+        return page.evaluate(()=>{
+            const sky=document.querySelector('#sky')
+            const pixels=sky.getContext('2d').getImageData(0,sky.height-1,sky.width,1).data
+            return pixels.reduce((sum,v,i)=>sum+(i%4===2?v:0),0)/sky.width
+        })
+    }
+    const edge=await brightnessAt(604,'-1.0')
+    const middle=await brightnessAt(488,'-20.0')
+    const deep=await brightnessAt(427,'-30.0')
+    assert.ok(edge>90)
+    if(mode!=='disabled'){
+        assert.ok(middle>edge*.35&&middle<edge*.7)
+        assert.ok(deep>0&&deep<middle*.5)
+    }
     await page.mouse.move(190,310,{steps:4})
     await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('-49.2°'))
     assert.equal(await black(),mode!=='disabled')
@@ -42,6 +60,8 @@ async function test(browser,projection,mode){
         })
         assert.ok(coverage>0&&coverage<.25)
     }
+    const returning=await brightnessAt(488,'-20.0')
+    assert.ok(Math.abs(returning-middle)<2)
     await page.mouse.move(190,680,{steps:4})
     await page.mouse.up()
     await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('11.5°'))

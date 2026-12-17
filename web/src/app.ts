@@ -118,7 +118,7 @@ async function start() {
     let drawGround=ground?.enabled?await loadTerrain(ground.terrain!).catch(error=>{console.error(error);return null}):null
     const maxTransparency=Number.isFinite(ground?.maxTransparency)?clamp(ground.maxTransparency!,0,0.8):0.8
     if(ground)ground.maxTransparency=maxTransparency
-    const fadeDegrees=clamp(ground?.fadeDegrees??0,0,90)
+    const fadeDegrees=clamp(ground?.fadeDegrees??40,0,90)
     const equidistant=(config.view.projection??='fixed')==='fixed'
     let skyLight=clamp(Number(dimmer.value)/100,0,1)
     dimmer.oninput=()=>{
@@ -501,22 +501,26 @@ async function start() {
         const project=screenProject(view,0,fov,w,h,equidistant)
         const scene=landscape(view,fov,w,h,equidistant)
         const sun=directions.get('Sun')??solarDirections(site,clock.now()).get('Sun')!
-        const blackSky=view.alt<0&&ground?.blackBelowHorizon!==false
-        const daylight=!blackSky&&enabled('atmosphere')?clamp((sun.alt+12)/18,0,1):0
-        const canvasSky=blackSky||colorful||!!galaxy||equidistant||!engine||skyLight<1
+        const t=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0
+        const fade=t*t*(3-2*t)
+        const darken=ground?.blackBelowHorizon!==false
+        const skyOpacity=darken?1-fade:1
+        const groundOpacity=enabled('ground')?1-(darken?1:maxTransparency)*fade:0
+        const daylight=enabled('atmosphere')?clamp((sun.alt+12)/18,0,1)*skyOpacity:0
+        const canvasSky=skyOpacity<1||colorful||!!galaxy||equidistant||!engine||skyLight<1
         if(engine)sky.style.opacity=canvasSky?'0':'1'
         if(canvasSky){
             if(skyField.width!==overlay.width||skyField.height!==overlay.height){skyField.width=overlay.width;skyField.height=overlay.height}
             background.setTransform(dpr,0,0,dpr,0,0)
-            if(blackSky){background.fillStyle='#000';background.fillRect(0,0,w,h)}
+            if(skyOpacity===0){background.fillStyle='#000';background.fillRect(0,0,w,h)}
             else if(enabled('atmosphere'))scene.atmosphere(background,sun)
             else {background.fillStyle='#020508';background.fillRect(0,0,w,h)}
-            if(skyLight<1){
-                background.fillStyle='rgba(0,0,0,'+(1-skyLight)+')'
+            if(skyOpacity>0&&skyLight*skyOpacity<1){
+                background.fillStyle='rgba(0,0,0,'+(1-skyLight*skyOpacity)+')'
                 background.fillRect(0,0,w,h)
             }
         }
-        if(!blackSky)galaxy?.(background,frameAt,scene.ray,w,h,(.72+.28*skyLight)*(1-.68*daylight*skyLight))
+        if(skyOpacity>0)galaxy?.(background,frameAt,scene.ray,w,h,skyOpacity*(.72+.28*skyLight)*(1-.68*daylight*skyLight))
         const focusPoint=details?.current&&selected?directions.get(selected[0])!:view
         const center=centerArt||centerLines?regions.at(focusPoint,frameAt):undefined
         const only=centerArt?center:undefined
@@ -547,8 +551,6 @@ async function start() {
         pen.globalAlpha=layers.opacity('boundaries',boundaries)
         if(pen.globalAlpha)regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov)
         pen.globalAlpha=1
-        const fade=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0
-        const groundOpacity=!blackSky&&enabled('ground')?1-maxTransparency*fade*fade*(3-2*fade):0
         const occupied:LabelBox[]=[]
         const points=new Map<string,ReturnType<typeof project>>()
         for(const s of plotted){

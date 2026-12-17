@@ -229,11 +229,11 @@ description = "地景选择器，布局 ID 为 terrain，选项写入 features.g
 [features.ground]
 enabled = true
 terrain = "yangtze"
-# 视野中心低于 0° 时隐藏地景、大气和银河，保留黑底星图。设为 false 恢复下方的地景渐隐。
+# 视野中心从 0° 降至 -fadeDegrees 时，地景、大气和银河逐渐淡出，留下黑底星图。设为 false 仅淡化地景。
 blackBelowHorizon = true
 fadeDegrees = 40
 maxTransparency = 0.8
-description = "terrain 可选 yangtze（长江暮色，江面朝正南，贴图 terrain/yangtze.webp）、cabin（草原木屋，朝南偏西）或 prairie（纯草原）。旧版地景自动切换为 cabin。关闭 blackBelowHorizon 时，视野中心低于地平线后地表逐渐透明。maxTransparency 为透明度上限（0–0.8，0.8 保留 20% 地景）。fadeDegrees 为达到上限所需的俯角（1–90 度），设为 0 保持遮挡。"
+description = "terrain 可选 yangtze（长江暮色，江面朝正南，贴图 terrain/yangtze.webp）、cabin（草原木屋，朝南偏西）或 prairie（纯草原）。旧版地景自动切换为 cabin。fadeDegrees 为完成渐变所需的俯角（1–90 度），设为 0 停用渐变并保留地景。仅在 blackBelowHorizon 关闭时使用 maxTransparency 限制地景透明度（0–0.8，0.8 保留 20% 地景）。"
 
 [features.directions]
 enabled = true
