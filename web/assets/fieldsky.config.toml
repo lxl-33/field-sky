@@ -4,7 +4,7 @@ language = "auto"
 rememberPreferences = true
 glassOpacity = 0.68
 glassBlurPx = 12
-artOpacity = 0.35
+artOpacity = 0.24
 
 [guide]
 purpose = "功能、布局和默认值由本文件定义。调试版可通过 ./dev config get 或 ./dev config put 读取或替换，无需重建。"
@@ -138,6 +138,9 @@ initial = false
 description = "红光模式"
 
 [features.constellations]
+# 0–1，starEmphasis 控制插画或连线星点的提亮程度，lineOpacity 控制居中连线不透明度，全图连线取其 65%。
+starEmphasis = 0.9
+lineOpacity = 0.32
 enabled = true
 fadeMs = 550
 description = "fadeMs 为星座插画、名称、全图连线和边界淡入淡出毫秒数（0–3000，0 关闭）。星座子菜单，布局 ID 为 constellations。全部插画和居中插画互斥。"

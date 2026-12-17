@@ -5,6 +5,7 @@ import {importPreferences} from './preferences.js'
 import {configureMenuIcons} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,loadConfig,rangeInput} from './config.js'
+import {starStyle} from './star-style.js'
 import {lineReveal} from './line-reveal.js'
 import {transitions} from './fade.js'
 import {loadPlates} from './plates.js'
@@ -91,15 +92,19 @@ async function start() {
     const objects=[...planets,...catalog.stars]
     const contrast=clamp(config.magnitude.contrast??1.4,.5,2)
     config.magnitude.contrast=contrast
-    // Compress the magnitude scale for display, preserving differences within each magnitude.
-    const starStyles=new Map(catalog.stars.map(star=>{
-        const magnitude=star[3]
-        const intensity=10**(-.1*contrast*magnitude)
-        const radius=clamp(.55+1.85*intensity,.65,4)
-        const glow=clamp((1.6-magnitude)/3,0,1)
-        const color='rgba(240,247,255,'+clamp(intensity,.21,1)+')'
-        return [star,{radius,glow,color}] as const
-    }))
+    const options=config.features.constellations
+    const emphasis=clamp(options?.starEmphasis??.9,0,1)
+    const lineOpacity=clamp(options?.lineOpacity??.32,0,1)
+    const starStyles=new Map(catalog.stars.map(star=>[star,starStyle(star[3],contrast)] as const))
+    const artGroups=new Map<string,string[]>()
+    for(const [id,[start,count]] of Object.entries(catalog.groups)){
+        for(const hip of new Set(catalog.lines.slice(start,start+count).flat())){
+            const key='HIP '+hip
+            const groups=artGroups.get(key)??[]
+            groups.push(id)
+            artGroups.set(key,groups)
+        }
+    }
     let site:Site={lat:0,lon:0}, view:Direction={az:wrap(config.view.azimuth),alt:clamp(config.view.altitude,-90,90)}, fov=clamp(config.view.fov,config.view.minFov,config.view.maxFov)
     let selected:Star|undefined, following=false, centerLines=initial('centerLines'), lines=initial('lines')&&!centerLines, dirty=true, lastTime=0
     const ground=config.features.ground
@@ -495,14 +500,44 @@ async function start() {
         const occupied:LabelBox[]=[]
         const points=new Map<string,ReturnType<typeof project>>()
         for(const s of plotted){
-            const direction=directions.get(s[0])!
-            pen.globalAlpha=s[0]==='Sun'?.35+.65*skyLight:s[0]==='Moon'?1:(1-daylight*skyLight)**2
-            if(s[3]>limit&&constellationStars.has(s[0]))pen.globalAlpha*=lineAlpha
-            const p=project(direction)
+            const p=project(directions.get(s[0])!)
             if(p.depth<=0||p.x< -50||p.x>w+50||p.y< -50||p.y>h+50)continue
             points.set(s[0],p)
-            if(canvasSky){
-                const style=starStyles.get(s)
+        }
+        // Draw the trace first so a star's core always covers the join.
+        pen.save()
+        pen.strokeStyle='#91bdcd'
+        pen.lineWidth=centerLines?1:.85
+        pen.beginPath()
+        pen.globalAlpha=lineAlpha*lineOpacity*(centerLines?1:.65)
+        if(pen.globalAlpha)for(let i=0;i<segments.progress;i++){
+            const t=Math.min(1,segments.progress-i)
+            for(const [a,b] of segments.layers[i]){
+                const u=points.get('HIP '+a),v=points.get('HIP '+b)
+                if(u&&v&&(!equidistant||Math.hypot(u.x-v.x,u.y-v.y)<Math.min(w,h)*180/fov)){
+                    pen.moveTo(u.x,u.y)
+                    pen.lineTo(u.x+(v.x-u.x)*t,u.y+(v.y-u.y)*t)
+                }
+            }
+        }
+        pen.stroke()
+        pen.restore()
+        for(const s of plotted){
+            const p=points.get(s[0])
+            if(!p)continue
+            let strength=0
+            if(emphasis&&constellationStars.has(s[0])){
+                if(lineAlpha&&(focusedStars??constellationStars).has(s[0]))strength=lineAlpha
+                if(weights.size&&s[3]<=limit)for(const id of artGroups.get(s[0])??[]){
+                    strength=Math.max(strength,weights.get(id)??0)
+                }
+            }
+            const boost=emphasis*strength
+            const light=s[0]==='Sun'?.35+.65*skyLight:s[0]==='Moon'?1:(1-daylight*skyLight)**2
+            pen.globalAlpha=Math.max(light,boost)
+            if(s[3]>limit&&constellationStars.has(s[0]))pen.globalAlpha*=lineAlpha
+            if(canvasSky||boost>0){
+                const style=boost?starStyle(s[3],contrast,boost):starStyles.get(s)
                 if(style?.glow){
                     const outer=style.radius*4
                     const halo=pen.createRadialGradient(p.x,p.y,0,p.x,p.y,outer)
@@ -512,7 +547,7 @@ async function start() {
                     pen.fillStyle=halo
                     pen.fillRect(p.x-outer,p.y-outer,outer*2,outer*2)
                 }
-                pen.fillStyle=style?.color??'#cabd9e'
+                pen.fillStyle=style?'rgba(240,247,255,'+style.alpha+')':'#cabd9e'
                 pen.beginPath()
                 pen.arc(p.x,p.y,style?.radius??Math.max(.65,2.7-s[3]*.33),0,2*Math.PI)
                 pen.fill()
@@ -529,23 +564,6 @@ async function start() {
             }
         }
         pen.globalAlpha=1
-        pen.save()
-        pen.strokeStyle=centerLines?'rgba(133,222,244,.85)':'rgba(76,123,137,.36)'
-        pen.lineWidth=centerLines?1.6:1
-        pen.beginPath()
-        pen.globalAlpha=lineAlpha
-        if(pen.globalAlpha)for(let i=0;i<segments.progress;i++){
-            const t=Math.min(1,segments.progress-i)
-            for(const [a,b] of segments.layers[i]){
-                const u=points.get('HIP '+a),v=points.get('HIP '+b)
-                if(u&&v&&(!equidistant||Math.hypot(u.x-v.x,u.y-v.y)<Math.min(w,h)*180/fov)){
-                    pen.moveTo(u.x,u.y)
-                    pen.lineTo(u.x+(v.x-u.x)*t,u.y+(v.y-u.y)*t)
-                }
-            }
-        }
-        pen.stroke()
-        pen.restore()
         regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity)
         if(layers.active())dirty=true
         if(drawGround&&groundOpacity>0){
