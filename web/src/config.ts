@@ -16,7 +16,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&{file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&{file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export async function loadConfig():Promise<Config>{
     const defaults=await (await fetch('fieldsky.config.toml')).text()

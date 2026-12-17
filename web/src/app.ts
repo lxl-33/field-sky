@@ -458,20 +458,22 @@ async function start() {
         const project=screenProject(view,0,fov,w,h,equidistant)
         const scene=landscape(view,fov,w,h,equidistant)
         const sun=directions.get('Sun')??solarDirections(site,clock.now()).get('Sun')!
-        const daylight=enabled('atmosphere')?clamp((sun.alt+12)/18,0,1):0
-        const canvasSky=colorful||!!galaxy||equidistant||!engine||skyLight<1
+        const blackSky=view.alt<0&&ground?.blackBelowHorizon!==false
+        const daylight=!blackSky&&enabled('atmosphere')?clamp((sun.alt+12)/18,0,1):0
+        const canvasSky=blackSky||colorful||!!galaxy||equidistant||!engine||skyLight<1
         if(engine)sky.style.opacity=canvasSky?'0':'1'
         if(canvasSky){
             if(skyField.width!==overlay.width||skyField.height!==overlay.height){skyField.width=overlay.width;skyField.height=overlay.height}
             background.setTransform(dpr,0,0,dpr,0,0)
-            if(enabled('atmosphere'))scene.atmosphere(background,sun)
+            if(blackSky){background.fillStyle='#000';background.fillRect(0,0,w,h)}
+            else if(enabled('atmosphere'))scene.atmosphere(background,sun)
             else {background.fillStyle='#020508';background.fillRect(0,0,w,h)}
             if(skyLight<1){
                 background.fillStyle='rgba(0,0,0,'+(1-skyLight)+')'
                 background.fillRect(0,0,w,h)
             }
         }
-        galaxy?.(background,frameAt,scene.ray,w,h,(.72+.28*skyLight)*(1-.68*daylight*skyLight))
+        if(!blackSky)galaxy?.(background,frameAt,scene.ray,w,h,(.72+.28*skyLight)*(1-.68*daylight*skyLight))
         const center=centerArt||centerLines?regions.at(view,frameAt):undefined
         const only=centerArt?center:undefined
         layers.begin(now)
@@ -502,7 +504,7 @@ async function start() {
         if(pen.globalAlpha)regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov)
         pen.globalAlpha=1
         const fade=fadeDegrees>0?clamp(-view.alt/fadeDegrees,0,1):0
-        const groundOpacity=enabled('ground')?1-maxTransparency*fade*fade*(3-2*fade):0
+        const groundOpacity=!blackSky&&enabled('ground')?1-maxTransparency*fade*fade*(3-2*fade):0
         const occupied:LabelBox[]=[]
         const points=new Map<string,ReturnType<typeof project>>()
         for(const s of plotted){
