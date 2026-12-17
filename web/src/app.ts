@@ -5,6 +5,7 @@ import {importPreferences} from './preferences.js'
 import {configureMenuIcons} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,loadConfig,rangeInput} from './config.js'
+import {lineReveal} from './line-reveal.js'
 import {transitions} from './fade.js'
 import {loadPlates} from './plates.js'
 import {artLayer,Figure} from './art.js'
@@ -100,7 +101,7 @@ async function start() {
         return [star,{radius,glow,color}] as const
     }))
     let site:Site={lat:0,lon:0}, view:Direction={az:wrap(config.view.azimuth),alt:clamp(config.view.altitude,-90,90)}, fov=clamp(config.view.fov,config.view.minFov,config.view.maxFov)
-    let selected:Star|undefined, following=false, lines=initial('lines'), dirty=true, lastTime=0
+    let selected:Star|undefined, following=false, centerLines=initial('centerLines'), lines=initial('lines')&&!centerLines, dirty=true, lastTime=0
     const ground=config.features.ground
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
     if(ground&&ground.terrain!=='prairie')ground.terrain='cabin'
@@ -127,8 +128,9 @@ async function start() {
         limitPanel.hidden=!limitPanel.hidden
         toggle.setAttribute('aria-expanded',String(!limitPanel.hidden))
     }
-    let lineStars=lines
-    const visible=(s:Star)=>s[3]<=limit || (lineStars && constellationStars.has(s[0]))
+    let lineStars=lines||centerLines
+    let focusedStars:Set<string>|undefined
+    const visible=(s:Star)=>s[3]<=limit || (lineStars && (focusedStars??constellationStars).has(s[0]))
     let plotted:Star[]=[]
     function updateVisibility(){
         plotted=objects.filter(visible)
@@ -244,8 +246,6 @@ async function start() {
     }
     night(initial('night'))
     el('night').onclick=()=>night(!document.body.classList.contains('night'))
-    el('lines').setAttribute('aria-pressed',String(lines))
-    el('lines').onclick=()=>{lines=!lines;el('lines').setAttribute('aria-pressed',String(lines));dirty=true}
     applyLayout(config,p=>{
         if([p.azimuth,p.altitude].some(Number.isFinite))track(false)
         if(Number.isFinite(p.azimuth))view.az=wrap(p.azimuth!)
@@ -279,12 +279,16 @@ async function start() {
     let constellationNames=initial('constellationNames')
     let boundaries=initial('boundaries')
     function reflectLayers(){
+        el('lines').setAttribute('aria-pressed',String(lines))
+        el('centerLines').setAttribute('aria-pressed',String(centerLines))
         el('art').setAttribute('aria-pressed',String(art))
         el('centerArt').setAttribute('aria-pressed',String(centerArt))
         el('constellationNames').setAttribute('aria-pressed',String(constellationNames))
         el('boundaries').setAttribute('aria-pressed',String(boundaries))
         dirty=true
     }
+    el('lines').onclick=()=>{lines=!lines;centerLines=false;reflectLayers()}
+    el('centerLines').onclick=()=>{centerLines=!centerLines;lines=false;reflectLayers()}
     el('art').onclick=()=>{art=!art;centerArt=false;reflectLayers()}
     el('centerArt').onclick=()=>{centerArt=!centerArt;art=false;reflectLayers()}
     el('constellationNames').onclick=()=>{constellationNames=!constellationNames;reflectLayers()}
@@ -293,7 +297,7 @@ async function start() {
     const entry=el('constellations')
     const panel=el('constellation-panel')
     entry.after(panel)
-    for(const id of ['lines','constellationNames','art','centerArt','boundaries'])
+    for(const id of ['lines','centerLines','constellationNames','art','centerArt','boundaries'])
         el(id).hidden=!enabled(id)||(id==='centerArt'&&!enabled('art'))
     function showLayers(open:boolean){
         panel.hidden=!open
@@ -379,7 +383,7 @@ async function start() {
     el('verse-apply').addEventListener('click',flushState)
     function flushState(){
         if(!config.rememberPreferences&&!migrating)return
-        const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,
+        const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,centerLines,
             constellationArt:art,centerArt,boundaries,constellationNames,night:document.body.classList.contains('night'),
             limitingMagnitude:limit,skyBrightness:Number(dimmer.value),offsetMinutes:clock.offset(),
             selected:selected?.[0]??'',query:field('query').value,
@@ -402,6 +406,9 @@ async function start() {
     document.addEventListener('visibilitychange',flushState)
     const fadeMs=config.features.constellations?.fadeMs
     const layers=transitions(Number.isFinite(fadeMs)?clamp(fadeMs!,0,3000):550)
+    const reveal=lineReveal(catalog,config.features.centerLines?.stepMs)
+    let focus:string|undefined
+    let segments=reveal(undefined,0)
     const artIds=new Set([...plates.ids,...figures.map(f=>f.id)])
     const weights=new Map<string,number>()
     let frameAt=localFrame(site,clock.now())
@@ -453,12 +460,22 @@ async function start() {
                 background.fillRect(0,0,w,h)
             }
         }
-        const only=centerArt?regions.at(view,frameAt):undefined
+        const center=centerArt||centerLines?regions.at(view,frameAt):undefined
+        const only=centerArt?center:undefined
         layers.begin(now)
-        const lineAlpha=layers.opacity('lines',lines)
-        if(lineStars!==(lines||lineAlpha>0)){
-            lineStars=!lineStars
-            updateVisibility()
+        const showLines=lines||centerLines&&!!center
+        const lineAlpha=layers.opacity('lines',showLines)
+        // Freeze the current segment while fading out, never expose the full catalog.
+        if(showLines||!lineAlpha){
+            const next=centerLines?center:undefined
+            segments=reveal(next,now)
+            if(segments.active)dirty=true
+            if(focus!==next||lineStars!==showLines){
+                focus=next
+                focusedStars=segments.stars
+                lineStars=showLines
+                updateVisibility()
+            }
         }
         weights.clear()
         for(const id of artIds){
@@ -511,9 +528,14 @@ async function start() {
         pen.globalAlpha=1
         pen.strokeStyle='rgba(76,123,137,.36)';pen.beginPath()
         pen.globalAlpha=lineAlpha
-        if(pen.globalAlpha)for(const [a,b] of catalog.lines){
+        if(pen.globalAlpha)for(let i=segments.start;i<segments.end;i++){
+            const [a,b]=catalog.lines[i]
             const u=points.get('HIP '+a),v=points.get('HIP '+b)
-            if(u&&v&&(!equidistant||Math.hypot(u.x-v.x,u.y-v.y)<Math.min(w,h)*180/fov)){pen.moveTo(u.x,u.y);pen.lineTo(v.x,v.y)}
+            if(u&&v&&(!equidistant||Math.hypot(u.x-v.x,u.y-v.y)<Math.min(w,h)*180/fov)){
+                const t=i===segments.end-1?segments.fraction:1
+                pen.moveTo(u.x,u.y)
+                pen.lineTo(u.x+(v.x-u.x)*t,u.y+(v.y-u.y)*t)
+            }
         }
         pen.stroke()
         pen.globalAlpha=1

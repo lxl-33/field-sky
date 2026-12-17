@@ -16,7 +16,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&{initial?:boolean,fadeMs?:number,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&{initial?:boolean,stepMs?:number,fadeMs?:number,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export async function loadConfig():Promise<Config>{
     const defaults=await (await fetch('fieldsky.config.toml')).text()
@@ -27,6 +27,8 @@ export async function loadConfig():Promise<Config>{
         c.features.weather={enabled:true,maxCloud:40,maxRain:20,sunBelow:12}
         c.layout.top.splice(c.layout.top.indexOf('search')+1,0,'weather')
     }
+    // Keep the previous all-lines preference when upgrading a saved configuration.
+    if(c.features.lines?.enabled)c.features.centerLines??={enabled:true,initial:false,stepMs:140}
     c.observer??=null
     for(const entry of Object.values(c.theme.entries))entry.manifest??=null
     if(![1,2].includes(c.version) || !['preview','stellarium'].includes(c.engine))throw Error('fieldsky.config.toml: version / engine')

@@ -1,6 +1,7 @@
 import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export async function loadConfig() {
+    var _a;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -12,6 +13,9 @@ export async function loadConfig() {
         c.features.weather = { enabled: true, maxCloud: 40, maxRain: 20, sunBelow: 12 };
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
     }
+    // Keep the previous all-lines preference when upgrading a saved configuration.
+    if (c.features.lines?.enabled)
+        (_a = c.features).centerLines ?? (_a.centerLines = { enabled: true, initial: false, stepMs: 140 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);

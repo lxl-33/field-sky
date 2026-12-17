@@ -11,7 +11,7 @@ if(update!==undefined){
 }else{
     const s={version:1,...c.state,...Object.fromEntries(['azimuth','altitude','fov'].map(k=>[k,c.view[k]])),
         skyBrightness:c.brightness.value,limitingMagnitude:c.magnitude.value,observer:c.observer,
-        lines:c.features.lines?.initial,night:c.features.night?.initial,constellationArt:c.features.art?.initial}
+        lines:c.features.lines?.initial,centerLines:c.features.centerLines?.initial,night:c.features.night?.initial,constellationArt:c.features.art?.initial}
     for(const id of ['tools','graphics']){
         const icon=c.layout.icons?.[id]
         if(Number.isFinite(icon?.xPercent)&&Number.isFinite(icon?.yPercent))

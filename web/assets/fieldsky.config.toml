@@ -155,8 +155,14 @@ description = "按 Roman VI/42 星区数据绘制星座边界。"
 
 [features.lines]
 enabled = true
+initial = false
+description = "显示所有星座线，与居中星座线互斥。"
+
+[features.centerLines]
+enabled = true
 initial = true
-description = "星座连线"
+stepMs = 140
+description = "仅绘制画面中心所在星座的连线，切换星座后从头逐段绘制。stepMs 为每段耗时（0–3000 毫秒，0 为立即显示）。"
 
 [features.art]
 enabled = true

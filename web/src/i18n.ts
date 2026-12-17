@@ -4,7 +4,7 @@ const english = {
     terrain:'Landscape', cabin:'Prairie cabin', prairie:'Open prairie', terrainError:'Could not load landscape', starVerse:'Star verse',customVerse:'Custom',verseCount:'{count} selected',verseHint:'Choose one or more styles. A style is picked at random each time.',applyVerse:'Apply and preview',chinesePoets:'Chinese poets',foreignPoets:'Non-Chinese poets',weather:'Weather',refresh:'Refresh',tools:'Tools', graphics:'Graphics settings', constellations:'Constellations', back:'Back', centerArt:'Centered constellation art', constellationNames:'Constellation names', boundaries:'Constellation boundaries', art:'All constellation art', time:'Observing time', localTime:'Local date and time', scrub:'Timeline', earlier:'{hours} hours ago', present:'Now', later:'In {hours} hours', live:'Back to now',
     limit: 'Faintest visible magnitude', fewer: 'brightest only', more: 'all catalog stars', filtered: 'Hidden by star filter', brightness: 'Sky brightness', appName: 'Star Seeker', sky: 'Live sky map', place: 'Observing site',
     close:'Close', search: 'Search objects', placeholder: 'Search by name or HIP number',
-    freeView: 'Explore the sky', follow: 'Follow phone', night: 'Red light', lines: 'Star lines',
+    freeView: 'Explore the sky', follow: 'Follow phone', night: 'Red light', lines: 'All constellation lines', centerLines: 'Centered constellation lines',
     lat: 'Latitude (north is positive)', lon: 'Longitude (east is positive)',
     gps: 'Use GPS', useSite: 'Use this location', manual: 'Enter your coordinates manually.',
     gpsTimeout: 'GPS timed out. Enter your coordinates manually.',
@@ -20,7 +20,7 @@ export type MessageKey = keyof Messages
 const chinese: Messages = {
     terrain:'地景', cabin:'草原木屋', prairie:'纯草原', terrainError:'地景加载失败', starVerse:'星语',customVerse:'自定义',verseCount:'已选 {count} 种',verseHint:'可多选，每次随机显示一种风格的星语。',applyVerse:'确定并预览',chinesePoets:'中国诗人',foreignPoets:'外国诗人',weather:'天气',refresh:'刷新',tools:'工具', graphics:'图形设置', constellations:'星座', back:'返回', centerArt:'居中星座插画', constellationNames:'星座名称', boundaries:'星座边界', art:'所有星座插画',time:'观测时间',localTime:'本地日期和时间',scrub:'时间轴',earlier:'{hours} 小时前',present:'现在',later:'{hours} 小时后',live:'回到现在',
     limit: '最暗可见星等', fewer: '仅最亮恒星', more: '全部恒星', filtered: '已被星等设置隐藏', brightness: '天空亮度', appName: '寻星', sky: '实时星图', place: '观测地点', close:'关闭', search: '搜索天体', placeholder: '搜索天体名称或 HIP 编号',
-    freeView: '自由观测', follow: '举机跟随', night: '红光', lines: '星座线', lat: '纬度（北纬为正）', lon: '经度（东经为正）',
+    freeView: '自由观测', follow: '举机跟随', night: '红光', lines: '所有星座线', centerLines: '居中星座线', lat: '纬度（北纬为正）', lon: '经度（东经为正）',
     gps: '卫星定位', useSite: '使用此地点', manual: '请手动输入经纬度。', gpsTimeout: '卫星定位超时，请手动输入地点。',
     gpsUnavailable: '卫星定位不可用，请手动输入地点。', gpsWaiting: '正在获取卫星定位…', gpsPermission: '请手动输入地点，或授予精确位置权限。',
     gpsOff: '卫星定位已关闭。', noSensor: '方向传感器不可用，请拖动星图。', drag: '当前设备可拖动星图找星。',
