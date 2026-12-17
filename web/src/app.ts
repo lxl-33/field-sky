@@ -20,6 +20,7 @@ import {speedPicker} from './speed.js'
 import {maxRate,observationClock} from './clock.js'
 import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,search,validSite,wrap} from './sky.js'
 import {loadEngine,solarNames} from './engine.js'
+import {discRadius,drawDisc,moonLight} from './discs.js'
 import {solarDirections} from './solar.js'
 import {language, MessageKey} from './i18n.js'
 declare global {interface Window {FieldSky?:{configure(settings:string):void;readState():string;writeConfig(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
@@ -144,8 +145,10 @@ async function start() {
     let focusedStars:Set<string>|undefined
     const visible=(s:Star)=>s[3]<=limit || (lineStars && (focusedStars??constellationStars).has(s[0]))
     let plotted:Star[]=[]
+    const layer=(id:string)=>id==='Moon'?2:id==='Sun'?1:0
     function updateVisibility(){
-        plotted=objects.filter(visible)
+        // Paint the opaque discs over the star field, with the Moon nearest.
+        plotted=objects.filter(visible).sort((a,b)=>layer(a[0])-layer(b[0]))
         engine?.limitMagnitude(limit,lineStars)
         dirty=true
     }
@@ -619,10 +622,12 @@ async function start() {
         if(pen.globalAlpha)regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov)
         pen.globalAlpha=1
         const occupied:LabelBox[]=[]
+        const radius=(id:string)=>discRadius(id,fov,config.view.discScale)
         const points=new Map<string,ReturnType<typeof project>>()
         for(const s of plotted){
             const p=project(directions.get(s[0])!)
-            if(p.depth<=0||p.x< -50||p.x>w+50||p.y< -50||p.y>h+50)continue
+            const margin=layer(s[0])?4*radius(s[0]):50
+            if(p.depth<=0||p.x< -margin||p.x>w+margin||p.y< -margin||p.y>h+margin)continue
             points.set(s[0],p)
         }
         // Draw the trace first so a star's core always covers the join.
@@ -675,7 +680,11 @@ async function start() {
             const light=s[0]==='Sun'?.35+.65*skyLight:s[0]==='Moon'?1:visibility
             pen.globalAlpha=Math.max(light,boost)
             if(s[3]>limit&&constellationStars.has(s[0]))pen.globalAlpha*=lineAlpha
-            if(canvasSky||boost>0){
+            const r=radius(s[0])
+            if(r){
+                const lightDirection=s[0]==='Moon'?moonLight(directions.get('Moon')!,sun,project):undefined
+                drawDisc(pen,p.x,p.y,r,lightDirection)
+            }else if(canvasSky||boost>0){
                 const style=boost?starStyle(s[3],contrast,boost):starStyles.get(s)
                 const rgb=colorful?starColor(s[0]):'240,247,255'
                 if(style?.glow){
@@ -698,22 +707,23 @@ async function start() {
                 pen.fillStyle=colorful&&daylight>.25?'#e2efff':'#82969b'
                 pen.font='12px sans-serif'
                 const name=title(s)
-                if(colorful&&daylight>.25){
+                const labelX=p.x+r+6
+                if(r||colorful&&daylight>.25){
                     pen.save()
                     pen.strokeStyle='rgba(8,28,55,.8)'
                     pen.lineWidth=2.5
-                    pen.strokeText(name,p.x+6,p.y-4)
+                    pen.strokeText(name,labelX,p.y-4)
                     pen.restore()
                 }
-                pen.fillText(name,p.x+6,p.y-4)
+                pen.fillText(name,labelX,p.y-4)
                 const box=hits.get(s[0])
                 if(box){
                     const width=pen.measureText(name).width
-                    box.push({x:p.x+6+width/2,y:p.y-10,width})
+                    box.push({x:labelX+width/2,y:p.y-10,width})
                 }
                 if(constellationNames||centerNames){
                     const width=pen.measureText(name).width
-                    occupied.push({x:p.x+6+width/2,y:p.y-10,width})
+                    occupied.push({x:labelX+width/2,y:p.y-10,width})
                 }
             }
         }
@@ -740,7 +750,7 @@ async function start() {
             pen.globalAlpha=!drawGround||d.alt>=0?1:1-groundOpacity
             const p=project(d);pen.strokeStyle='#c59e61';pen.lineWidth=2
             if(p.depth>0&&p.x>20&&p.x<w-20&&p.y>20&&p.y<h-20){
-                pen.beginPath();pen.arc(p.x,p.y,12,0,Math.PI*2);pen.stroke()
+                pen.beginPath();pen.arc(p.x,p.y,Math.max(12,radius(selected[0])+5),0,Math.PI*2);pen.stroke()
             }else{
                 const angle=Math.abs(p.dx)+Math.abs(p.dy)<1e-7?0:Math.atan2(p.dy,p.dx)
                 const r=Math.min(w*.43/Math.max(.001,Math.abs(Math.cos(angle))),h*.28/Math.max(.001,Math.abs(Math.sin(angle))))
