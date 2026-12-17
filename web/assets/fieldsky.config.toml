@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+readout = "底部默认只保留目标信息。如需方位和高度，在 layout.readout 中加入 coordinates。"
 objectDetails = "点击星座名称、恒星或其名称打开百科，轻点或滑动卡片标题切换高度。catalog 为包内 JSON，以星座缩写或 HIP 编号关联中英文条目。加载失败时保留原有星图和搜索。"
 music = "工具菜单的 music 控制离线循环播放。每次启动默认关闭，退到后台暂停。features.music.file 为包内音频路径，volume 为 0–1。播放失败时关闭并提示。"
 purpose = "功能、布局和默认值由本文件定义。调试版可通过 ./dev config get 或 ./dev config put 读取或替换，无需重建。"
@@ -252,7 +253,7 @@ description = "天体名称标签"
 [layout]
 edgeInsetPx = 28
 top = [ "search", "weather", "time", "location", "follow", "starVerse", "music" ]
-readout = [ "target", "coordinates" ]
+readout = [ "target" ]
 bottom = [ "magnitude", "brightness", "night", "constellations", "terrain" ]
 floating = []
 

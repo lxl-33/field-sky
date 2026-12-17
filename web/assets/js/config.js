@@ -9,6 +9,10 @@ export async function loadConfig() {
         localStorage.setItem('fieldsky.config.source', defaults);
     }
     const c = parse(stored ?? defaults);
+    if (!c.guide?.readout) {
+        c.layout.readout = c.layout.readout.filter(id => id !== 'coordinates');
+        (c.guide ?? (c.guide = {})).readout = 'Add coordinates to layout.readout to show azimuth and altitude.';
+    }
     if (!c.guide?.objectDetails && !c.features.objectDetails) {
         c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
         (c.guide ?? (c.guide = {})).objectDetails = 'features.objectDetails: catalog (assets), openOnSearch, showIllustration, showObservation, showRelated';

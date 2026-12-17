@@ -24,6 +24,10 @@ export async function loadConfig():Promise<Config>{
     const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
     if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
+    if(!c.guide?.readout){
+        c.layout.readout=c.layout.readout.filter(id=>id!=='coordinates')
+        ;(c.guide??={}).readout='Add coordinates to layout.readout to show azimuth and altitude.'
+    }
     if(!c.guide?.objectDetails&&!c.features.objectDetails){
         c.features.objectDetails={enabled:true,catalog:'encyclopedia/index.json'}
         ;(c.guide??={}).objectDetails='features.objectDetails: catalog (assets), openOnSearch, showIllustration, showObservation, showRelated'
