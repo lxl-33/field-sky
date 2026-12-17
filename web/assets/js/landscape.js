@@ -19,6 +19,7 @@ export function landscape(view, fov, w, h, equidistant) {
         return { az: view.az + Math.atan2(right, forward) / rad, alt: Math.atan2(sin + up * cos, Math.hypot(right, forward)) / rad };
     }
     return {
+        ray,
         atmosphere(ctx, sun) {
             const day = clamp((sun.alt + 15) / 25, 0, 1);
             const dusk = clamp(1 - Math.abs(sun.alt + 3) / 13, 0, 1);

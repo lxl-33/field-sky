@@ -1,0 +1,82 @@
+import {Direction,clamp,rad} from './sky.js'
+
+// Periodic longitude keeps the dust lanes continuous across the galactic centre.
+const width=2048, height=320
+function cloudMap(){
+    const map=new Uint8ClampedArray(width*height*4)
+    let seed=728
+    const noise=Float32Array.from({length:65536},()=>{
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0
+        return seed/4294967296-.5
+    })
+    function sample(x:number,y:number,period:number){
+        const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j
+        const a=i&(period-1),b=(i+1)&(period-1)
+        const row=(k:number)=>noise[(a+k*7919)&65535]*(1-u)+noise[(b+k*7919)&65535]*u
+        return row(j)*(1-v)+row(j+1)*v
+    }
+    const bell=(x:number)=>Math.exp(-x*x)
+    for(let x=0;x<width;x++){
+        const l=x/width, core=bell(Math.min(l,1-l)*9)
+        const arm=.68+.32*Math.cos(l*2*Math.PI)
+        for(let y=0;y<height;y++){
+            const b=(y-height/2)*360/width
+            let clouds=0
+            for(let n=32;n<=2048;n*=2)
+                clouds+=sample(l*n,y*n/width,n)*(32/n)**.32
+            const ridge=b+3*sample(l*16,12,16)+clouds*2
+            const dust=bell((ridge-1.3*Math.sin(l*44*Math.PI))/1.7)
+            const veil=bell(b/14)*(.7+.3*clouds)
+            const knots=bell(ridge/6)*(1-.84*dust)*clamp(.65+clouds,.06,2)
+            const gold=core*bell(b/9)*(1-.75*dust)*(.8+.55*clouds)
+            const i=4*(y*width+x)
+            map[i]=arm*(30*veil+63*knots)+95*gold
+            map[i+1]=arm*(44*veil+65*knots)+55*gold
+            map[i+2]=arm*(89*veil+83*knots)+24*gold
+            map[i+3]=255
+        }
+    }
+    return map
+}
+
+type Frame=(ra:number,dec:number)=>Direction
+function vector({az,alt}:Direction){
+    return [Math.sin(az*rad)*Math.cos(alt*rad),Math.cos(az*rad)*Math.cos(alt*rad),Math.sin(alt*rad)]
+}
+export function galacticAxes(frame:Frame){
+    // J2000 directions of the galactic centre, l=90°, and north galactic pole.
+    return [frame(266.405,-28.9362),frame(318.0044,48.3296),frame(192.85948,27.12825)].map(vector)
+}
+export function galaxyLayer(){
+    const map=cloudMap()
+    const buffer=document.createElement('canvas')
+    const paint=buffer.getContext('2d')!
+    let pixels:ImageData
+    return (ctx:CanvasRenderingContext2D,frame:Frame,ray:(x:number,y:number)=>Direction,w:number,h:number,opacity:number)=>{
+        if(!opacity||!w||!h)return
+        const step=Math.max(1.5,Math.sqrt(w*h/140000))
+        const cols=Math.ceil(w/step),rows=Math.ceil(h/step)
+        if(!pixels||cols!==buffer.width||rows!==buffer.height){
+            buffer.width=cols;buffer.height=rows
+            pixels=paint.createImageData(cols,rows)
+        }
+        const [centre,east,pole]=galacticAxes(frame)
+        const data=pixels.data
+        for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+            const [a,b,c]=vector(ray((x+.5)*w/cols,(y+.5)*h/rows))
+            const dot=(axis:number[])=>a*axis[0]+b*axis[1]+c*axis[2]
+            const i=4*(y*cols+x),z=dot(pole)
+            if(Math.abs(z)>.46){data[i+3]=0;continue}
+            const u=Math.round(Math.atan2(dot(east),dot(centre))*width/(2*Math.PI))&(width-1)
+            const v=Math.round(height/2+Math.asin(z)*width/(2*Math.PI))
+            const k=4*(v*width+u)
+            data[i]=map[k];data[i+1]=map[k+1];data[i+2]=map[k+2];data[i+3]=255
+        }
+        paint.putImageData(pixels,0,0)
+        ctx.save()
+        ctx.globalCompositeOperation='lighter'
+        ctx.globalAlpha=opacity
+        ctx.drawImage(buffer,0,0,w,h)
+        ctx.restore()
+    }
+}

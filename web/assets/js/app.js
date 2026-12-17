@@ -1,3 +1,4 @@
+import { galaxyLayer } from "./galaxy.js";
 import { starVerse } from './star-verse.js';
 import { weatherTool } from './weather.js';
 import { constellationMap } from './boundaries.js';
@@ -26,6 +27,7 @@ async function start() {
     var _a, _b, _c;
     const config = await loadConfig();
     const enabled = (id) => config.features[id]?.enabled === true;
+    const galaxy = enabled('milkyWay') ? galaxyLayer() : null;
     const initial = (id) => enabled(id) && config.features[id].initial === true;
     const bridge = window.FieldSky;
     bridge?.configure(JSON.stringify(config.native));
@@ -531,7 +533,7 @@ async function start() {
         const scene = landscape(view, fov, w, h, equidistant);
         const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
         const daylight = enabled('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
-        const canvasSky = equidistant || !engine || skyLight < 1;
+        const canvasSky = !!galaxy || equidistant || !engine || skyLight < 1;
         if (engine)
             sky.style.opacity = canvasSky ? '0' : '1';
         if (canvasSky) {
@@ -551,6 +553,7 @@ async function start() {
                 background.fillRect(0, 0, w, h);
             }
         }
+        galaxy?.(background, frameAt, scene.ray, w, h, (.72 + .28 * skyLight) * (1 - .68 * daylight * skyLight));
         const center = centerArt || centerLines ? regions.at(view, frameAt) : undefined;
         const only = centerArt ? center : undefined;
         layers.begin(now);
