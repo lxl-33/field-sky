@@ -71,7 +71,7 @@ async function start() {
     if (!verse.styles && !verse.style && !config.layout.top.includes('starVerse') && !config.layout.bottom.includes('starVerse') &&
         !config.layout.readout.includes('starVerse') && !config.layout.floating?.some(item => item.id === 'starVerse'))
         config.layout.top.push('starVerse');
-    starVerse(verse, locale.tag, state, msg);
+    await starVerse(verse, locale.tag, state, msg);
     for (const node of Array.from(document.querySelectorAll('[data-text]'))) {
         node.textContent = msg[node.dataset.text];
     }
