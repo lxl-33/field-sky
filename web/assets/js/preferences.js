@@ -26,10 +26,10 @@ export function importPreferences(c, s) {
             c.state[key] = s[key];
     }
     (_a = c.layout).icons ?? (_a.icons = {});
-    for (const id of ['tools', 'graphics']) {
-        const icon = (_b = c.layout.icons)[id] ?? (_b[id] = { visible: true, bottomOffsetPx: id === 'tools' ? 52 : 0 });
+    for (const id of ['tools', 'graphics', 'search', 'follow']) {
         const pos = s[id + '-menu-position'];
         if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
+            const icon = (_b = c.layout.icons)[id] ?? (_b[id] = { visible: true, bottomOffsetPx: { graphics: 0, tools: 52, follow: 104, search: 156 }[id] });
             icon.xPercent = clamp(pos.x, 0, 1) * 100;
             icon.yPercent = clamp(pos.y, 0, 1) * 100;
         }

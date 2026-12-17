@@ -42,6 +42,15 @@ export async function loadConfig():Promise<Config>{
         c.features.weather={enabled:true,maxCloud:40,maxRain:20,sunBelow:12}
         c.layout.top.splice(c.layout.top.indexOf('search')+1,0,'weather')
     }
+    // Move legacy menu entries to independent buttons without resetting
+    // placements chosen by users of the floating layout.
+    const icons=c.layout.icons??={}
+    for(const id of ['search','follow'] as const){
+        if(!icons[id]&&c.layout.top.includes(id)){
+            icons[id]={visible:true,bottomOffsetPx:id==='search'?156:104}
+            c.layout.top=c.layout.top.filter(key=>key!==id)
+        }
+    }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if(c.features.lines?.enabled)c.features.centerLines??={enabled:true,initial:false,stepMs:240}
     c.observer??=null
@@ -95,6 +104,18 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
         controls.set(key,button)
     }
     const used=new Set<string>()
+    for(const id of ['search','follow'] as const){
+        const icon=c.layout.icons?.[id]
+        const button=controls.get(id)
+        if(!icon||!button)continue
+        used.add(id)
+        document.querySelector('main')!.append(button)
+        button.classList.add('shortcut')
+        button.hidden=icon.visible===false
+        button.title=button.textContent!
+        button.setAttribute('aria-label',button.title)
+        if(id==='follow'&&!button.hidden)document.getElementById('view-mode')!.hidden=true
+    }
     for(const slot of ['top','readout','bottom'] as const){
         const host=document.getElementById('slot-'+slot)!
         for(const key of c.layout[slot]){

@@ -20,7 +20,7 @@ opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是�
 preferences = "fieldsky.config.toml 同时保存配置和观测状态。rememberPreferences=true 时，界面操作写回本文件；false 时只读取配置。view、brightness.value、magnitude.value、observer、features 中的 initial 及 state 可直接编辑。./dev config get 导出，./dev config put 从标准输入导入并重启。"
 ai = "AI 接入建议采用自然语言到受限 JSON 动作的流程。模型只负责把用户请求解析为已登记的动作和参数，应用校验动作名、参数、范围及功能开关后调用本地实现；模型不得直接生成或执行 JavaScript、任意代码或 TOML。星群居中示例：解析为 {action=\"centerTarget\", targetId=\"summer_triangle\"}；应用从本地目标目录取得三颗主星的天球坐标，计算中心方向和合适视场角，更新 view，再渲染。未知目标或坐标缺失时应报告无法定位，不猜坐标。API 密钥应留在受控服务端，避免写入 APK、配置文件或日志。先定义协议与离线动作测试，再选模型服务。当前应用尚无 AI 客户端、目标目录或该动作，单改配置不会启用 AI。"
 projection = "view.projection 选 fixed 时使用方位等距投影，天顶可居中，距画面中心的角距离与像素距离成正比；perspective 为透视模式。"
-icons = "layout.icons.tools 和 layout.icons.graphics 分别控制工具和图形设置。visible 控制显示；bottomOffsetPx 指定相对左下角留白向上的像素数。也可同时设置 xPercent 和 yPercent（0–100），表示图标在安全区内可移动距离的百分比。拖动自动写入这两个字段，删除两者恢复左下定位。"
+icons = "layout.icons 下的 tools、graphics、search、follow 分别控制工具、图形设置、搜索和举机跟随。搜索和跟随已有独立图标，无需再放入 top。visible 控制显示；bottomOffsetPx 指定相对左下角留白向上的像素数。也可同时设置 xPercent 和 yPercent（0–100），表示图标在安全区内可移动距离的百分比。拖动自动写入这两个字段，删除两者恢复左下定位。"
 
 
 [interface]
@@ -90,7 +90,7 @@ volume = 0.25
 
 [features.menuDrag]
 enabled = true
-description = "拖动工具或图形设置图标可分别调整位置，轻点展开菜单。rememberPreferences 开启时会恢复上次的位置。"
+description = "工具、图形设置、搜索和举机跟随可独立拖动，轻点执行对应操作。rememberPreferences 开启时会恢复上次的位置。"
 
 [features.starVerse]
 enabled = true
@@ -215,7 +215,7 @@ description = "方位与高度读数"
 
 [features.target]
 enabled = true
-description = "显示选中天体名称和观测模式；启用 follow 后，点击模式可在自由观测与举机跟随之间切换"
+description = "显示选中天体名称。启用独立跟随按钮时，观测模式由按钮高亮表示。"
 
 [features.colorStars]
 enabled = true
@@ -252,10 +252,18 @@ description = "天体名称标签"
 
 [layout]
 edgeInsetPx = 28
-top = [ "search", "weather", "time", "location", "follow", "starVerse", "music" ]
+top = [ "weather", "time", "location", "starVerse", "music" ]
 readout = [ "target" ]
 bottom = [ "magnitude", "brightness", "night", "constellations", "terrain" ]
 floating = []
+
+[layout.icons.search]
+visible = true
+bottomOffsetPx = 156
+
+[layout.icons.follow]
+visible = true
+bottomOffsetPx = 104
 
 [layout.icons.tools]
 visible = true

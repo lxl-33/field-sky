@@ -1,7 +1,7 @@
 import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export async function loadConfig() {
-    var _a;
+    var _a, _b;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -28,9 +28,18 @@ export async function loadConfig() {
         c.features.weather = { enabled: true, maxCloud: 40, maxRain: 20, sunBelow: 12 };
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
     }
+    // Move legacy menu entries to independent buttons without resetting
+    // placements chosen by users of the floating layout.
+    const icons = (_a = c.layout).icons ?? (_a.icons = {});
+    for (const id of ['search', 'follow']) {
+        if (!icons[id] && c.layout.top.includes(id)) {
+            icons[id] = { visible: true, bottomOffsetPx: id === 'search' ? 156 : 104 };
+            c.layout.top = c.layout.top.filter(key => key !== id);
+        }
+    }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_a = c.features).centerLines ?? (_a.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_b = c.features).centerLines ?? (_b.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);
@@ -96,6 +105,20 @@ export function applyLayout(c, activate) {
         controls.set(key, button);
     }
     const used = new Set();
+    for (const id of ['search', 'follow']) {
+        const icon = c.layout.icons?.[id];
+        const button = controls.get(id);
+        if (!icon || !button)
+            continue;
+        used.add(id);
+        document.querySelector('main').append(button);
+        button.classList.add('shortcut');
+        button.hidden = icon.visible === false;
+        button.title = button.textContent;
+        button.setAttribute('aria-label', button.title);
+        if (id === 'follow' && !button.hidden)
+            document.getElementById('view-mode').hidden = true;
+    }
     for (const slot of ['top', 'readout', 'bottom']) {
         const host = document.getElementById('slot-' + slot);
         for (const key of c.layout[slot]) {

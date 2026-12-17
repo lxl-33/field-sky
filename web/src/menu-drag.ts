@@ -6,11 +6,13 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,dragga
     const bounds=document.createElement('div')
     bounds.className='menu-drag-bounds'
     menus[0].parentElement!.append(bounds)
-    for(const menu of menus){
-        const handle=menu.querySelector('summary')!
-        const panel=menu.querySelector<HTMLElement>('.menu-frame')!
-        const id=menu.id==='tools-menu'?'tools':'graphics'
-        const icon=icons[id]??={visible:true,bottomOffsetPx:id==='tools'?52:0}
+    const shortcuts=Array.from(document.querySelectorAll<HTMLButtonElement>('button.shortcut'))
+    for(const menu of [...menus,...shortcuts]){
+        const handle=menu.querySelector('summary')??menu
+        const panel=menu.querySelector<HTMLElement>('.menu-frame')
+        const id=menu.id.replace(/-menu$/,'') as keyof Icons
+        const icon=icons[id]??={visible:true}
+        icon.bottomOffsetPx??={tools:52,graphics:0,follow:104,search:156}[id]
         if(typeof icon.bottomOffsetPx==='number'&&Number.isFinite(icon.bottomOffsetPx)&&!menu.style.top)
             menu.style.setProperty('--icon-offset',icon.bottomOffsetPx+'px')
         let drag:{id:number,x:number,y:number,left:number,top:number,moved:boolean}|undefined
@@ -24,6 +26,7 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,dragga
                 menu.style.top=area.top-bounds.parentElement!.getBoundingClientRect().top+clamp(yPercent,0,100)/100*Math.max(0,area.height-handle.offsetHeight)+'px'
                 menu.style.bottom='auto'
             }
+            if(!panel)return
             const rect=handle.getBoundingClientRect()
             const width=Math.min(330,area.width)
             panel.style.width=width+'px'
@@ -61,8 +64,11 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,dragga
             if(suppressClick)save()
         })
         handle.addEventListener('click',event=>{
-            if(suppressClick&&event.detail>0)event.preventDefault()
+            if(suppressClick&&event.detail>0){
+                event.preventDefault()
+                event.stopImmediatePropagation()
+            }
             suppressClick=false
-        })
+        },true)
     }
 }

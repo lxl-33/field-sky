@@ -44,7 +44,7 @@ input::placeholder{color:#93a4b4;font-size:14px}
 input[type=range]{display:block;accent-color:var(--accent);background:transparent;padding:0;margin:0;border:0;cursor:pointer;touch-action:none}
 label{display:block;color:var(--muted);font-size:13px}
 label input{margin-top:6px;color:#edf5fc}
-.corner summary,.menu-frame,.editor,#view-mode,.positioned-control,.controls>#time-panel{
+.corner summary,.shortcut,.menu-frame,.editor,#view-mode,.positioned-control,.controls>#time-panel{
     border:1px solid var(--rim);background:var(--surface);
     backdrop-filter:blur(var(--glass-blur,12px)) saturate(125%);box-shadow:var(--shadow);
 }
@@ -55,7 +55,14 @@ label input{margin-top:6px;color:#edf5fc}
 .corner[open]{z-index:3}
 .corner summary{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#e1edf7;user-select:none}
 .corner summary svg{width:22px;height:22px;stroke-width:1.65}
-.corner summary.draggable-menu-handle{touch-action:none}
+.shortcut{
+    position:absolute;left:var(--ui-left);bottom:calc(var(--ui-bottom) + var(--icon-offset));
+    z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+    font-size:0;padding:0;user-select:none
+}
+.shortcut[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+#follow.shortcut[aria-pressed=true]::before{background:#10272b}
+.draggable-menu-handle{touch-action:none}
 .corner summary::-webkit-details-marker{display:none}
 .corner summary span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .corner[open] summary{color:var(--accent);border-color:var(--accent);background:#112930}
@@ -245,7 +252,7 @@ label input{margin-top:6px;color:#edf5fc}
 #object-details .guide-toggle[aria-pressed=true]{border-color:var(--guide-color)}
 .guide-toggle[aria-pressed=true]:before{content:'✦'}
 .reading button{width:100%;color:var(--accent);background:var(--tint)}
-main:has(#object-details:not([hidden])) :is(.corner,.controls){visibility:hidden}
+main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibility:hidden}
 @media(max-height:650px){
     #object-details:not([data-level="2"]){max-height:72dvh}
     #object-details header{padding-top:20px;padding-bottom:6px}
