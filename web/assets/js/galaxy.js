@@ -1,6 +1,7 @@
 import { clamp, rad } from './sky.js';
 // Periodic longitude keeps the dust lanes continuous across the galactic centre.
 const width = 2048, height = 320;
+const wrapDelta = (d) => d - width * Math.round(d / width);
 function cloudMap() {
     const map = new Uint8ClampedArray(width * height * 4);
     let seed = 728;
@@ -59,25 +60,57 @@ export function galaxyLayer() {
             buffer.height = rows;
             pixels = paint.createImageData(cols, rows);
         }
-        const [centre, east, pole] = galacticAxes(frame);
+        // Interpolate a small grid in texture space. Only the grid vertices
+        // need spherical projection, including when the view crosses l=0.
+        const axes = galacticAxes(frame);
         const data = pixels.data;
-        for (let y = 0; y < rows; y++)
-            for (let x = 0; x < cols; x++) {
-                const [a, b, c] = vector(ray((x + .5) * w / cols, (y + .5) * h / rows));
+        const stride = Math.max(1, Math.min(8, Math.floor(Math.min(cols, rows) / 40)));
+        const count = Math.ceil(cols / stride) + 1;
+        let top = new Float64Array(count * 2), bottom = new Float64Array(count * 2);
+        function scan(row, y) {
+            for (let i = 0; i < count; i++) {
+                const [a, b, c] = vector(ray((i * stride + .5) * w / cols, (y + .5) * h / rows));
                 const dot = (axis) => a * axis[0] + b * axis[1] + c * axis[2];
-                const i = 4 * (y * cols + x), z = dot(pole);
-                if (Math.abs(z) > .46) {
-                    data[i + 3] = 0;
-                    continue;
-                }
-                const u = Math.round(Math.atan2(dot(east), dot(centre)) * width / (2 * Math.PI)) & (width - 1);
-                const v = Math.round(height / 2 + Math.asin(z) * width / (2 * Math.PI));
-                const k = 4 * (v * width + u);
-                data[i] = map[k];
-                data[i + 1] = map[k + 1];
-                data[i + 2] = map[k + 2];
-                data[i + 3] = 255;
+                row[2 * i] = Math.atan2(dot(axes[1]), dot(axes[0])) * width / (2 * Math.PI);
+                row[2 * i + 1] = height / 2 + Math.asin(clamp(dot(axes[2]), -1, 1)) * width / (2 * Math.PI);
             }
+        }
+        scan(top, 0);
+        data.fill(0);
+        for (let y = 0; y < rows; y++) {
+            if (y % stride === 0) {
+                if (y) {
+                    const swap = top;
+                    top = bottom;
+                    bottom = swap;
+                }
+                scan(bottom, y + stride);
+            }
+            const t = (y % stride) / stride;
+            let u = top[0] + wrapDelta(bottom[0] - top[0]) * t;
+            let v = top[1] + (bottom[1] - top[1]) * t;
+            for (let x = 0, j = 2; x < cols; x += stride, j += 2) {
+                const nextU = top[j] + wrapDelta(bottom[j] - top[j]) * t;
+                const nextV = top[j + 1] + (bottom[j + 1] - top[j + 1]) * t;
+                if (Math.max(v, nextV) >= 0 && Math.min(v, nextV) < height) {
+                    const du = wrapDelta(nextU - u) / stride, dv = (nextV - v) / stride;
+                    const end = Math.min(stride, cols - x);
+                    for (let n = 0; n < end; n++) {
+                        const row = Math.round(v + n * dv);
+                        if (row < 0 || row >= height)
+                            continue;
+                        const k = 4 * (row * width + (Math.round(u + n * du) & (width - 1)));
+                        const i = 4 * (y * cols + x + n);
+                        data[i] = map[k];
+                        data[i + 1] = map[k + 1];
+                        data[i + 2] = map[k + 2];
+                        data[i + 3] = 255;
+                    }
+                }
+                u = nextU;
+                v = nextV;
+            }
+        }
         paint.putImageData(pixels, 0, 0);
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
