@@ -10,7 +10,7 @@ import {configureMenuIcons} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,loadConfig,rangeInput} from './config.js'
 import {starStyle,starColor,starVisibility} from './star-style.js'
-import {lineReveal} from './line-reveal.js'
+import {groupReveal} from './line-reveal.js'
 import {transitions} from './fade.js'
 import {loadPlates} from './plates.js'
 import {artLayer,Figure} from './art.js'
@@ -525,7 +525,8 @@ async function start() {
     const fadeMs=config.features.constellations?.fadeMs
     const layers=transitions(Number.isFinite(fadeMs)?clamp(fadeMs!,0,3000):550)
     const trace=config.features.centerLines
-    const reveal=lineReveal(catalog,trace?.stepMs,trace?.maxDurationMs)
+    const reveal=groupReveal(catalog,trace?.stepMs,trace?.maxDurationMs)
+    const centerRadius=setting(options?.centerRadiusPercent,12,0,30)/100
     let focus:string|undefined
     let hidingAll=false
     const artIds=new Set([...plates.ids,...figures.map(f=>f.id)])
@@ -591,29 +592,30 @@ async function start() {
             }
         }
         if(skyOpacity>0)galaxy?.(background,frameAt,scene.ray,w,h,skyOpacity*(.72+.28*skyLight)*(1-.68*daylight*skyLight))
-        const focusPoint=details?.current&&selected?directions.get(selected[0])!:view
-        const center=centerArt||centerLines||centerNames?regions.at(focusPoint,frameAt):undefined
-        const only=centerArt?center:undefined
+        const target=details?.current&&selected?directions.get(selected[0]):undefined
+        const centers=centerArt||centerLines||centerNames?
+            regions.nearby(target??view,frameAt,scene.ray,w,h,target?0:Math.min(w,h)*centerRadius):undefined
         layers.begin(now)
-        const next=centerLines?center:undefined
+        const next=centerLines?centers:undefined
+        const key=next?[...next].sort().join(','):undefined
         const allAlpha=layers.opacity('lines',lines)
         const suppressAll=centerLines||focus!==undefined
         if(suppressAll)hidingAll=true
         if(lines||!allAlpha)hidingAll=false
         // A centered trace has its own reveal. Never fade a previous group over it.
-        const lineAlpha=centerLines?Number(!!next):hidingAll?0:allAlpha
+        const lineAlpha=centerLines?Number(!!next?.size):hidingAll?0:allAlpha
         const showLines=lines||lineAlpha>0
-        const segments=reveal(next,now)
-        if(segments.active)dirty=true
-        if(focus!==next||lineStars!==showLines){
-            focus=next
-            focusedStars=segments.stars
+        const traces=reveal(next,now)
+        if(traces.some(trace=>trace.active))dirty=true
+        if(focus!==key||lineStars!==showLines){
+            focus=key
+            focusedStars=next?new Set(traces.flatMap(trace=>[...trace.stars!])):undefined
             lineStars=showLines
             updateVisibility()
         }
         weights.clear()
         for(const id of artIds){
-            const alpha=layers.opacity('art:'+id,art||id===only)
+            const alpha=layers.opacity('art:'+id,art||!!(centerArt&&centers?.has(id)))
             if(alpha)weights.set(id,alpha)
         }
         plates.draw(weights,frameAt,project,view,w,h,fov,equidistant)
@@ -636,7 +638,7 @@ async function start() {
         pen.lineWidth=centerLines?1:.85
         pen.beginPath()
         pen.globalAlpha=lineAlpha*lineOpacity*(centerLines?1:.65)
-        if(pen.globalAlpha)for(let i=0;i<segments.progress;i++){
+        if(pen.globalAlpha)for(const segments of traces)for(let i=0;i<segments.progress;i++){
             const t=Math.min(1,segments.progress-i)
             for(const [a,b] of segments.layers[i]){
                 const u=points.get('HIP '+a),v=points.get('HIP '+b)
@@ -729,8 +731,7 @@ async function start() {
         }
         pen.globalAlpha=1
         details?.drawGuide(pen,points)
-        const labelId=centerNames?center:undefined
-        regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity,labelId)
+        regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity,centerNames?centers:undefined)
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directions.get(id)!.alt>=0))hits.set(id,[box])
         if(layers.active())dirty=true

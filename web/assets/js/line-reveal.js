@@ -74,3 +74,23 @@ export function lineReveal(catalog, stepMs = 240, maxDurationMs = 1000) {
         return { ...plan, progress: active ? elapsed * count / duration : count, active };
     };
 }
+// Keep a separate clock for each trace that remains in the center region.
+export function groupReveal(catalog, stepMs, maxDurationMs) {
+    const traces = new Map();
+    const all = lineReveal(catalog)(undefined, 0);
+    return (ids, now) => {
+        for (const id of traces.keys())
+            if (!ids?.has(id))
+                traces.delete(id);
+        if (!ids)
+            return [all];
+        return Array.from(ids, id => {
+            let trace = traces.get(id);
+            if (!trace) {
+                trace = lineReveal(catalog, stepMs, maxDurationMs);
+                traces.set(id, trace);
+            }
+            return trace(id, now);
+        });
+    };
+}

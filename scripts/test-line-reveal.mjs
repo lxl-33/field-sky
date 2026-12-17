@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {lineReveal} from '../web/assets/js/line-reveal.js'
+import {groupReveal,lineReveal} from '../web/assets/js/line-reveal.js'
 import {parse} from '../web/assets/js/vendor/smol-toml/index.js'
 import {importPreferences} from '../web/assets/js/preferences.js'
 
@@ -54,3 +54,13 @@ importPreferences(config,{lines:true,centerLines:false})
 assert.equal(config.features.centerLines.initial,false)
 assert.equal(config.features.lines.initial,true)
 console.log(Object.keys(catalog.groups).length,'constellations,',total,'segments passed')
+
+const groups=groupReveal(catalog,step,cap)
+const pair=new Set(['Ori','Mon'])
+assert.deepEqual(groups(pair,0).map(g=>g.progress),[0,0])
+const triple=groups(new Set(['Mon','Ori','CMi']),cap)
+assert.deepEqual(triple.map(g=>g.active),[false,false,true])
+assert.equal(triple[2].progress,0)
+assert.equal(groups(new Set(['CMi']),cap+50).length,1)
+assert.equal(groups(pair,cap+100)[0].progress,0)
+assert.deepEqual(groups(undefined,cap+200),[all])

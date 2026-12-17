@@ -28,13 +28,11 @@ export async function constellationMap(locale:string){
     }))
     const offsets=new Map<string,number>()
     const boxes=new Map<string,LabelBox>()
-    let centeredLabel:typeof labels[number]|undefined
-    let centerOffset:number|undefined
     function drawNames(ctx:CanvasRenderingContext2D,frame:Frame,project:ReturnType<typeof screenProject>,
-                       w:number,h:number,occupied:LabelBox[],enabled:boolean,opacity:Opacity,centerId?:string){
+                       w:number,h:number,occupied:LabelBox[],enabled:boolean,opacity:Opacity,centers?:ReadonlySet<string>){
         boxes.clear()
-        if(!enabled&&!centerId&&!centeredLabel&&!offsets.size)return
-        const visible=(enabled||offsets.size?labels:[]).map(({id,name,point})=>{
+        if(!enabled&&!centers?.size&&!offsets.size)return
+        const visible=labels.filter(l=>enabled||centers?.has(l.id)||offsets.has(l.id)).map(({id,name,point})=>{
             const p=project(frame(...point))
             return {id,name,...p,distance:Math.hypot(p.x-w/2,p.y-h/2)}
         })
@@ -47,32 +45,17 @@ export async function constellationMap(locale:string){
         ctx.strokeStyle='rgba(4,10,19,.85)'
         ctx.lineJoin='round'
         ctx.lineWidth=3
-        // Keep the chosen offset while the constellation moves across the sky.
-        if(centerId&&centerId!==centeredLabel?.id){
-            centeredLabel=labels.find(label=>label.id===centerId)
-            centerOffset=undefined
-        }
-        const alpha=opacity('center-name',!!centerId)
-        if(centeredLabel&&alpha){
-            const {id,name,point}=centeredLabel
-            const p=project(frame(...point))
-            const width=ctx.measureText(name).width
-            if(p.depth>0&&p.x>=-width/2&&p.x<=w+width/2&&p.y>=-56&&p.y<=h+56){
-                centerOffset??=[0,-22,22,-44,44].find(d=>
-                    !occupied.some(b=>Math.abs(b.y-p.y-d)<20&&Math.abs(b.x-p.x)<(width+b.width)/2+8))??0
-                const y=p.y+centerOffset
-                ctx.globalAlpha=alpha
-                ctx.strokeText(name,p.x,y)
-                ctx.fillText(name,p.x,y)
-                if(centerId&&y>=-12&&y<=h+12)boxes.set(id,{x:p.x,y,width})
-            }
-        }else if(!centerId)centeredLabel=undefined
         for(const p of visible){
-            const previous=offsets.get(p.name)
+            const previous=offsets.get(p.id)
             const width=ctx.measureText(p.name).width
             let chosen:number|undefined
             const inside=p.depth>0&&p.x>=width/2+6&&p.x<=w-width/2-6&&p.y>0&&p.y<h
-            if(enabled&&inside)for(const offset of previous===undefined?[0,20,-20,40,-40]:[previous]){
+            if(centers?.has(p.id)&&p.depth>0){
+                // Retain the offset while panning so each name follows its pattern.
+                chosen=previous??[0,-22,22,-44,44].find(d=>
+                    !occupied.some(b=>Math.abs(b.y-p.y-d)<20&&Math.abs(b.x-p.x)<(width+b.width)/2+8))??0
+                occupied.push({x:p.x,y:p.y+chosen,width})
+            }else if(enabled&&inside)for(const offset of previous===undefined?[0,20,-20,40,-40]:[previous]){
                 const y=p.y+offset
                 if(y<12||y>h-12)continue
                 if(occupied.some(b=>Math.abs(b.y-y)<20&&Math.abs(b.x-p.x)<(width+b.width)/2+8))continue
@@ -80,15 +63,15 @@ export async function constellationMap(locale:string){
                 occupied.push({x:p.x,y,width})
                 break
             }
-            const alpha=opacity('label:'+p.name,chosen!==undefined)
+            const alpha=opacity('label:'+p.id,chosen!==undefined)
             if(chosen===undefined&&!alpha){
-                offsets.delete(p.name)
-                if(enabled&&inside&&previous!==undefined)opacity('label:'+p.name,true)
+                offsets.delete(p.id)
+                if(enabled&&inside&&previous!==undefined)opacity('label:'+p.id,true)
                 continue
             }
             const offset=chosen??previous??0
-            offsets.set(p.name,offset)
-            if(alpha&&p.depth>0&&p.id!==centerId){
+            offsets.set(p.id,offset)
+            if(alpha&&p.depth>0){
                 if(chosen!==undefined)boxes.set(p.id,{x:p.x,y:p.y+offset,width})
                 ctx.globalAlpha=alpha
                 ctx.strokeText(p.name,p.x,p.y+offset)
@@ -102,13 +85,35 @@ export async function constellationMap(locale:string){
         const n=Math.ceil(Math.hypot(c-a,d-b))
         return Array.from({length:n+1},(_,i)=>j2000(a+(c-a)*i/n,b+(d-b)*i/n))
     })
-    function at(view:Direction,frame:Frame){
-        const [x,y,z]=axes.map(axis=>{
-            const p=frame(...axis)
+    function at(view:Direction,basis:Direction[]){
+        const [x,y,z]=basis.map(p=>{
             return Math.cos((view.az-p.az)*rad)*Math.cos(view.alt*rad)*Math.cos(p.alt*rad)+Math.sin(view.alt*rad)*Math.sin(p.alt*rad)
         })
         const ra=wrap(Math.atan2(y,x)/rad),dec=Math.atan2(z,Math.hypot(x,y))/rad
         return data.rows.find(([a,b,d])=>ra>=a&&ra<b&&dec>=d)?.[3]
+    }
+    // Sample concentric rings in screen space, so zoom and projection both
+    // affect the search in exactly the same way as the rendered sky.
+    function nearby(view:Direction,frame:Frame,ray:(x:number,y:number)=>Direction,
+                    w:number,h:number,radius:number){
+        const basis=axes.map(axis=>frame(...axis))
+        const ids=new Set<string>()
+        const primary=at(view,basis)
+        if(primary)ids.add(primary)
+        if(radius<=0)return ids
+        for(const n of [12,24]){
+            const counts=new Map<string,number>()
+            for(let i=0;i<n;i++){
+                const a=2*Math.PI*i/n,r=radius*n/24
+                const id=at(ray(w/2+r*Math.cos(a),h/2+r*Math.sin(a)),basis)
+                if(id&&!ids.has(id))counts.set(id,(counts.get(id)??0)+1)
+            }
+            for(const [id] of [...counts].sort((a,b)=>b[1]-a[1])){
+                ids.add(id)
+                if(ids.size===3)return ids
+            }
+        }
+        return ids
     }
     function draw(ctx:CanvasRenderingContext2D,frame:Frame,project:ReturnType<typeof screenProject>,maxStep:number){
         ctx.save()
@@ -128,5 +133,5 @@ export async function constellationMap(locale:string){
         ctx.stroke()
         ctx.restore()
     }
-    return {at,draw,drawNames,labels,boxes}
+    return {nearby,draw,drawNames,labels,boxes}
 }
