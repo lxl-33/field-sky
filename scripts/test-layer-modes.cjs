@@ -40,6 +40,7 @@ async function test(browser){
     await page.mouse.move(275,240,{steps:5})
     await page.mouse.up()
     await page.waitForTimeout(1200)
+    assert.ok(await page.isChecked('#boundariesOff'))
     const triple=await page.evaluate(()=>window.names)
     assert.deepEqual(triple.map(n=>n.name).sort(),['小犬座','双子座','麒麟座'].sort())
     await page.screenshot({path:'build/layer-neighbors.png'})
@@ -57,13 +58,16 @@ async function test(browser){
     await page.waitForFunction(()=>window.names.length===1&&window.names[0].name==='猎户座')
     // Older installations could show all names without a centerNames section.
     config=config.replace('centerRadiusPercent = 12','centerRadiusPercent = 0')
+        .replace(/\[features.centerBoundaries\][^[]*/, '')
+        .replace(/(\[features.boundaries\][^[]*?initial = )false/,'$1true')
         .replace(/\[features.centerNames\][^[]*/, '')
         .replace(/(\[features.constellationNames\][^[]*?initial = )false/,'$1true')
     await page.reload()
     await page.waitForFunction(()=>window.names?.length>1)
     await page.click('#graphics-menu summary')
     await page.click('#constellations')
-    for(const [all,center] of [['lines','centerLines'],['art','centerArt'],['constellationNames','centerNames']]){
+    assert.ok(await page.isChecked('#boundaries'))
+    for(const [all,center] of [['lines','centerLines'],['art','centerArt'],['constellationNames','centerNames'],['boundaries','centerBoundaries']]){
         for(const id of [all,all+'Off',center]){
             await page.click('#'+id)
             assert.equal(await page.isChecked('#'+id),true)
@@ -86,6 +90,7 @@ async function test(browser){
     await page.reload()
     await page.waitForFunction(()=>window.names?.length===1)
     for(const id of ['centerNames','centerLines','centerArt'])assert.ok(await page.isChecked('#'+id))
+    assert.ok(await page.isChecked('#centerBoundaries'))
     const before=await page.evaluate(()=>window.names[0])
     assert.equal(before.name,'猎户座')
     await page.mouse.move(330,240)

@@ -98,6 +98,7 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
     if(c.features.constellations&&c.features.constellationNames===undefined)
         c.features.constellationNames={enabled:true,initial:true}
     if(c.features.constellationNames?.enabled)c.features.centerNames??={enabled:true,initial:false}
+    if(c.features.boundaries?.enabled)c.features.centerBoundaries??={enabled:true,initial:false}
     const controls=new Map<string,HTMLElement>()
     for(const [key,id] of Object.entries(ids)){
         const node=document.getElementById(id)!

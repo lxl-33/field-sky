@@ -77,7 +77,7 @@ export function rangeInput(input, r, saved) {
     return Number(input.value);
 }
 export function applyLayout(c, activate) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     const ids = { speed: 'speed', search: 'search', weather: 'weather', starVerse: 'verse-control', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night', music: 'music',
         constellations: 'constellations', terrain: 'terrain-control', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
     if (!c.features.constellations && [...c.layout.top, ...c.layout.bottom, ...c.layout.readout, ...(c.layout.floating ?? []).map(item => item.id)].some(id => id === 'lines' || id === 'art')) {
@@ -98,6 +98,8 @@ export function applyLayout(c, activate) {
         c.features.constellationNames = { enabled: true, initial: true };
     if (c.features.constellationNames?.enabled)
         (_c = c.features).centerNames ?? (_c.centerNames = { enabled: true, initial: false });
+    if (c.features.boundaries?.enabled)
+        (_d = c.features).centerBoundaries ?? (_d.centerBoundaries = { enabled: true, initial: false });
     const controls = new Map();
     for (const [key, id] of Object.entries(ids)) {
         const node = document.getElementById(id);

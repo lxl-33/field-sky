@@ -81,16 +81,40 @@ export async function constellationMap(locale:string){
         ctx.restore()
     }
     const data:MapData=await (await fetch('boundaries.json')).json()
-    const paths=data.edges.map(([a,b,c,d])=>{
-        const n=Math.ceil(Math.hypot(c-a,d-b))
-        return Array.from({length:n+1},(_,i)=>j2000(a+(c-a)*i/n,b+(d-b)*i/n))
+    const region=(ra:number,dec:number)=>data.rows.find(([a,b,d])=>ra>=a&&ra<b&&dec>=d)?.[3]
+    // A straight edge can pass several T-junctions. Split it wherever another
+    // edge ends, then look up the two neighbors in the original B1875 frame.
+    const junctions=new Map<number,Set<number>>()
+    const meridians=new Map<number,Set<number>>()
+    for(const [a,b,c,d] of data.edges){
+        const cuts=a===c?junctions:meridians
+        for(const [x,y] of [[a,b],[c,d]]){
+            const key=a===c?y:wrap(x)
+            if(!cuts.has(key))cuts.set(key,new Set())
+            cuts.get(key)!.add(a===c?x:y)
+        }
+    }
+    const paths=data.edges.flatMap(([a,b,c,d])=>{
+        const horizontal=b===d
+        const cuts=horizontal?junctions.get(b):meridians.get(wrap(a))
+        const lo=horizontal?a:b,hi=horizontal?c:d
+        const stops=[lo,...[...cuts??[]].filter(v=>lo<v&&v<hi).sort((x,y)=>x-y),hi]
+        return stops.slice(1).map((end,i)=>{
+            const start=stops[i],mid=(start+end)/2,n=Math.ceil(end-start)
+            const side=(delta:number)=>horizontal?region(mid,b+delta):region(wrap(a+delta),mid)
+            const points=Array.from({length:n+1},(_,j)=>{
+                const v=start+(end-start)*j/n
+                return horizontal?j2000(v,b):j2000(a,v)
+            })
+            return {points,left:side(-1e-6),right:side(1e-6)}
+        })
     })
     function at(view:Direction,basis:Direction[]){
         const [x,y,z]=basis.map(p=>{
             return Math.cos((view.az-p.az)*rad)*Math.cos(view.alt*rad)*Math.cos(p.alt*rad)+Math.sin(view.alt*rad)*Math.sin(p.alt*rad)
         })
         const ra=wrap(Math.atan2(y,x)/rad),dec=Math.atan2(z,Math.hypot(x,y))/rad
-        return data.rows.find(([a,b,d])=>ra>=a&&ra<b&&dec>=d)?.[3]
+        return region(ra,dec)
     }
     // Sample concentric rings in screen space, so zoom and projection both
     // affect the search in exactly the same way as the rendered sky.
@@ -115,22 +139,40 @@ export async function constellationMap(locale:string){
         }
         return ids
     }
-    function draw(ctx:CanvasRenderingContext2D,frame:Frame,project:ReturnType<typeof screenProject>,maxStep:number){
+    function draw(ctx:CanvasRenderingContext2D,frame:Frame,project:ReturnType<typeof screenProject>,
+                  maxStep:number,opacity:Opacity,all:boolean,centers?:ReadonlySet<string>){
+        const weights=new Map<string,number>()
+        for(const {id} of labels){
+            const alpha=opacity('boundary:'+id,all||!!centers?.has(id))
+            if(alpha)weights.set(id,alpha)
+        }
+        if(!weights.size)return
+        const batches=new Map<number,Point[][]>()
+        for(const {points,left,right} of paths){
+            // Shared borders belong to both regions, but are stroked only once.
+            const alpha=Math.max(weights.get(left!)??0,weights.get(right!)??0)
+            if(!alpha)continue
+            if(!batches.has(alpha))batches.set(alpha,[])
+            batches.get(alpha)!.push(points)
+        }
         ctx.save()
         ctx.strokeStyle='rgba(189,164,121,.65)'
         ctx.setLineDash([4,4])
-        ctx.beginPath()
-        for(const path of paths){
-            let previous:ReturnType<typeof project>|undefined
-            for(const point of path){
-                const p=project(frame(...point))
-                if(previous&&previous.depth>0&&p.depth>0&&Math.hypot(p.x-previous.x,p.y-previous.y)<maxStep)
-                    ctx.lineTo(p.x,p.y)
-                else ctx.moveTo(p.x,p.y)
-                previous=p
+        for(const [alpha,batch] of batches){
+            ctx.globalAlpha=alpha
+            ctx.beginPath()
+            for(const path of batch){
+                let previous:ReturnType<typeof project>|undefined
+                for(const point of path){
+                    const p=project(frame(...point))
+                    if(previous&&previous.depth>0&&p.depth>0&&Math.hypot(p.x-previous.x,p.y-previous.y)<maxStep)
+                        ctx.lineTo(p.x,p.y)
+                    else ctx.moveTo(p.x,p.y)
+                    previous=p
+                }
             }
+            ctx.stroke()
         }
-        ctx.stroke()
         ctx.restore()
     }
     return {nearby,draw,drawNames,labels,boxes}

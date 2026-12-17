@@ -303,7 +303,8 @@ async function start() {
     let art=initial('art')&&!centerArt
     let centerNames=initial('centerNames')
     let constellationNames=initial('constellationNames')&&!centerNames
-    let boundaries=initial('boundaries')
+    let centerBoundaries=initial('centerBoundaries')
+    let boundaries=initial('boundaries')&&!centerBoundaries
     function layerMode(label:string,allId:string,centerId:string,all:boolean,center:boolean,
                        change:(all:boolean,center:boolean)=>void){
         const row=el(label).parentElement!
@@ -332,13 +333,8 @@ async function start() {
         (all,center)=>{lines=all;centerLines=center})
     layerMode('art-label','art','centerArt',art,centerArt,
         (all,center)=>{art=all;centerArt=center})
-    el('boundaries').hidden=!enabled('boundaries')
-    el('boundaries').setAttribute('aria-pressed',String(boundaries))
-    el('boundaries').onclick=()=>{
-        boundaries=!boundaries
-        el('boundaries').setAttribute('aria-pressed',String(boundaries))
-        dirty=true
-    }
+    layerMode('boundaries-label','boundaries','centerBoundaries',boundaries,centerBoundaries,
+        (all,center)=>{boundaries=all;centerBoundaries=center})
     const entry=el('constellations')
     const panel=el('constellation-panel')
     entry.after(panel)
@@ -502,7 +498,7 @@ async function start() {
     function flushState(){
         if(!config.rememberPreferences&&!migrating)return
         const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,centerLines,
-            constellationArt:art,centerArt,boundaries,constellationNames,centerNames,night:document.body.classList.contains('night'),
+            constellationArt:art,centerArt,boundaries,centerBoundaries,constellationNames,centerNames,night:document.body.classList.contains('night'),
             limitingMagnitude:limit,skyBrightness:Number(dimmer.value),offsetMinutes:clock.offset(),
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
@@ -593,7 +589,7 @@ async function start() {
         }
         if(skyOpacity>0)galaxy?.(background,frameAt,scene.ray,w,h,skyOpacity*(.72+.28*skyLight)*(1-.68*daylight*skyLight))
         const target=details?.current&&selected?directions.get(selected[0]):undefined
-        const centers=centerArt||centerLines||centerNames?
+        const centers=centerArt||centerLines||centerNames||centerBoundaries?
             regions.nearby(target??view,frameAt,scene.ray,w,h,target?0:Math.min(w,h)*centerRadius):undefined
         layers.begin(now)
         const next=centerLines?centers:undefined
@@ -620,8 +616,7 @@ async function start() {
         }
         plates.draw(weights,frameAt,project,view,w,h,fov,equidistant)
         if(weights.size)drawArt(pen,frameAt,project,view,fov,w,h,equidistant,weights)
-        pen.globalAlpha=layers.opacity('boundaries',boundaries)
-        if(pen.globalAlpha)regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov)
+        regions.draw(pen,frameAt,project,Math.min(w,h)*45/fov,layers.opacity,boundaries,centerBoundaries?centers:undefined)
         pen.globalAlpha=1
         const occupied:LabelBox[]=[]
         const radius=(id:string)=>discRadius(id,fov,config.view.discScale)

@@ -184,7 +184,7 @@ starEmphasis = 0.9
 lineOpacity = 0.32
 enabled = true
 fadeMs = 550
-description = "fadeMs 为星座插画、名称、全图连线和边界淡入淡出毫秒数（0–3000，0 关闭）。星座子菜单，布局 ID 为 constellations。名称、线条、插画各有关闭、居中、全部三档。每组的 initial 均为 false 时关闭，centerNames、centerLines、centerArt 分别控制居中，constellationNames、lines、art 控制全部。居中优先。"
+description = "fadeMs 为星座插画、名称、全图连线和边界淡入淡出毫秒数（0–3000，0 关闭）。星座子菜单，布局 ID 为 constellations。名称、线条、插画、边界各有关闭、居中、全部三档。每组的 initial 均为 false 时关闭，centerNames、centerLines、centerArt、centerBoundaries 分别控制居中，constellationNames、lines、art、boundaries 控制全部。居中优先。"
 
 [features.centerArt]
 enabled = true
@@ -204,7 +204,12 @@ description = "标注视野中心附近的星座，名称随插画和连线一�
 [features.boundaries]
 enabled = true
 initial = false
-description = "按 Roman VI/42 星区数据绘制星座边界。"
+description = "按 Roman VI/42 星区数据绘制全部星座边界。"
+
+[features.centerBoundaries]
+enabled = true
+initial = false
+description = "只显示中心附近最多三个星座的边界，范围由 features.constellations.centerRadiusPercent 控制，查看详情时只显示目标所属星座的边界。"
 
 [features.lines]
 enabled = true
