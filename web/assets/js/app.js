@@ -1,3 +1,4 @@
+import { skyController } from './sky-tools.js';
 import { objectDetails } from './details.js';
 import { musicControl } from './music.js';
 import { galaxyLayer } from "./galaxy.js";
@@ -877,6 +878,32 @@ async function start() {
             pen.lineWidth = 1;
         }
     }
+    if (enabled('skyTools'))
+        Object.assign(window, { fieldSkyTool: skyController({
+                enabled, targets, night, speed: clock.setRate, live: clock.live,
+                state: () => ({
+                    azimuth: view.az, altitude: view.alt, fov, minFov: config.view.minFov, maxFov: config.view.maxFov,
+                    selected: selected?.[0] ?? null, following, night: document.body.classList.contains('night'),
+                    hasSite, time: new Date(clock.now()).toISOString(), rate: clock.rate()
+                }),
+                center: star => {
+                    selectTarget(star, false);
+                    // Resolve against the current simulation time before reporting the new view.
+                    motion = undefined;
+                    draw(performance.now());
+                    const direction = directions.get(star[0]);
+                    if (direction)
+                        view = { ...direction };
+                    dirty = true;
+                },
+                view: (az, alt, zoom) => {
+                    track(false);
+                    details?.show('');
+                    view = { az: wrap(az), alt };
+                    fov = zoom;
+                    dirty = true;
+                }
+            }) });
     function frame(time) { draw(time); requestAnimationFrame(frame); }
     requestAnimationFrame(frame);
 }
