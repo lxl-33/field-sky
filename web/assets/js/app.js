@@ -195,10 +195,6 @@ async function start() {
             const menu = trigger.closest('details');
             if (menu)
                 menu.open = false;
-            if (dialog === locationEditor) {
-                field('lat').value = hasSite ? String(site.lat) : '';
-                field('lon').value = hasSite ? String(site.lon) : '';
-            }
             fitEditor();
             prepare?.();
             dialog.showModal();
@@ -216,8 +212,18 @@ async function start() {
     const picker = speedPicker(clock, msg);
     bindEditor('speed', el('speed-editor'), 'speed-ones', picker.prepare);
     bindEditor('search', searchEditor, 'query');
-    bindEditor('place', locationEditor, 'lat');
     let hasSite = false;
+    const coordinateText = (axis) => hasSite ? site[axis].toFixed(4) : '';
+    bindEditor('place', locationEditor, 'lat', () => {
+        field('lat').value = coordinateText('lat');
+        field('lon').value = coordinateText('lon');
+        el('gpsStatus').textContent = '';
+    });
+    // Keep the original fix for each coordinate the user left unchanged.
+    const coordinateValue = (axis) => {
+        const input = field(axis);
+        return hasSite && input.value === coordinateText(axis) ? site[axis] : input.valueAsNumber;
+    };
     const setSite = (s) => {
         if (!validSite(s))
             return;
@@ -232,7 +238,7 @@ async function start() {
     if (validSite(observer))
         setSite(observer);
     el('gps').hidden = !enabled('gps');
-    el('location').onsubmit = e => { e.preventDefault(); setSite({ lat: field('lat').valueAsNumber, lon: field('lon').valueAsNumber }); };
+    el('location').onsubmit = e => { e.preventDefault(); setSite({ lat: coordinateValue('lat'), lon: coordinateValue('lon') }); };
     el('gps').onclick = () => { if (window.FieldSky)
         window.FieldSky.gps();
     else
