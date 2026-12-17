@@ -84,3 +84,9 @@ enabled = true
 已有 Node.js 服务可从 `scripts/fieldsky-gpt.cjs` 导入 skyTools 作为 Responses 的 tools 参数。用 `const execute = await connect(page)` 绑定受信任的 Playwright 星图页面。对 function_call 调用 `await execute(call.name, JSON.parse(call.arguments))`，将返回值序列化为 function_call_output 并保留原 call_id。完整循环见 scripts/sky-model.cjs 的 conversation 函数。禁止将模型文本当作脚本执行。
 
 搜索返回 matches 数组，空数组表示无结果。其他成功调用返回 state。失败返回 error，如 unknown_target、invalid_arguments、invalid_fov、feature_disabled、page_hidden。搜索和居中受 search 开关约束，夜视、倍速和恢复现在分别受 night、speed、time 开关约束。
+
+## 本机配置页
+
+在个人电脑上运行 `node scripts/sky-local.cjs`，打开 [本机配置页](http://127.0.0.1:8788/)。填写模型 ID 和密钥，保存后即可在浏览器星图下方发送指令。保存不验证密钥，不产生模型请求。更换配置需要重新填写密钥。
+
+配置和自动生成的访问令牌以明文写入当前用户的 `~/.config/fieldsky/local-ai.json`（如设置了 XDG_CONFIG_HOME 则使用该目录），权限为 0600。模型接口监听本机 8787，未配置时返回 503。配置页监听本机 8788，允许同机用户操作，不要将它代理到公网或部署在多人共享主机上。可用 SKY_PORT、SKY_UI_PORT 修改端口。浏览器测试运行 `node scripts/test-sky-local.cjs`。
