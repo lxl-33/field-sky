@@ -9,6 +9,8 @@ async function test(browser,projection,mode){
     page.on('pageerror',error=>errors.push(error))
     await page.clock.setFixedTime(new Date('2026-12-22T12:00Z'))
     let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+        // Sample exact altitudes independently of the pan dead zone.
+        .replace('startPx = 8','startPx = 0').replace('jitterPx = 1.5','jitterPx = 0')
         .replace('projection = "fixed"', 'projection = "'+projection+'"')
         .replace('altitude = 14','altitude = 0')
         .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')

@@ -428,12 +428,21 @@ async function start() {
     };
     const pointers = new Map();
     const distance = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    const pan = config.features.pan;
+    const setting = (v, fallback, min, max) => Number.isFinite(v) ? clamp(v, min, max) : fallback;
+    const startPx = setting(pan?.startPx, 8, 0, 16);
+    const jitterPx = setting(pan?.jitterPx, 1.5, 0, 4);
+    const maxYawGain = setting(pan?.maxYawGain, 2, 1, 5);
     let tap;
+    let anchor;
+    let panning = false;
     sky.onpointerdown = e => {
         sky.setPointerCapture(e.pointerId);
         const point = { x: e.clientX, y: e.clientY };
         tap = !pointers.size && e.button === 0 ? point : undefined;
         pointers.set(e.pointerId, point);
+        anchor = point;
+        panning = false;
     };
     sky.onpointerup = e => {
         if (!tap || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
@@ -447,8 +456,7 @@ async function start() {
         }
     };
     sky.onpointermove = e => {
-        const prev = pointers.get(e.pointerId);
-        if (!prev)
+        if (!pointers.has(e.pointerId))
             return;
         if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
             tap = undefined;
@@ -456,16 +464,42 @@ async function start() {
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (before > 0 && enabled('zoom'))
             fov = clamp(fov * before / Math.max(1, distance()), config.view.minFov, config.view.maxFov);
-        else if (pointers.size === 1 && enabled('pan')) {
+        else if (pointers.size === 1 && anchor && enabled('pan')) {
+            // Keep raw pointers for pinch. Move the pan anchor only outside the jitter band.
+            let dx = e.clientX - anchor.x, dy = e.clientY - anchor.y;
+            if (!panning) {
+                const length = Math.hypot(dx, dy);
+                if (length <= startPx)
+                    return;
+                panning = true;
+                const scale = 1 - startPx / length;
+                anchor = { x: e.clientX - jitterPx * dx / length, y: e.clientY - jitterPx * dy / length };
+                dx *= scale;
+                dy *= scale;
+            }
+            else {
+                dx -= clamp(dx, -jitterPx, jitterPx);
+                dy -= clamp(dy, -jitterPx, jitterPx);
+                if (!dx && !dy)
+                    return;
+                anchor.x += dx;
+                anchor.y += dy;
+            }
+            tap = undefined;
             motion = undefined;
             if (following)
                 track(false);
             const unit = fov / Math.min(sky.clientWidth, sky.clientHeight);
-            view = { az: wrap(view.az - (e.clientX - prev.x) * unit / Math.max(.2, Math.cos(view.alt * rad))), alt: clamp(view.alt + (e.clientY - prev.y) * unit, -90, 90) };
+            view = { az: wrap(view.az - dx * unit / Math.max(1 / maxYawGain, Math.cos(view.alt * rad))), alt: clamp(view.alt + dy * unit, -90, 90) };
         }
         dirty = true;
     };
-    sky.onlostpointercapture = e => pointers.delete(e.pointerId);
+    sky.onlostpointercapture = e => {
+        pointers.delete(e.pointerId);
+        anchor = pointers.values().next().value;
+        panning = false;
+        tap = undefined;
+    };
     sky.onwheel = e => { if (!enabled('zoom'))
         return; e.preventDefault(); fov = clamp(fov * Math.exp(e.deltaY * .002), config.view.minFov, config.view.maxFov); dirty = true; };
     if (enabled('follow') && state.following === true)

@@ -1,0 +1,59 @@
+// Run from the project root with playwright-core and Chrome available.
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+
+;(async()=>{
+    const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+    try{
+        const page=await browser.newPage({viewport:{width:400,height:820},hasTouch:true})
+        const errors=[]
+        page.on('pageerror',error=>errors.push(error))
+        const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+            .replace('altitude = 14','altitude = 85')
+            .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
+        await page.route('**/*',route=>{
+            const url=new URL(route.request().url())
+            if(url.origin!=='http://localhost')return route.abort()
+            if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
+            return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
+        })
+        await page.goto('http://localhost/')
+        await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('85.0°'))
+        async function check(az,alt='85.0'){
+            const angles=await page.evaluate(async()=>{
+                await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+                return document.querySelector('#coordinates').textContent.match(/-?\d+\.\d+/g)
+            })
+            assert.deepEqual(angles,[az,alt])
+        }
+        await page.mouse.move(100,400)
+        await page.mouse.down()
+        await page.mouse.move(108,400,{steps:8})
+        await check('180.0')
+        await page.mouse.move(109,400)
+        await check('179.7')
+        await page.mouse.move(158,400)
+        await check('164.0') // 50 px at 0.16 degrees/px, capped at 2x near zenith.
+        await page.mouse.move(156,401)
+        await check('164.0')
+        await page.mouse.move(145,400)
+        await page.mouse.up()
+        await check('167.2')
+
+        const session=await page.context().newCDPSession(page)
+        const touch=(type,...xs)=>session.send('Input.dispatchTouchEvent',{
+            type,touchPoints:xs.map((x,id)=>({x,y:400,id}))
+        })
+        await touch('touchStart',100,200)
+        await touch('touchMove',100,300)
+        await touch('touchEnd')
+        await check('167.2')
+        await touch('touchStart',100)
+        await touch('touchMove',158)
+        await touch('touchEnd')
+        await check('159.2') // Pinching doubled the scale.
+        assert.deepEqual(errors,[])
+        console.log('Pan threshold, jitter, yaw cap and pinch passed')
+    }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1})

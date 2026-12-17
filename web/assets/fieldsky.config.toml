@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+pan = "features.pan 的 startPx 控制单指或鼠标起拖距离（0–16 CSS 像素），jitterPx 过滤拖动时各轴的小幅往返（0–4 CSS 像素）。两项设为 0 可关闭防抖。maxYawGain 限制高仰角水平转速倍率（1–5，越小越稳）。"
 readout = "底部默认只保留目标信息。如需方位和高度，在 layout.readout 中加入 coordinates。"
 objectDetails = "点击星座名称、恒星或其名称打开百科，轻点或滑动卡片标题切换高度。catalog 为包内 JSON，以星座缩写或 HIP 编号关联中英文条目。加载失败时保留原有星图和搜索。"
 music = "工具菜单的 music 控制离线循环播放。每次启动默认关闭，退到后台暂停。features.music.file 为包内音频路径，volume 为 0–1。播放失败时关闭并提示。"
@@ -146,6 +147,9 @@ description = "举机跟随，由用户点击开启"
 
 [features.pan]
 enabled = true
+startPx = 8
+jitterPx = 1.5
+maxYawGain = 2
 description = "拖动转向"
 
 [features.zoom]
