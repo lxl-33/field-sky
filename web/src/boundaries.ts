@@ -71,7 +71,7 @@ export async function constellationMap(locale:string){
             }
             const offset=chosen??previous??0
             offsets.set(p.id,offset)
-            if(alpha&&p.depth>0){
+            if(alpha&&p.depth>0&&(!centers||centers.has(p.id))){
                 if(chosen!==undefined)boxes.set(p.id,{x:p.x,y:p.y+offset,width})
                 ctx.globalAlpha=alpha
                 ctx.strokeText(p.name,p.x,p.y+offset)
@@ -109,42 +109,20 @@ export async function constellationMap(locale:string){
             return {points,left:side(-1e-6),right:side(1e-6)}
         })
     })
-    function at(view:Direction,basis:Direction[]){
+    function at(view:Direction,frame:Frame){
+        const basis=axes.map(axis=>frame(...axis))
         const [x,y,z]=basis.map(p=>{
             return Math.cos((view.az-p.az)*rad)*Math.cos(view.alt*rad)*Math.cos(p.alt*rad)+Math.sin(view.alt*rad)*Math.sin(p.alt*rad)
         })
         const ra=wrap(Math.atan2(y,x)/rad),dec=Math.atan2(z,Math.hypot(x,y))/rad
         return region(ra,dec)
     }
-    // Sample concentric rings in screen space, so zoom and projection both
-    // affect the search in exactly the same way as the rendered sky.
-    function nearby(view:Direction,frame:Frame,ray:(x:number,y:number)=>Direction,
-                    w:number,h:number,radius:number){
-        const basis=axes.map(axis=>frame(...axis))
-        const ids=new Set<string>()
-        const primary=at(view,basis)
-        if(primary)ids.add(primary)
-        if(radius<=0)return ids
-        for(const n of [12,24]){
-            const counts=new Map<string,number>()
-            for(let i=0;i<n;i++){
-                const a=2*Math.PI*i/n,r=radius*n/24
-                const id=at(ray(w/2+r*Math.cos(a),h/2+r*Math.sin(a)),basis)
-                if(id&&!ids.has(id))counts.set(id,(counts.get(id)??0)+1)
-            }
-            for(const [id] of [...counts].sort((a,b)=>b[1]-a[1])){
-                ids.add(id)
-                if(ids.size===3)return ids
-            }
-        }
-        return ids
-    }
     function draw(ctx:CanvasRenderingContext2D,frame:Frame,project:ReturnType<typeof screenProject>,
                   maxStep:number,opacity:Opacity,all:boolean,centers?:ReadonlySet<string>){
         const weights=new Map<string,number>()
         for(const {id} of labels){
             const alpha=opacity('boundary:'+id,all||!!centers?.has(id))
-            if(alpha)weights.set(id,alpha)
+            if(alpha&&(all||!centers||centers.has(id)))weights.set(id,alpha)
         }
         if(!weights.size)return
         const batches=new Map<number,Point[][]>()
@@ -175,5 +153,5 @@ export async function constellationMap(locale:string){
         }
         ctx.restore()
     }
-    return {nearby,draw,drawNames,labels,boxes}
+    return {at,draw,drawNames,labels,boxes}
 }

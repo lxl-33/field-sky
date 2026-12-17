@@ -178,8 +178,7 @@ initial = false
 description = "红光模式"
 
 [features.constellations]
-# 居中模式在屏幕中心周围选取最多三个星座。半径按屏幕短边百分比计算（0–30，默认 12），设为 0 仅显示中心星座。查看详情时只聚焦目标所在星座。
-centerRadiusPercent = 12
+# 居中模式只显示屏幕中心所在的一个星座。查看详情时聚焦所选目标所属的星座。
 # 0–1，starEmphasis 控制插画或连线星点的提亮程度，lineOpacity 控制居中连线不透明度，全图连线取其 65%。
 starEmphasis = 0.9
 lineOpacity = 0.32
@@ -190,7 +189,7 @@ description = "fadeMs 为星座插画、名称、全图连线和边界淡入淡�
 [features.centerArt]
 enabled = true
 initial = true
-description = "显示画面中心附近的星座插画，随视角变化。"
+description = "显示画面中心所在星座的插画，随视角变化。"
 
 [features.constellationNames]
 enabled = true
@@ -200,7 +199,7 @@ description = "在各星区内标注星座名称，随界面语言切换。拥�
 [features.centerNames]
 enabled = true
 initial = true
-description = "标注视野中心附近的星座，名称随插画和连线一起移动。查看详情时跟随所选目标所属的星座。与所有星座名称互斥，独立于星座线和插画。两种名称模式同时设为 true 时优先居中。"
+description = "标注视野中心所在的星座，名称随插画和连线一起移动。查看详情时跟随所选目标所属的星座。与所有星座名称互斥，独立于星座线和插画。两种名称模式同时设为 true 时优先居中。"
 
 [features.boundaries]
 enabled = true
@@ -210,7 +209,7 @@ description = "按 Roman VI/42 星区数据绘制全部星座边界。"
 [features.centerBoundaries]
 enabled = true
 initial = false
-description = "只显示中心附近最多三个星座的边界，范围由 features.constellations.centerRadiusPercent 控制，查看详情时只显示目标所属星座的边界。"
+description = "只显示中心所在星座的边界，查看详情时只显示目标所属星座的边界。"
 
 [features.lines]
 enabled = true
@@ -222,7 +221,7 @@ enabled = true
 initial = true
 stepMs = 240
 maxDurationMs = 1000
-description = "居中星座线从各连通部分的中心星向外分层展开，同层同时绘制，各星座独立展开，离开范围或关闭时立即清除。stepMs 为每层耗时（0–3000 毫秒），maxDurationMs 限制整座总时长（0–10000 毫秒），任一为 0 时立即显示。"
+description = "居中星座线从各连通部分的中心星向外分层展开，同层同时绘制，切换星座或关闭时立即清除。stepMs 为每层耗时（0–3000 毫秒），maxDurationMs 限制整座总时长（0–10000 毫秒），任一为 0 时立即显示。"
 
 [features.art]
 enabled = true

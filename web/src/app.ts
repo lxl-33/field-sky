@@ -11,7 +11,7 @@ import {configureMenuIcons} from './menu-drag.js'
 import {parse,stringify} from './vendor/smol-toml/index.js'
 import {applyLayout,loadConfig,rangeInput} from './config.js'
 import {starStyle,starColor,starVisibility} from './star-style.js'
-import {groupReveal} from './line-reveal.js'
+import {lineReveal} from './line-reveal.js'
 import {transitions} from './fade.js'
 import {loadPlates} from './plates.js'
 import {artLayer,Figure} from './art.js'
@@ -537,8 +537,7 @@ async function start() {
     const fadeMs=config.features.constellations?.fadeMs
     const layers=transitions(Number.isFinite(fadeMs)?clamp(fadeMs!,0,3000):550)
     const trace=config.features.centerLines
-    const reveal=groupReveal(catalog,trace?.stepMs,trace?.maxDurationMs)
-    const centerRadius=setting(options?.centerRadiusPercent,12,0,30)/100
+    const reveal=lineReveal(catalog,trace?.stepMs,trace?.maxDurationMs)
     let focus:string|undefined
     let hidingAll=false
     const artIds=new Set([...plates.ids,...figures.map(f=>f.id)])
@@ -605,30 +604,29 @@ async function start() {
         }
         if(skyOpacity>0)galaxy?.(background,frameAt,scene.ray,w,h,skyOpacity*(.72+.28*skyLight)*(1-.68*daylight*skyLight))
         const target=details?.current&&selected?directions.get(selected[0]):undefined
-        const centers=centerArt||centerLines||centerNames||centerBoundaries?
-            regions.nearby(target??view,frameAt,scene.ray,w,h,target?0:Math.min(w,h)*centerRadius):undefined
+        const center=centerArt||centerLines||centerNames||centerBoundaries?regions.at(target??view,frameAt):undefined
+        const centers=center?new Set([center]):undefined
         layers.begin(now)
-        const next=centerLines?centers:undefined
-        const key=next?[...next].sort().join(','):undefined
+        const next=centerLines?center:undefined
         const allAlpha=layers.opacity('lines',lines)
         const suppressAll=centerLines||focus!==undefined
         if(suppressAll)hidingAll=true
         if(lines||!allAlpha)hidingAll=false
         // A centered trace has its own reveal. Never fade a previous group over it.
-        const lineAlpha=centerLines?Number(!!next?.size):hidingAll?0:allAlpha
+        const lineAlpha=centerLines?Number(!!next):hidingAll?0:allAlpha
         const showLines=lines||lineAlpha>0
-        const traces=reveal(next,now)
-        if(traces.some(trace=>trace.active))dirty=true
-        if(focus!==key||lineStars!==showLines){
-            focus=key
-            focusedStars=next?new Set(traces.flatMap(trace=>[...trace.stars!])):undefined
+        const segments=reveal(next,now)
+        if(segments.active)dirty=true
+        if(focus!==next||lineStars!==showLines){
+            focus=next
+            focusedStars=segments.stars
             lineStars=showLines
             updateVisibility()
         }
         weights.clear()
         for(const id of artIds){
-            const alpha=layers.opacity('art:'+id,art||!!(centerArt&&centers?.has(id)))
-            if(alpha)weights.set(id,alpha)
+            const alpha=layers.opacity('art:'+id,art||centerArt&&center===id)
+            if(alpha&&(!centerArt||center===id))weights.set(id,alpha)
         }
         plates.draw(weights,frameAt,project,view,w,h,fov,equidistant)
         if(weights.size)drawArt(pen,frameAt,project,view,fov,w,h,equidistant,weights)
@@ -649,7 +647,7 @@ async function start() {
         pen.lineWidth=centerLines?1:.85
         pen.beginPath()
         pen.globalAlpha=lineAlpha*lineOpacity*(centerLines?1:.65)
-        if(pen.globalAlpha)for(const segments of traces)for(let i=0;i<segments.progress;i++){
+        if(pen.globalAlpha)for(let i=0;i<segments.progress;i++){
             const t=Math.min(1,segments.progress-i)
             for(const [a,b] of segments.layers[i]){
                 const u=points.get('HIP '+a),v=points.get('HIP '+b)
