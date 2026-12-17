@@ -2,7 +2,7 @@ import type {Direction} from './sky.js'
 type Story={title:string,body:string,credit:string,quote?:string}
 type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
 type Guide={ids:string[],closed?:boolean,zh:string,en:string}
-type EventText=[title:string,lead:string,...paragraphs:string[]]
+type EventText=[title:string,lead:string]
 type EarthEvent={date:string,credit:string,source:string,references?:string[],zh:EventText,en:EventText}
 type Entry={lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,related:string,source:string,zh:Copy,en:Copy}
 export type DetailsOptions={showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
@@ -76,7 +76,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     let journey:ReturnType<typeof lightJourney>|undefined
     let lastMonth=-1,chapter=0
     const monthFormat=new Intl.DateTimeFormat(zh?'zh-CN':'en',{year:'numeric',month:'long'})
-    const dayFormat=new Intl.DateTimeFormat(zh?'zh-CN':'en',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})
+    const dayFormat=new Intl.DateTimeFormat(zh?'zh-CN':'en',{month:'short',day:'numeric',timeZone:'UTC'})
     function updateJourney(ms:number){
         const entry=entries[current]
         if(!entry?.lightMonths||options.showLightTravel===false)return
@@ -100,24 +100,16 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         Array.from(chapters.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(Number(button.getAttribute('data-chapter')??i)===index)))
         if(index===4&&journey){
             const when=monthFormat.format(journey.departure)
-            add(storyPanel,'h3',zh?'星光出发时，地球上发生了什么？':'What was happening on Earth?')
-            add(storyPanel,'p',zh?'从星图的观测日期往回推，这束光约在 '+when+' 离开天狼星。距离是估算值，无法确定出发的具体哪一天。':'The sky map’s date puts departure around '+when+'. The distance is approximate, so we cannot name an exact day.')
-            if(!journey.nearby.length)add(storyPanel,'p',zh?'这段时间还没有收录大事记。那时的你在哪里？':'No events are stored for these months. Where were you then?')
+            add(storyPanel,'h3',zh?'约 '+when+' · 星光出发前后':'Around '+when+' · On Earth')
+            if(!journey.nearby.length)add(storyPanel,'p',zh?'这段时间还没有收录大事记。':'No events are stored for these months.')
             for(const event of journey.nearby){
                 const row=add(storyPanel,'section','','earth-event')
-                const [title,text,...paragraphs]=event[lang]
-                add(row,'time',dayFormat.format(new Date(event.date))).dateTime=event.date
+                const [title,text]=event[lang]
+                const date=new Date(event.date)
+                const sameYear=date.getUTCFullYear()===journey.departure.getFullYear()
+                add(row,'time',sameYear?dayFormat.format(date):event.date).dateTime=event.date
                 add(row,'h3',title)
                 add(row,'p',text)
-                if(paragraphs.length){
-                    const story=add(row,'details')
-                    story.open=event===journey.nearby[0]
-                    const summary=add(story,'summary')
-                    add(summary,'span',zh?'展开故事':'Read story','expand-event')
-                    add(summary,'span',zh?'收起故事':'Collapse story','collapse-event')
-                    for(const paragraph of paragraphs)add(story,'p',paragraph)
-                    add(story,'cite',event.credit)
-                }else add(row,'cite',event.credit)
             }
         }else if(index){
             const copy=entries[current][lang]

@@ -28,7 +28,8 @@ for(const [q,id] of [['猎户座','Ori'],['Orion','Ori'],['Sirius','HIP 32349'],
         assert.ok(entry[lang].sections.length)
         const {stories,poem}=entry[lang]
         assert.ok(stories.length>=3&&poem.quote)
-        for(const story of [...stories,poem])assert.ok(story.credit&&story.title&&story.body)
+        assert.equal(/\p{Script=Han}/u.test(poem.quote),lang==='zh')
+        for(const story of [...stories,poem])assert.ok(story.credit&&story.title&&story.body.split('\n\n').length>=3)
     }
 }
 delete config.features.objectDetails
@@ -46,7 +47,8 @@ assert.equal(may.departure.getMonth(),4)
 assert.deepEqual(may.nearby.map(e=>e.date),['2018-05-11','2018-05-14','2018-05-15','2018-05-19','2018-06-14'])
 for(const event of may.nearby){
     for(const lang of ['zh','en']){
-        assert.ok(event[lang].length>=4)
+        assert.equal(event[lang].length,2)
+        assert.ok(event[lang][1].length<75)
         assert.ok(event[lang].every(part=>part.trim().length))
     }
     assert.ok(event.credit&&event.references.length)
