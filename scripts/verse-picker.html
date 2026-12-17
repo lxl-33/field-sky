@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星语选稿 · 寻星</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#99dfd2;--dim:#a0b4c5;--line:#28394b}
+body{margin:0;background:radial-gradient(ellipse at 80% 0,#162c41,transparent 60%),#0a121e;color:#eaf0f5;font:15px/1.65 system-ui}
+main{max-width:1120px;margin:auto;padding:4vh 4vw;min-height:100dvh}
+header,nav,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font:normal 30px serif;letter-spacing:.12em;margin:0 auto 0 0}
+small,a,#counts,output{font-size:13px;color:var(--dim)}
+a{color:var(--mint)}
+button,select,input{font:inherit;color:inherit;background:#122232;border:1px solid #36495c;padding:9px 15px;border-radius:10px;cursor:pointer}
+button:hover,select:hover,input:focus{border-color:var(--mint)}
+button:disabled{opacity:.5;cursor:default}
+.primary,[aria-pressed=true]{color:#0b2124;background:var(--mint);border-color:transparent}
+nav{margin:22px 0 14px}input{flex:1;min-width:130px;cursor:text}
+section{display:grid;grid-template-columns:34% 1fr;height:clamp(460px,66vh,850px);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0e1926}
+aside,article{overflow:auto;scrollbar-width:thin;scrollbar-color:#394c60 transparent}
+aside{border-right:1px solid var(--line)}
+aside button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 18px;background:none}
+aside button[aria-current=true]{background:#1a3442;box-shadow:inset 3px 0 var(--mint)}
+aside span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+aside b{float:right;font-weight:400;color:var(--mint);font-size:13px}
+.detail{min-height:0;display:flex;flex-direction:column}
+article{flex:1;padding:26px 8%;white-space:pre-line}
+h2{font:normal 24px/1.45 Georgia,serif;margin:6px 0}
+blockquote{font:19px/1.9 Georgia,serif;margin:24px 0;color:#ffe9c6}
+mark,h3{color:var(--mint);background:none}
+h3{font-size:14px;margin:20px 0 4px}p{margin:0;color:#c6d3dd}
+footer{border-top:1px solid var(--line);padding:14px 5%}
+footer button:first-child{margin-right:auto}
+.row{margin-top:14px;justify-content:space-between}
+@media(max-width:700px){
+main{padding:16px 12px}section{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:71dvh}
+aside{display:flex;border-bottom:1px solid var(--line)}aside button{min-width:215px;padding:9px 12px}
+input{flex-basis:100%}nav{margin:12px 0}article{padding:14px 18px}button,select{padding:8px 10px}footer{padding:10px;gap:6px}h1{font-size:23px}
+}
+</style>
+<main>
+<header><h1>✧ 星语选稿</h1><a href="/index.html" target="_blank">预览星图 ↗</a><button class="primary" id="apply" disabled>应用入选</button></header>
+<nav><input id="search" type="search" placeholder="搜索篇名、作者或诗句" aria-label="搜索">
+<select aria-label="分类" id="group"><option value="">全部分类</option><option value="chinese">中国诗词</option><option value="western">外国诗</option><option value="astra">寻星原创</option></select>
+<select aria-label="状态" id="filter"><option value="">全部状态</option><option>待选</option><option>入选</option><option>略过</option></select></nav>
+<section><aside></aside><div class="detail"><article></article>
+<footer><button id="prev">上一首</button><button data-vote="待选">待选</button><button data-vote="略过">略过</button><button data-vote="入选">入选</button><button id="next">下一首</button></footer>
+</div></section>
+<div class="row"><span id="counts"></span><output aria-live="polite">正在读取句库…</output></div>
+<small>选择会自动存到本浏览器。应用后，星图只从入选作品中按已开启的风格抽取。手机端需重新打包。</small>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s), list=$('aside'), article=$('article'), status=$('output')
+const buttons=[...document.querySelectorAll('[data-vote]')]
+const key='fieldsky.verse.draft.1'
+let rows=[],visible=[],current,votes={}
+const vote=v=>votes[v.id]||'待选'
+function add(parent,tag,text){
+    const el=document.createElement(tag)
+    el.textContent=text
+    parent.append(el)
+    return el
+}
+function render(id){
+    const query=$('#search').value.trim().toLowerCase()
+    visible=rows.filter(v=>(!$('#group').value||v.style===$('#group').value)&&
+        (!$('#filter').value||vote(v)===$('#filter').value)&&
+        [v.author,v.work,v.full,v.zh].join(' ').toLowerCase().includes(query))
+    current=visible.find(v=>v.id===id)||visible[0]
+    const i=visible.indexOf(current)
+    $('#prev').disabled=i<=0
+    $('#next').disabled=i<0||i===visible.length-1
+    const count=rows.filter(v=>vote(v)==='入选').length
+    $('#counts').textContent=['待选','入选','略过'].map(s=>s+' '+rows.filter(v=>vote(v)===s).length).join('　 ')
+    $('#apply').disabled=!count
+    $('#apply').textContent='应用入选 ('+count+')'
+    list.replaceChildren()
+    for(const v of visible){
+        const b=add(list,'button','')
+        add(b,'b',vote(v))
+        add(b,'span',v.work)
+        add(b,'small',v.author)
+        b.setAttribute('aria-current',v===current)
+        b.onclick=()=>render(v.id)
+    }
+    for(const b of buttons){
+        b.disabled=!current
+        b.setAttribute('aria-pressed',!!current&&vote(current)===b.dataset.vote)
+    }
+    article.replaceChildren()
+    if(!current){add(article,'p','没有符合条件的作品，试试其他分类或状态。');return}
+    const active=list.children[i]
+    if(list.scrollWidth>list.clientWidth)list.scrollLeft=active.offsetLeft-list.firstChild.offsetLeft
+    else if(active.offsetTop-list.firstChild.offsetTop<list.scrollTop||active.offsetTop-list.firstChild.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)
+        list.scrollTop=active.offsetTop-list.firstChild.offsetTop
+    const v=current
+    add(article,'small',v.author+'　·　'+(i+1)+' / '+visible.length)
+    add(article,'h2',v.work)
+    const poem=add(article,'blockquote',''), at=v.full.indexOf(v.text)
+    poem.append(v.full.slice(0,at))
+    add(poem,'mark',v.text)
+    poem.append(v.full.slice(at+v.text.length))
+    if(v.zh)add(article,'p',v.zh)
+    add(article,'small','青色文字为星图展示的摘句')
+    add(article,'h3','点评')
+    add(article,'p',v.comment)
+    add(article,'h3',v.style==='astra'?'创作缘起':'历史背景')
+    add(article,'p',v.context)
+    article.scrollTop=0
+}
+for(const el of document.querySelectorAll('nav>*'))el.oninput=()=>render()
+for(const b of buttons)b.onclick=()=>{
+    const i=visible.indexOf(current)
+    votes[current.id]=b.dataset.vote
+    try{localStorage.setItem(key,JSON.stringify(votes));status.textContent='草稿已保存 · 尚未应用'}
+    catch{status.textContent='浏览器无法保存草稿，请在离开前应用'}
+    render((visible[i+1]||($('#filter').value&&visible[i-1])||current).id)
+}
+$('#prev').onclick=()=>render(visible[visible.indexOf(current)-1].id)
+$('#next').onclick=()=>render(visible[visible.indexOf(current)+1].id)
+$('#apply').onclick=async()=>{
+    const picks=rows.filter(v=>vote(v)==='入选').map(v=>v.id)
+    if(!confirm('将项目的星语入选清单替换为这 '+picks.length+' 篇？其余作品保留在候选库中。'))return
+    try{
+        const response=await fetch('/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(picks)})
+        if(!response.ok)throw Error()
+        status.textContent='已应用 '+picks.length+' 篇 · 刷新星图生效'
+    }catch{status.textContent='应用失败，请检查本地服务是否运行。'}
+}
+try{
+    rows=await (await fetch('/verses.json')).json()
+    const saved=await (await fetch('/verse-selection.json')).json()
+    votes=JSON.parse(localStorage.getItem(key)||'null')||Object.fromEntries((saved||[]).map(id=>[id,'入选']))
+    status.textContent=saved?'项目已应用 '+saved.length+' 篇':'项目正在预览全部候选'
+    render()
+}catch{status.textContent='读取失败，请检查句库和浏览器存储权限。'}
+</script>
+</html>
