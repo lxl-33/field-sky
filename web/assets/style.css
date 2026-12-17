@@ -282,3 +282,10 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
 .earth-event h3{margin:5px 0;color:#f1f6ff;font-size:16px}
 .earth-event p{margin-bottom:6px}
 .chapters:has(button:nth-child(5)) button{font-size:13px}
+.earth-event summary{display:flex;align-items:center;gap:7px;min-height:44px;width:fit-content;padding:0 8px 0 0;color:var(--guide-color);font-size:14px;list-style:none}
+.earth-event summary::-webkit-details-marker{display:none}
+.earth-event summary:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0}
+.earth-event details[open] summary:after{transform:rotate(225deg)}
+.earth-event details[open] .expand-event,.earth-event details:not([open]) .collapse-event{display:none}
+.earth-event details p{margin:0 0 12px}
+.earth-event cite{padding-bottom:6px}

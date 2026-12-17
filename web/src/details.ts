@@ -2,7 +2,8 @@ import type {Direction} from './sky.js'
 type Story={title:string,body:string,credit:string,quote?:string}
 type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
 type Guide={ids:string[],closed?:boolean,zh:string,en:string}
-type EarthEvent={date:string,credit:string,source:string,zh:[string,string],en:[string,string]}
+type EventText=[title:string,lead:string,...paragraphs:string[]]
+type EarthEvent={date:string,credit:string,source:string,references?:string[],zh:EventText,en:EventText}
 type Entry={lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,related:string,source:string,zh:Copy,en:Copy}
 export type DetailsOptions={showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
 
@@ -104,11 +105,19 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
             if(!journey.nearby.length)add(storyPanel,'p',zh?'这段时间还没有收录大事记。那时的你在哪里？':'No events are stored for these months. Where were you then?')
             for(const event of journey.nearby){
                 const row=add(storyPanel,'section','','earth-event')
-                const [title,text]=event[lang]
+                const [title,text,...paragraphs]=event[lang]
                 add(row,'time',dayFormat.format(new Date(event.date))).dateTime=event.date
                 add(row,'h3',title)
                 add(row,'p',text)
-                add(row,'cite',event.credit)
+                if(paragraphs.length){
+                    const story=add(row,'details')
+                    story.open=event===journey.nearby[0]
+                    const summary=add(story,'summary')
+                    add(summary,'span',zh?'展开故事':'Read story','expand-event')
+                    add(summary,'span',zh?'收起故事':'Collapse story','collapse-event')
+                    for(const paragraph of paragraphs)add(story,'p',paragraph)
+                    add(story,'cite',event.credit)
+                }else add(row,'cite',event.credit)
             }
         }else if(index){
             const copy=entries[current][lang]

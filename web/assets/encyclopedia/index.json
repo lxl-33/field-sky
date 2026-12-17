@@ -40,11 +40,118 @@
     "accent": "#86dcff",
     "lightMonths": 103,
     "events": [
-      {"date": "2018-05-11", "credit": "新华网", "source": "https://www.xinhuanet.com/politics/2018-04/19/c_1122710969.htm", "zh": ["《复联 3》在中国内地上映", "那年五月，影院海报上还是《复仇者联盟 3：无限战争》。如果你当时看过这部电影，或许还记得散场时，身旁坐着谁，大家又是怎样猜测下一部的结局。"], "en": ["Avengers: Infinity War opened in mainland China", "That May, Avengers: Infinity War was on cinema posters across China. If you saw it, do you remember who sat beside you and what you thought would happen next?"]},
-      {"date": "2018-05-14", "credit": "中国民用航空局", "source": "https://www.caac.gov.cn/PHONE/GLJ_PHONE/XNGLJ/DQXW/201905/t20190514_196174.html", "zh": ["川航 3U8633 安全备降成都", "从重庆飞往拉萨的航班正在约 9,800 米高空巡航，驾驶舱右侧风挡突然破裂脱落。机组紧急下降，带着 119 名旅客安全降落在成都双流机场。"], "en": ["Sichuan Airlines Flight 3U8633 landed safely", "At about 9,800 metres on a flight from Chongqing to Lhasa, the right cockpit windscreen broke away. The crew made an emergency descent and landed safely at Chengdu Shuangliu Airport with 119 passengers."]},
-      {"date": "2018-05-15", "credit": "人民网 · 信息时报", "source": "https://ent.people.com.cn/n1/2018/0518/c1012-29998567.html", "zh": ["周杰伦发布《不爱我就拉倒》", "新歌凌晨上线，不到一小时，评论就过了万。歌迷争论着歌词到底有多“土”。八年多过去了，只看歌名，你还能哼出那段旋律吗？"], "en": ["Jay Chou released a new single", "Jay Chou’s new song 不爱我就拉倒 drew over ten thousand comments in under an hour. Fans debated its deliberately plain language. Can you still hum the tune?"]},
-      {"date": "2018-05-19", "credit": "The Royal Family", "source": "https://www.royal.uk/wedding-duke-and-duchess-sussex?page=1", "zh": ["温莎城堡的婚礼", "英国的哈里王子与梅根·马克尔在温莎城堡的圣乔治礼拜堂举行婚礼。两人结婚后，分别以萨塞克斯公爵和公爵夫人的身份为人所知。"], "en": ["A wedding at Windsor Castle", "Prince Harry and Meghan Markle married in St George’s Chapel at Windsor Castle. They became known as the Duke and Duchess of Sussex."]},
-      {"date": "2018-06-14", "credit": "FIFA · Russia 2018", "source": "https://inside.fifa.com/en/tournaments/mens/worldcup/2018russia/news/hosts-russia-kick-off-world-cup-in-style", "zh": ["俄罗斯世界杯开幕", "俄罗斯队和沙特阿拉伯队踢响了揭幕战，东道主以 5 比 0 取胜。那年夏天，你是熬夜看球，还是第二天起床先看比分？"], "en": ["The World Cup kicked off in Russia", "Hosts Russia beat Saudi Arabia 5–0 in the opening match. Did you stay up to watch the tournament, or check the scores the next morning?"]}
+      {
+        "date": "2018-05-11",
+        "credit": "新华网 · 财新周票房 · IMAX 中国首周末公告",
+        "source": "https://www.xinhuanet.com/politics/2018-04/19/c_1122710969.htm",
+        "zh": [
+          "《复联 3》在中国内地上映",
+          "上映那一周，中国内地每 100 元电影票房里，就有约 83 元来自这部电影。",
+          "5 月 11 日是星期五。《复仇者联盟 3：无限战争》赶在周末前上映，只用了周五到周日三天，就拿下约 12.67 亿元票房。算上此前四天，那一整周全国排出的电影场次里，它占了不到三分之一。",
+          "如果你当年特意买了 IMAX 厅的票，看到的每一场戏都是用 IMAX 摄影机拍的。此前还没有一部好莱坞商业大片这样拍完全片。仅中国地区的 514 家 IMAX 影院，三天就卖出了约 1.28 亿元的票。",
+          "还记得散场那一刻吗？故事停在了最让人意外的地方。走出影院时，你和谁一起猜过下一部会怎么收场？"
+        ],
+        "en": [
+          "Avengers: Infinity War opened in mainland China",
+          "For every 100 yuan spent at mainland Chinese cinemas that week, about 83 went to a single film.",
+          "Avengers: Infinity War opened on Friday, May 11. In just three days it earned about 1.267 billion yuan. Across the full week, it accounted for less than a third of all screenings but more than 83% of ticket revenue.",
+          "If you chose an IMAX screening, every scene you saw had been shot with IMAX cameras, a first for a Hollywood feature. In China, 514 IMAX cinemas alone sold about 128 million yuan in tickets that weekend.",
+          "Who walked out of the cinema with you, and what did you think would happen next?"
+        ],
+        "references": [
+          "https://companies.caixin.com/2018-05-16/101250285.html",
+          "https://media.corporate-ir.net/media_files/IROL/25/254079/2018/Avengers_Infinity_War_IMAX_China_Box_Office_Press_Release_Simplified.pdf"
+        ]
+      },
+      {
+        "date": "2018-05-14",
+        "credit": "中国民航局 ·《刘传健：坚守平凡 成就非凡》",
+        "source": "https://www.caac.gov.cn/PHONE/GLJ_PHONE/XNGLJ/DQXW/201905/t20190514_196174.html",
+        "zh": [
+          "川航 3U8633 安全备降成都",
+          "川航 3U8633 从重庆飞往拉萨。飞机在约 9,800 米高空巡航时，驾驶舱右侧前风挡突然破裂、脱落。",
+          "驾驶舱瞬间失压，温度骤降到零下四十多摄氏度。客舱里，乘客头顶的氧气面罩落了下来。原本要飞往拉萨的航班，此时必须尽快找到可以降落的机场。",
+          "机长刘传健和机组成员在低温、缺氧和部分仪表受损的情况下紧急下降，最终把飞机降落在成都双流机场。机上有 119 名乘客和 9 名机组成员，128 人全部生还。",
+          "从险情发生到飞机落地，前后约 34 分钟。重读这条新闻时，可以看一眼时钟，想一想平常的一个早晨，自己会怎样度过这半个多小时。"
+        ],
+        "en": [
+          "Sichuan Airlines Flight 3U8633 landed safely",
+          "Flight 3U8633 was cruising at about 9,800 metres on its way from Chongqing to Lhasa when the right cockpit windscreen broke away.",
+          "The cockpit lost pressure. Temperatures plunged below −40 °C, and oxygen masks dropped in the passenger cabin. The crew had to find a safe place to land.",
+          "Captain Liu Chuanjian and the crew made an emergency descent in freezing conditions, with little oxygen and damaged instruments. They landed at Chengdu Shuangliu Airport. All 119 passengers and nine crew members survived.",
+          "About 34 minutes elapsed between the emergency and landing. Think of the last half hour of an ordinary morning and how differently those minutes passed for the people on board."
+        ],
+        "references": [
+          "https://www.mva.gov.cn/xinwen/mtbd/201910/t20191028_32685.html"
+        ]
+      },
+      {
+        "date": "2018-05-15",
+        "credit": "人民网 · 信息时报 · 文汇报 · 杰威尔音乐",
+        "source": "https://ent.people.com.cn/n1/2018/0518/c1012-29998567.html",
+        "zh": [
+          "周杰伦发布《不爱我就拉倒》",
+          "周杰伦的新歌凌晨上线，不到一小时，评论就过了万。热闹还一路延伸到了另一位音乐人的微博。",
+          "歌还没发，歌名就先传开了。周杰伦在社交平台预告新单曲后，歌迷把“不××就拉倒”玩成了造句游戏。到了演唱会点歌环节，还有人干脆朝台上喊“不点我就拉倒”。",
+          "等到《不爱我就拉倒》真的上线，大家又为直白的歌词吵了起来。习惯了《青花瓷》那样的古典意象，一些歌迷跑到老搭档方文山的微博下留言，盼他快回来写词。",
+          "现在再想起这首歌，你先记起的是旋律，还是当年朋友圈里那些模仿歌名的句子？"
+        ],
+        "en": [
+          "Jay Chou released a new single",
+          "Jay Chou’s new song drew over ten thousand comments in less than an hour. Some of the discussion spilled onto another musician’s social media page.",
+          "Fans were already riffing on the title before the release. The Chinese phrase roughly means “If you don’t love me, forget it.” At a concert, fans turned it into a cheeky demand for a song request.",
+          "Once the track arrived, its blunt lyrics divided listeners. Fans who loved the classical imagery of Chou’s earlier songs turned up on longtime collaborator Vincent Fang’s Weibo page to ask him to write more lyrics.",
+          "What comes back first now, the melody or the jokes people made about the title?"
+        ],
+        "references": [
+          "https://www.whb.cn/zhuzhan/xinwen/20180515/197985.html",
+          "https://www.jvrmusic.com/news/detail/1152113662035628032?lang=zh_CN"
+        ]
+      },
+      {
+        "date": "2018-05-19",
+        "credit": "英国王室 · 婚礼纪实与礼服档案",
+        "source": "https://www.royal.uk/wedding-duke-and-duchess-sussex?page=1",
+        "zh": [
+          "温莎城堡的婚礼",
+          "哈里王子和梅根·马克尔在温莎城堡的圣乔治礼拜堂举行婚礼。新娘身上的花，一部分捧在手里，另一部分绣在头纱上。",
+          "婚礼前一天，哈里在肯辛顿宫的私人花园里亲手摘了几枝花，交给花艺师放进新娘的捧花。捧花里还有勿忘我，那是他母亲戴安娜生前最喜欢的花。",
+          "头纱上的花则来自更远的地方。设计师从当时英联邦的 53 个成员国各选出一种有代表性的植物，把它们绣在同一幅头纱上。",
+          "仪式结束后，新人乘马车穿过温莎镇。从街边看去，人们最容易看见的是长长的白纱，很难看清上面一朵朵花各自来自哪里。"
+        ],
+        "en": [
+          "A wedding at Windsor Castle",
+          "Prince Harry and Meghan Markle married at St George’s Chapel in Windsor Castle. Flowers appeared twice in the bridal ensemble, in the bouquet and across the veil.",
+          "The day before the wedding, Harry picked flowers in the couple’s private garden at Kensington Palace for the florist to include. The bouquet also contained forget-me-nots, a favourite of his mother Diana.",
+          "The veil carried a much wider garden. The designer chose a distinctive plant from each of the 53 countries then in the Commonwealth and brought them together in embroidery.",
+          "After the ceremony, the couple rode through Windsor by carriage. Spectators could see the long white veil more easily than the tiny details that told where its flowers came from."
+        ],
+        "references": [
+          "https://www.royal.uk/wedding-dress-bridesmaids%E2%80%99-dresses-and-page-boys-uniforms"
+        ]
+      },
+      {
+        "date": "2018-06-14",
+        "credit": "FIFA · 揭幕战报道及技术报告第 107 页",
+        "source": "https://inside.fifa.com/en/tournaments/mens/worldcup/2018russia/news/hosts-russia-kick-off-world-cup-in-style",
+        "zh": [
+          "俄罗斯世界杯开幕",
+          "莫斯科的揭幕战打到第 90 分钟，俄罗斯队以 3 比 0 领先沙特阿拉伯队。如果这时关掉电视，就会错过最后两个进球。",
+          "现场有 78,011 名观众。第 12 分钟，加津斯基为东道主打进本届世界杯的第一球。上半场替补登场的切里舍夫随后把比分改写为 2 比 0。对这两名球员来说，这也是他们各自第一次为国家队进球。",
+          "下半场，久巴把比分扩大到 3 比 0。进入补时，切里舍夫在第 91 分钟打进个人第二球。又过了三分钟，戈洛温再进一球，比分最终定格在 5 比 0。",
+          "翻看这场比赛的记录，最后两个进球旁边写着“90+1”和“90+4”。一场看似早已分出胜负的比赛，把两个进球留到了最后四分钟。"
+        ],
+        "en": [
+          "The World Cup kicked off in Russia",
+          "After 90 minutes in Moscow, Russia led Saudi Arabia 3–0. Anyone who turned off the television then missed two more goals.",
+          "A crowd of 78,011 watched Yuri Gazinsky score the tournament’s first goal in the 12th minute. First-half substitute Denis Cheryshev made it 2–0. Both players had just scored their first international goals.",
+          "Artem Dzyuba added a third after half-time. One minute into stoppage time Cheryshev scored again. Three minutes later Aleksandr Golovin made it 5–0.",
+          "The final two entries on the score sheet read 90+1 and 90+4. A match that seemed settled had saved two goals for its last four minutes."
+        ],
+        "references": [
+          "https://img.fifa.com/image/upload/evdvpfdkueqrdlbbrrus.pdf#page=107"
+        ]
+      }
     ],
     "guide": {"ids":["HIP 32349","HIP 37279","HIP 27989"],"closed":true,"zh":"冬季大三角","en":"Winter Triangle"},
     "related": "Ori",

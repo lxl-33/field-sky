@@ -44,7 +44,14 @@ const may=travel(new Date(2026,11,17))
 assert.equal(may.departure.getFullYear(),2018)
 assert.equal(may.departure.getMonth(),4)
 assert.deepEqual(may.nearby.map(e=>e.date),['2018-05-11','2018-05-14','2018-05-15','2018-05-19','2018-06-14'])
-for(const event of may.nearby)assert.ok(event.zh[1]&&event.en[1]&&event.source.startsWith('https://'))
+for(const event of may.nearby){
+    for(const lang of ['zh','en']){
+        assert.ok(event[lang].length>=4)
+        assert.ok(event[lang].every(part=>part.trim().length))
+    }
+    assert.ok(event.credit&&event.references.length)
+    for(const source of [event.source,...event.references])assert.equal(new URL(source).protocol,'https:')
+}
 assert.equal(travel(new Date(2027,0,31)).departure.getMonth(),5)
 assert.equal(travel(new Date(2020,1,29)).nearby.length,0)
 console.log('Sirius light travel and historical dates passed')
