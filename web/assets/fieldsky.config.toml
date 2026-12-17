@@ -28,6 +28,10 @@ keyboardGapPx = 12
 active = "classical"
 
 [theme.entries]
+[theme.entries.moonlight]
+name = "月光写实 · 天鹅座"
+manifest = "themes/moonlight/theme.json"
+
 [theme.entries.classical]
 name = "星穹刻像 · 古典鎏金"
 manifest = "themes/classical/theme.json"
