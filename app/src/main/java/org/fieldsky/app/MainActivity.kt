@@ -22,6 +22,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     private val stateFile by lazy { android.util.AtomicFile(java.io.File(filesDir, "fieldsky.state.toml")) }
     private var tracking = false
     private var foreground = false
+    private var gpsPending = false
     private var declination = 0.0
     private var lastSample = 0L
     private val matrix = FloatArray(9)
@@ -162,9 +163,12 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     }
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
     private fun startGps() {
+        // The permission result can arrive before onResume.
+        gpsPending = !foreground
+        if (gpsPending) return
         stopGps()
-        if (!foreground || !locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            message("gpsUnavailable")
+        if (!locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            message("gpsOff")
             return
         }
         try {
@@ -187,10 +191,18 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grants: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grants)
-        if (requestCode == 1 && grants.firstOrNull() == PackageManager.PERMISSION_GRANTED) startGps()
-        else message("manual")
+        if (requestCode != 1) return
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+            startGps()
+        else message("gpsPermission")
     }
-    override fun onResume() { super.onResume(); foreground = true; web.onResume(); updateSensor() }
+    override fun onResume() {
+        super.onResume()
+        foreground = true
+        web.onResume()
+        updateSensor()
+        if (gpsPending) startGps()
+    }
     override fun onPause() { foreground = false; updateSensor(); stopGps(); web.onPause(); super.onPause() }
     override fun onDestroy() { web.removeJavascriptInterface("FieldSky"); web.destroy(); super.onDestroy() }
 }
