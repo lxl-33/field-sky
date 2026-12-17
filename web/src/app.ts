@@ -589,7 +589,7 @@ async function start() {
         }
         if(skyOpacity>0)galaxy?.(background,frameAt,scene.ray,w,h,skyOpacity*(.72+.28*skyLight)*(1-.68*daylight*skyLight))
         const focusPoint=details?.current&&selected?directions.get(selected[0])!:view
-        const center=centerArt||centerLines?regions.at(focusPoint,frameAt):undefined
+        const center=centerArt||centerLines||centerNames?regions.at(focusPoint,frameAt):undefined
         const only=centerArt?center:undefined
         layers.begin(now)
         const next=centerLines?center:undefined
@@ -719,10 +719,10 @@ async function start() {
         }
         pen.globalAlpha=1
         details?.drawGuide(pen,points)
-        const labelId=centerNames?regions.at(view,frameAt):undefined
+        const labelId=centerNames?center:undefined
         regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity,labelId)
         for(const [id,box] of regions.boxes)
-            if(details?.has(id)&&(!drawGround||groundOpacity<1||(id===labelId?view:directions.get(id)!).alt>=0))hits.set(id,[box])
+            if(details?.has(id)&&(!drawGround||groundOpacity<1||directions.get(id)!.alt>=0))hits.set(id,[box])
         if(layers.active())dirty=true
         if(drawGround&&groundOpacity>0){
             pen.globalAlpha=groundOpacity

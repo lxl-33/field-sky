@@ -195,7 +195,7 @@ description = "在各星区内标注星座名称，随界面语言切换。拥�
 [features.centerNames]
 enabled = true
 initial = true
-description = "只在画面中央标注视野中心所属的星座，随拖动切换。与所有星座名称互斥，独立于星座线和插画。两种名称模式同时设为 true 时优先居中。"
+description = "只标注视野中心所属的星座，名称随插画和连线一起移动。查看详情时跟随所选目标所属的星座。与所有星座名称互斥，独立于星座线和插画。两种名称模式同时设为 true 时优先居中。"
 
 [features.boundaries]
 enabled = true

@@ -29,6 +29,7 @@ export async function constellationMap(locale:string){
     const offsets=new Map<string,number>()
     const boxes=new Map<string,LabelBox>()
     let centeredLabel:typeof labels[number]|undefined
+    let centerOffset:number|undefined
     function drawNames(ctx:CanvasRenderingContext2D,frame:Frame,project:ReturnType<typeof screenProject>,
                        w:number,h:number,occupied:LabelBox[],enabled:boolean,opacity:Opacity,centerId?:string){
         boxes.clear()
@@ -46,19 +47,25 @@ export async function constellationMap(locale:string){
         ctx.strokeStyle='rgba(4,10,19,.85)'
         ctx.lineJoin='round'
         ctx.lineWidth=3
-        // Keep a single fixed label across boundaries, even when the star
-        // pattern's normal label position lies outside a zoomed-in view.
-        if(centerId)centeredLabel=labels.find(label=>label.id===centerId)
+        // Keep the chosen offset while the constellation moves across the sky.
+        if(centerId&&centerId!==centeredLabel?.id){
+            centeredLabel=labels.find(label=>label.id===centerId)
+            centerOffset=undefined
+        }
         const alpha=opacity('center-name',!!centerId)
         if(centeredLabel&&alpha){
-            const {id,name}=centeredLabel
-            const x=w/2,width=ctx.measureText(name).width
-            const y=[0,-22,22,-44,44].map(offset=>h/2+offset).find(y=>
-                y>=12&&y<=h-12&&!occupied.some(b=>Math.abs(b.y-y)<20&&Math.abs(b.x-x)<(width+b.width)/2+8))??h/2
-            ctx.globalAlpha=alpha
-            ctx.strokeText(name,x,y)
-            ctx.fillText(name,x,y)
-            if(centerId)boxes.set(id,{x,y,width})
+            const {id,name,point}=centeredLabel
+            const p=project(frame(...point))
+            const width=ctx.measureText(name).width
+            if(p.depth>0&&p.x>=-width/2&&p.x<=w+width/2&&p.y>=-56&&p.y<=h+56){
+                centerOffset??=[0,-22,22,-44,44].find(d=>
+                    !occupied.some(b=>Math.abs(b.y-p.y-d)<20&&Math.abs(b.x-p.x)<(width+b.width)/2+8))??0
+                const y=p.y+centerOffset
+                ctx.globalAlpha=alpha
+                ctx.strokeText(name,p.x,y)
+                ctx.fillText(name,p.x,y)
+                if(centerId&&y>=-12&&y<=h+12)boxes.set(id,{x:p.x,y,width})
+            }
         }else if(!centerId)centeredLabel=undefined
         for(const p of visible){
             const previous=offsets.get(p.name)

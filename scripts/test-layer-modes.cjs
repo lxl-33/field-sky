@@ -9,8 +9,8 @@ async function test(browser){
     const errors=[]
     page.on('pageerror',error=>errors.push(error))
     await page.clock.setFixedTime(new Date('2026-12-15T00:00Z'))
-    const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
-        .replace(/\[features.centerNames\][^[]*/, '')
+    let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+        .replace('defaultRate = 300','defaultRate = 1')
         .replace('altitude = 14','altitude = 60')
         .replace('azimuth = 180','azimuth = 150')
         .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
@@ -33,6 +33,13 @@ async function test(browser){
         }
     })
     await page.goto('http://localhost/')
+    await page.waitForFunction(()=>window.names?.length===1)
+    for(const id of ['centerNames','centerLines','centerArt'])assert.ok(await page.isChecked('#'+id))
+    for(const id of ['constellationNames','lines','art'])assert.ok(!await page.isChecked('#'+id))
+    // Older installations could show all names without a centerNames section.
+    config=config.replace(/\[features.centerNames\][^[]*/, '')
+        .replace(/(\[features.constellationNames\][^[]*?initial = )false/,'$1true')
+    await page.reload()
     await page.waitForFunction(()=>window.names?.length>1)
     await page.click('#graphics-menu summary')
     await page.click('#constellations')
@@ -43,11 +50,11 @@ async function test(browser){
             assert.equal(await page.locator('input[name="'+all+'"]:checked').count(),1)
         }
     }
-    await page.waitForFunction(()=>window.names.length===1&&window.names[0].x===195)
+    await page.waitForFunction(()=>window.names.length===1)
     await page.waitForTimeout(600)
     await page.screenshot({path:'build/layer-modes.png'})
     const first=await page.evaluate(()=>window.names[0])
-    assert.ok(Math.abs(first.y-410)<=44)
+
     await page.click('#graphics-menu summary')
     await page.mouse.move(330,280)
     await page.mouse.down()
@@ -57,13 +64,22 @@ async function test(browser){
     await page.waitForFunction(()=>localStorage.getItem('fieldsky.config.toml')?.includes('features.centerNames'))
     await page.waitForTimeout(600)
     await page.reload()
-    await page.waitForFunction(()=>window.names?.length===1&&window.names[0].x===195)
+    await page.waitForFunction(()=>window.names?.length===1)
     for(const id of ['centerNames','centerLines','centerArt'])assert.ok(await page.isChecked('#'+id))
+    const before=await page.evaluate(()=>window.names[0])
+    assert.equal(before.name,'猎户座')
+    await page.mouse.move(330,240)
+    await page.mouse.down()
+    await page.mouse.move(300,240,{steps:4})
+    await page.mouse.up()
+    await page.waitForFunction(before=>window.names.length===1&&window.names[0].name===before.name&&
+        window.names[0].x<before.x-10,before)
     const label=await page.evaluate(()=>window.names[0])
     await page.mouse.click(label.x,label.y)
     await page.waitForSelector('#object-details:not([hidden])')
+    assert.match(await page.textContent('#object-details'),/猎户座/)
     assert.deepEqual(errors,[])
-    console.log('Centered label, pan, preferences and details passed',first,label)
+    console.log('Centered label, pan, preferences and details passed',first,before,label)
 }
 
 ;(async()=>{
