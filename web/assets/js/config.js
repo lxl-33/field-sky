@@ -9,6 +9,10 @@ export async function loadConfig() {
         localStorage.setItem('fieldsky.config.source', defaults);
     }
     const c = parse(stored ?? defaults);
+    if (!c.guide?.objectDetails && !c.features.objectDetails) {
+        c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
+        (c.guide ?? (c.guide = {})).objectDetails = 'features.objectDetails: catalog (assets), openOnSearch, showIllustration, showObservation, showRelated';
+    }
     // Only upgrade saved configurations predating the music guide.
     if (!c.guide?.music && !c.features.music && !c.presets.music) {
         c.features.music = { enabled: true, file: 'music/cygnus.mp3', volume: 0.25 };

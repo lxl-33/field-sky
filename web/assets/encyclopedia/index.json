@@ -1,0 +1,43 @@
+{
+  "Ori": {
+    "image": "themes/classical/figures/Ori.webp",
+    "related": "HIP 32349",
+    "source": "https://science.nasa.gov/asset/hubble/orion-constellation/",
+    "zh": {
+      "subtitle": "Orion   ·   星座",
+      "intro": "先找三颗几乎排成直线的亮星，那是猎人的腰带。再看腰带两侧，一红一蓝的参宿四与参宿七，勾出了猎人的肩和脚。",
+      "facts": [["缩写","Ori"],["所在天区","天赤道附近"],["北半球观赏季","冬季"]],
+      "sections": [
+        ["腰带下的短剑","从腰带向南看，一小列星像悬在腰间的短剑。在足够暗的夜空里，剑身中间有一片微微发亮的薄雾，那就是猎户座大星云 M42。用双筒望远镜看，雾气会向两侧舒展开。"],
+        ["猎人和参宿","希腊神话把这片星空想象成猎人俄里翁。中国古人把腰带三星称作参宿一、参宿二、参宿三，它们与外围四颗亮星共同组成参宿的七颗主星。"],
+        ["沿着三星去寻星","把腰带三星连成一条线，朝东南方向延伸，就会遇见大犬座里明亮的天狼星。"]
+      ]
+    },
+    "en": {
+      "subtitle": "Ori   ·   Constellation",
+      "intro": "Find the three bright stars in a row on Orion’s belt. Red Betelgeuse marks a shoulder and blue-white Rigel a foot.",
+      "facts": [["Code","Ori"],["Region","Equatorial"],["N. season","Winter"]],
+      "sections": [["The sword","Look south of the belt for a short string of stars. In dark skies the Orion Nebula, M42, appears as a misty patch in the middle. Try binoculars."],["Two traditions","In Greek myth Orion was a hunter. In Chinese astronomy the belt and four surrounding stars form the seven principal stars of Shen."],["Find Sirius","Extend the belt to the southeast to find Sirius in Canis Major."]]
+    }
+  },
+  "HIP 32349": {
+    "related": "Ori",
+    "source": "https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/",
+    "zh": {
+      "subtitle": "Sirius   ·   大犬座 α",
+      "intro": "天狼星是夜空中最亮的恒星。此刻落进你眼睛的星光，已经在太空中走了约 8 年 7 个月。",
+      "facts": [["视星等","−1.46"],["距离","8.6 光年"],["系统","双星"]],
+      "sections": [
+        ["一颗亮星，两个世界","肉眼看见的光几乎都来自天狼星 A。它身旁还有一颗地球大小的白矮星天狼星 B，那是一颗恒星耗尽核燃料后留下的致密星核。主星的强光让它很难被看见。"],
+        ["为什么会闪出彩色？","靠近地平线时，星光要穿过更厚的大气。不断流动的空气使不同颜色的光发生细微偏折，天狼星看起来便会忽红忽蓝。等它升高后再看，闪烁通常会减弱。"],
+        ["从猎户座出发","沿着猎户座腰带三星朝东南看，最醒目的亮星就是天狼星。它和参宿四、南河三一起组成冬季大三角。"]
+      ]
+    },
+    "en": {
+      "subtitle": "α Canis Majoris   ·   Star",
+      "intro": "Sirius is the brightest star in the night sky. Its light took about eight years and seven months to reach your eyes.",
+      "facts": [["Magnitude","−1.46"],["Distance","8.6 ly"],["System","Binary"]],
+      "sections": [["A hidden companion","Almost all the light you see comes from Sirius A. Its glare hides Sirius B, an Earth-sized white dwarf left behind when a star exhausted its nuclear fuel."],["Flashes of colour","Low on the horizon, starlight travels through more air. Turbulence bends the colours slightly differently. Look again when Sirius is higher and steadier."],["Start at Orion","Follow Orion’s belt southeast to Sirius. Together with Betelgeuse and Procyon it forms the Winter Triangle."]]
+    }
+  }
+}

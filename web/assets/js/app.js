@@ -1,3 +1,4 @@
+import { objectDetails } from './details.js';
 import { musicControl } from './music.js';
 import { galaxyLayer } from "./galaxy.js";
 import { starVerse } from './star-verse.js';
@@ -359,23 +360,44 @@ async function start() {
             showLayers(false);
     });
     const title = locale.name;
+    const targets = new Map(objects.map(s => [s[0], s]));
+    const detailOptions = config.features.objectDetails;
+    const details = enabled('objectDetails') && detailOptions.catalog
+        ? await objectDetails(detailOptions, locale.tag.startsWith('zh'), id => title(targets.get(id)), id => {
+            if (details?.current === id)
+                centerOn(targets.get(id));
+            else
+                selectTarget(targets.get(id), true);
+        }).catch(error => { console.warn(error); return null; }) : null;
+    const patterns = [];
+    for (const { id, point, cn, en } of regions.labels)
+        if (details?.has(id)) {
+            const pattern = [id, point[0], point[1], 0, cn, en];
+            patterns.push(pattern);
+            targets.set(id, pattern);
+        }
+    const hits = new Map();
+    function selectTarget(s, open) {
+        selected = s;
+        centerOn(s);
+        engine?.select(s[0]);
+        el('target-name').textContent = title(s);
+        details?.show(open ? s[0] : '');
+        dirty = true;
+    }
     function updateSearchResults() {
         const results = el('results');
         results.replaceChildren();
         const q = field('query').value;
-        for (const s of search(objects, q)) {
+        for (const s of search([...patterns, ...objects], q)) {
             const b = document.createElement('button');
             b.textContent = title(s) + (s[0] !== title(s) ? ' · ' + s[0] : '');
             b.onclick = () => {
-                selected = s;
-                centerOn(s);
-                engine?.select(s[0]);
+                selectTarget(s, detailOptions?.openOnSearch !== false);
                 results.replaceChildren();
                 field('query').value = '';
                 field('query').blur();
                 searchEditor.close();
-                el('target-name').textContent = title(s);
-                dirty = true;
             };
             results.append(b);
         }
@@ -391,11 +413,30 @@ async function start() {
     };
     const pointers = new Map();
     const distance = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-    sky.onpointerdown = e => { sky.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+    let tap;
+    sky.onpointerdown = e => {
+        sky.setPointerCapture(e.pointerId);
+        const point = { x: e.clientX, y: e.clientY };
+        tap = !pointers.size && e.button === 0 ? point : undefined;
+        pointers.set(e.pointerId, point);
+    };
+    sky.onpointerup = e => {
+        if (!tap || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
+            return;
+        tap = undefined;
+        for (const [id, boxes] of hits) {
+            if (boxes.some(b => Math.abs(e.clientX - b.x) <= b.width / 2 + 9 && Math.abs(e.clientY - b.y) <= 16)) {
+                selectTarget(targets.get(id), true);
+                return;
+            }
+        }
+    };
     sky.onpointermove = e => {
         const prev = pointers.get(e.pointerId);
         if (!prev)
             return;
+        if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
+            tap = undefined;
         const before = pointers.size === 2 ? distance() : 0;
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (before > 0 && enabled('zoom'))
@@ -416,7 +457,7 @@ async function start() {
         track(true);
     if (enabled('time'))
         clock.setOffset(number('offsetMinutes', 0));
-    selected = objects.find(star => star[0] === state.selected);
+    selected = targets.get(String(state.selected));
     if (selected) {
         engine?.select(selected[0]);
         el('target-name').textContent = title(selected);
@@ -499,6 +540,8 @@ async function start() {
             const ms = clock.now(), frame = localFrame(site, ms);
             frameAt = frame;
             engine?.time(site, ms);
+            for (const s of patterns)
+                directions.set(s[0], frame(s[1], s[2]));
             for (const s of catalog.stars)
                 directions.set(s[0], frame(s[1], s[2]));
             const solar = engine ? null : solarDirections(site, ms);
@@ -520,8 +563,11 @@ async function start() {
                 const t = duration > 0 ? clamp((now - motion.start) / duration, 0, 1) : 1;
                 const progress = t * t * (3 - 2 * t);
                 const from = motion.from;
+                // Put the target in the middle of the sky left above the reading panel.
+                const shift = (details?.inset ?? 0) / Math.min(w, h);
+                const offset = equidistant ? shift * fov / 2 : Math.atan(shift * Math.tan(fov * rad / 2)) / rad;
                 view = { az: wrap(from.az + (wrap(target.az - from.az + 180) - 180) * progress),
-                    alt: from.alt + (target.alt - from.alt) * progress };
+                    alt: from.alt + (Math.max(-90, target.alt - offset) - from.alt) * progress };
                 dirty = true;
                 if (t === 1)
                     motion = undefined;
@@ -564,7 +610,8 @@ async function start() {
         }
         if (!blackSky)
             galaxy?.(background, frameAt, scene.ray, w, h, (.72 + .28 * skyLight) * (1 - .68 * daylight * skyLight));
-        const center = centerArt || centerLines ? regions.at(view, frameAt) : undefined;
+        const focusPoint = details?.current && selected ? directions.get(selected[0]) : view;
+        const center = centerArt || centerLines ? regions.at(focusPoint, frameAt) : undefined;
         const only = centerArt ? center : undefined;
         layers.begin(now);
         const next = centerLines ? center : undefined;
@@ -628,11 +675,31 @@ async function start() {
             }
         pen.stroke();
         pen.restore();
+        hits.clear();
+        const group = catalog.groups[details?.current ?? ''];
+        if (group) {
+            const [start, count] = group;
+            pen.save();
+            pen.strokeStyle = '#efcf91aa';
+            pen.lineWidth = 1.2;
+            pen.beginPath();
+            for (const [a, b] of catalog.lines.slice(start, start + count)) {
+                const u = points.get('HIP ' + a), v = points.get('HIP ' + b);
+                if (u && v && Math.hypot(u.x - v.x, u.y - v.y) < Math.min(w, h) * 180 / fov) {
+                    pen.moveTo(u.x, u.y);
+                    pen.lineTo(v.x, v.y);
+                }
+            }
+            pen.stroke();
+            pen.restore();
+        }
         const visibility = starVisibility(daylight, skyLight, colorful);
         for (const s of plotted) {
             const p = points.get(s[0]);
             if (!p)
                 continue;
+            if (details?.has(s[0]) && (!drawGround || groundOpacity < 1 || directions.get(s[0]).alt >= 0))
+                hits.set(s[0], [{ x: p.x, y: p.y, width: 16 }]);
             let strength = 0;
             if (emphasis && constellationStars.has(s[0])) {
                 if (lineAlpha && (focusedStars ?? constellationStars).has(s[0]))
@@ -678,6 +745,11 @@ async function start() {
                     pen.restore();
                 }
                 pen.fillText(name, p.x + 6, p.y - 4);
+                const box = hits.get(s[0]);
+                if (box) {
+                    const width = pen.measureText(name).width;
+                    box.push({ x: p.x + 6 + width / 2, y: p.y - 10, width });
+                }
                 if (constellationNames) {
                     const width = pen.measureText(name).width;
                     occupied.push({ x: p.x + 6 + width / 2, y: p.y - 10, width });
@@ -686,6 +758,9 @@ async function start() {
         }
         pen.globalAlpha = 1;
         regions.drawNames(pen, frameAt, project, w, h, occupied, constellationNames, layers.opacity);
+        for (const [id, box] of regions.boxes)
+            if (details?.has(id) && (!drawGround || groundOpacity < 1 || directions.get(id).alt >= 0))
+                hits.set(id, [box]);
         if (layers.active())
             dirty = true;
         if (drawGround && groundOpacity > 0) {
@@ -702,10 +777,12 @@ async function start() {
                 }
             }
         const d = selected ? directions.get(selected[0]) : view;
+        if (details?.current)
+            details.update(d, hasSite);
         el('coordinates').textContent = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
-        if (selected && !visible(selected))
+        if (selected && !patterns.includes(selected) && !visible(selected))
             el('coordinates').textContent += ' · ' + msg.filtered;
-        if (selected && (!drawGround || groundOpacity < 1 || d.alt >= 0)) {
+        if (selected && !patterns.includes(selected) && (!drawGround || groundOpacity < 1 || d.alt >= 0)) {
             pen.globalAlpha = !drawGround || d.alt >= 0 ? 1 : 1 - groundOpacity;
             const p = project(d);
             pen.strokeStyle = '#c59e61';

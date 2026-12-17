@@ -15,16 +15,19 @@ const axes = [j2000(0, 0), j2000(90, 0), j2000(0, 90)];
 export async function constellationMap(locale) {
     // Label positions are interior points near the star pattern, in B1875 degrees.
     const names = await (await fetch('constellation-labels.json')).json();
-    const labels = Object.values(names).map(([cn, en, ra, dec]) => ({
+    const labels = Object.entries(names).map(([id, [cn, en, ra, dec]]) => ({
+        id, cn, en,
         name: locale.startsWith('zh') ? cn : en, point: j2000(ra, dec)
     }));
     const offsets = new Map();
+    const boxes = new Map();
     function drawNames(ctx, frame, project, w, h, occupied, enabled, opacity) {
+        boxes.clear();
         if (!enabled && !offsets.size)
             return;
-        const visible = labels.map(({ name, point }) => {
+        const visible = labels.map(({ id, name, point }) => {
             const p = project(frame(...point));
-            return { name, ...p, distance: Math.hypot(p.x - w / 2, p.y - h / 2) };
+            return { id, name, ...p, distance: Math.hypot(p.x - w / 2, p.y - h / 2) };
         });
         visible.sort((a, b) => a.distance - b.distance);
         ctx.save();
@@ -61,6 +64,8 @@ export async function constellationMap(locale) {
             const offset = chosen ?? previous ?? 0;
             offsets.set(p.name, offset);
             if (alpha && p.depth > 0) {
+                if (chosen !== undefined)
+                    boxes.set(p.id, { x: p.x, y: p.y + offset, width });
                 ctx.globalAlpha = alpha;
                 ctx.strokeText(p.name, p.x, p.y + offset);
                 ctx.fillText(p.name, p.x, p.y + offset);
@@ -100,5 +105,5 @@ export async function constellationMap(locale) {
         ctx.stroke();
         ctx.restore();
     }
-    return { at, draw, drawNames };
+    return { at, draw, drawNames, labels, boxes };
 }

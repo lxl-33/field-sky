@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+objectDetails = "点击星座名称、恒星或其名称打开百科，轻点或滑动卡片标题切换高度。catalog 为包内 JSON，以星座缩写或 HIP 编号关联中英文条目。加载失败时保留原有星图和搜索。"
 music = "工具菜单的 music 控制离线循环播放。每次启动默认关闭，退到后台暂停。features.music.file 为包内音频路径，volume 为 0–1。播放失败时关闭并提示。"
 purpose = "功能、布局和默认值由本文件定义。调试版可通过 ./dev config get 或 ./dev config put 读取或替换，无需重建。"
 features = "enabled 为 false 或删除条目即停用已有功能；initial 设置启动默认值。此处配置只能启停仓库已经实现的功能，不能凭空创建新能力。新增功能需实现代码、定义输入输出和失败行为、添加测试，再登记稳定的配置入口。description 供人阅读，不会被程序解析为功能指令。"
@@ -108,6 +109,15 @@ maxCloud = 40
 maxRain = 20
 sunBelow = 12
 description = "打开或刷新时将观测坐标保留两位小数发送给 Open-Meteo。按真实时间查询 7 天，在最近合适夜晚选连续 2 小时。maxCloud、maxRain 为云量与降水概率上限（%），sunBelow 为太阳低于地平线的最小角度，优先月光弱的时段。"
+
+[features.objectDetails]
+enabled = true
+catalog = "encyclopedia/index.json"
+openOnSearch = true
+showIllustration = true
+showObservation = true
+showRelated = true
+description = "依次控制搜索后打开、插画、实时方位、关联跳转。当前收录猎户座与天狼星。"
 
 [features.search]
 enabled = true
