@@ -9,7 +9,19 @@ assert.equal(entries.length,ids.size)
 assert.equal(new Set(entries.map(v=>v.text)).size,entries.length)
 for(const v of entries){
     assert.ok(v.full.includes(v.text)&&v.author&&v.work&&v.comment&&v.context,v.id)
+    if(v.batch==='fieldnotes'){
+        assert.ok(options.styles.includes(v.style),v.id)
+        assert.ok(['epic','quiet','love','wonder','future','deep'].includes(v.mood),v.id)
+        if(v.style!=='astra'){
+            assert.equal(new URL(v.source).protocol,'https:')
+            assert.ok(v.edition,v.id)
+        }
+    }
     if(v.style==='western')assert.ok(v.zh)
 }
 assert.ok(picks===null||picks.length&&picks.every(id=>ids.has(id)))
 console.log(entries.length,'verses validated')
+
+const archived=JSON.parse(read('verse-history.json'))
+assert.equal(new Set(archived).size,archived.length)
+for(const id of archived)assert.ok(ids.has(id),'Missing archived work: '+id)

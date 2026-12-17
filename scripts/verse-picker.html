@@ -23,6 +23,7 @@ aside{border-right:1px solid var(--line)}
 aside button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 18px;background:none}
 aside button[aria-current=true]{background:#1a3442;box-shadow:inset 3px 0 var(--mint)}
 aside span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+aside small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 aside b{float:right;font-weight:400;color:var(--mint);font-size:13px}
 .detail{min-height:0;display:flex;flex-direction:column}
 article{flex:1;padding:26px 8%;white-space:pre-line}
@@ -36,27 +37,33 @@ footer button:first-child{margin-right:auto}
 @media(max-width:700px){
 main{padding:16px 12px}section{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:71dvh}
 aside{display:flex;border-bottom:1px solid var(--line)}aside button{min-width:215px;padding:9px 12px}
-input{flex-basis:100%}nav{margin:12px 0}article{padding:14px 18px}button,select{padding:8px 10px}footer{padding:10px;gap:6px}h1{font-size:23px}
+nav select{flex:1 1 40%;min-width:0}input{flex-basis:100%}nav{margin:12px 0}article{padding:14px 18px}button,select{padding:8px 10px}footer{padding:10px;gap:6px}h1{font-size:23px}
 }
 </style>
 <main>
 <header><h1>✧ 星语选稿</h1><a href="/index.html" target="_blank">预览星图 ↗</a><button class="primary" id="apply" disabled>应用入选</button></header>
 <nav><input id="search" type="search" placeholder="搜索篇名、作者或原文" aria-label="搜索">
-<select aria-label="风格" id="mood"><option value="">全部风格</option><option value="epic">宏伟震撼</option></select>
-<select aria-label="分类" id="group"><option value="">全部分类</option><option value="chinese">中国诗词</option><option value="fiction">小说选段</option><option value="bible">圣经</option><option value="prose">散文与名句</option><option value="astra">原创短句</option></select>
+<select aria-label="批次" id="batch"><option value="">全部批次</option><option value="fieldnotes">本轮新稿</option><option value="earlier">往期</option><option value="first">首批找回</option><option value="history">历史待选存档</option></select>
+<select aria-label="风格" id="mood"><option value="">全部风格</option><option value="epic">宏伟震撼</option><option value="quiet">静夜</option><option value="love">情意与思念</option><option value="wonder">童趣与幻想</option><option value="future">科幻</option><option value="deep">哲思</option></select>
+<select aria-label="分类" id="group"><option value="">全部分类</option><option value="chinese">中国诗词</option><option value="western">外国诗</option><option value="fiction">小说选段</option><option value="bible">圣经</option><option value="prose">散文与名句</option><option value="astra">原创短句</option></select>
 <select aria-label="状态" id="filter"><option value="">全部状态</option><option>待选</option><option>入选</option><option>略过</option></select></nav>
 <section><aside></aside><div class="detail"><article></article>
 <footer><button id="prev">上一篇</button><button data-vote="待选">待选</button><button data-vote="略过">略过</button><button data-vote="入选">入选</button><button id="next">下一篇</button></footer>
 </div></section>
 <div class="row"><span id="counts"></span><output aria-live="polite">正在读取句库…</output></div>
-<small>选择会自动存到本浏览器。应用后，星图只从入选作品中按已开启的风格抽取。手机端需重新打包。</small>
+<small>历史待选存档保留归档时未应用的作品，改选后仍可查找。草稿保存在本浏览器。应用时合并所有批次的入选作品。应用后，星图只从入选作品中按已开启的风格抽取。手机端需重新打包。</small>
 </main>
 <script type="module">
 const $=s=>document.querySelector(s), list=$('aside'), article=$('article'), status=$('output')
 const buttons=[...document.querySelectorAll('[data-vote]')]
 const key='fieldsky.verse.draft.1'
-let rows=[],visible=[],current,votes={}
-if(new URLSearchParams(location.search).get('mood')==='epic')$('#mood').value='epic'
+let historyIds=new Set(),rows=[],visible=[],current,votes={}
+const params=new URLSearchParams(location.search)
+for(const id of ['batch','mood','group','filter']){
+    const el=$('#'+id),value=params.get(id)
+    if([...el.options].some(o=>o.value===value))el.value=value
+}
+const moods=new Map([...$('#mood').options].map(o=>[o.value,o.text]))
 const vote=v=>votes[v.id]||'待选'
 function add(parent,tag,text){
     const el=document.createElement(tag)
@@ -66,7 +73,9 @@ function add(parent,tag,text){
 }
 function render(id){
     const query=$('#search').value.trim().toLowerCase()
-    visible=rows.filter(v=>(!$('#mood').value||v.mood===$('#mood').value)&&
+    const batch=$('#batch').value
+    visible=rows.filter(v=>(batch==='history'?historyIds.has(v.id):!batch||(v.batch||'earlier')===batch)&&
+        (!$('#mood').value||v.mood===$('#mood').value)&&
         (!$('#group').value||v.style===$('#group').value)&&
         (!$('#filter').value||vote(v)===$('#filter').value)&&
         [v.author,v.work,v.full,v.zh].join(' ').toLowerCase().includes(query))
@@ -75,15 +84,15 @@ function render(id){
     $('#prev').disabled=i<=0
     $('#next').disabled=i<0||i===visible.length-1
     const count=rows.filter(v=>vote(v)==='入选').length
-    $('#counts').textContent=['待选','入选','略过'].map(s=>s+' '+rows.filter(v=>vote(v)===s).length).join('　 ')
+    $('#counts').textContent='当前 '+visible.length+' 篇　｜　全库 '+['待选','入选','略过'].map(s=>s+' '+rows.filter(v=>vote(v)===s).length).join('　 ')
     $('#apply').disabled=!count
     $('#apply').textContent='应用入选 ('+count+')'
     list.replaceChildren()
     for(const v of visible){
         const b=add(list,'button','')
         add(b,'b',vote(v))
-        add(b,'span',v.work)
-        add(b,'small',v.author)
+        add(b,'span',v.text.replaceAll('\n',' '))
+        add(b,'small',v.author+' · '+v.work)
         b.setAttribute('aria-current',v===current)
         b.onclick=()=>render(v.id)
     }
@@ -98,7 +107,7 @@ function render(id){
     else if(active.offsetTop-list.firstChild.offsetTop<list.scrollTop||active.offsetTop-list.firstChild.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)
         list.scrollTop=active.offsetTop-list.firstChild.offsetTop
     const v=current
-    add(article,'small',(v.mood==='epic'?'宏伟震撼　·　':'')+v.author+'　·　'+(i+1)+' / '+visible.length)
+    add(article,'small',(v.mood?moods.get(v.mood)+'　·　':'')+v.author+'　·　'+(i+1)+' / '+visible.length)
     add(article,'h2',v.work)
     if(v.source){
         const link=add(article,'a',v.edition+' · 查看原作 ↗')
@@ -139,8 +148,9 @@ $('#apply').onclick=async()=>{
 }
 try{
     rows=await (await fetch('/verses.json')).json()
+    historyIds=new Set(await (await fetch('/verse-history.json')).json())
     const saved=await (await fetch('/verse-selection.json')).json()
-    votes=JSON.parse(localStorage.getItem(key)||'null')||Object.fromEntries((saved||[]).map(id=>[id,'入选']))
+    votes={...Object.fromEntries((saved||[]).map(id=>[id,'入选'])),...JSON.parse(localStorage.getItem(key)||'{}')}
     status.textContent=saved?'项目已应用 '+saved.length+' 篇':'项目正在预览全部候选'
     render()
 }catch{status.textContent='读取失败，请检查句库和浏览器存储权限。'}
