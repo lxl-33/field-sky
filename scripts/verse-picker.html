@@ -42,6 +42,7 @@ input{flex-basis:100%}nav{margin:12px 0}article{padding:14px 18px}button,select{
 <main>
 <header><h1>✧ 星语选稿</h1><a href="/index.html" target="_blank">预览星图 ↗</a><button class="primary" id="apply" disabled>应用入选</button></header>
 <nav><input id="search" type="search" placeholder="搜索篇名、作者或原文" aria-label="搜索">
+<select aria-label="风格" id="mood"><option value="">全部风格</option><option value="epic">宏伟震撼</option></select>
 <select aria-label="分类" id="group"><option value="">全部分类</option><option value="chinese">中国诗词</option><option value="fiction">小说选段</option><option value="bible">圣经</option><option value="prose">散文与名句</option><option value="astra">原创短句</option></select>
 <select aria-label="状态" id="filter"><option value="">全部状态</option><option>待选</option><option>入选</option><option>略过</option></select></nav>
 <section><aside></aside><div class="detail"><article></article>
@@ -55,6 +56,7 @@ const $=s=>document.querySelector(s), list=$('aside'), article=$('article'), sta
 const buttons=[...document.querySelectorAll('[data-vote]')]
 const key='fieldsky.verse.draft.1'
 let rows=[],visible=[],current,votes={}
+if(new URLSearchParams(location.search).get('mood')==='epic')$('#mood').value='epic'
 const vote=v=>votes[v.id]||'待选'
 function add(parent,tag,text){
     const el=document.createElement(tag)
@@ -64,7 +66,8 @@ function add(parent,tag,text){
 }
 function render(id){
     const query=$('#search').value.trim().toLowerCase()
-    visible=rows.filter(v=>(!$('#group').value||v.style===$('#group').value)&&
+    visible=rows.filter(v=>(!$('#mood').value||v.mood===$('#mood').value)&&
+        (!$('#group').value||v.style===$('#group').value)&&
         (!$('#filter').value||vote(v)===$('#filter').value)&&
         [v.author,v.work,v.full,v.zh].join(' ').toLowerCase().includes(query))
     current=visible.find(v=>v.id===id)||visible[0]
@@ -95,7 +98,7 @@ function render(id){
     else if(active.offsetTop-list.firstChild.offsetTop<list.scrollTop||active.offsetTop-list.firstChild.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)
         list.scrollTop=active.offsetTop-list.firstChild.offsetTop
     const v=current
-    add(article,'small',v.author+'　·　'+(i+1)+' / '+visible.length)
+    add(article,'small',(v.mood==='epic'?'宏伟震撼　·　':'')+v.author+'　·　'+(i+1)+' / '+visible.length)
     add(article,'h2',v.work)
     if(v.source){
         const link=add(article,'a',v.edition+' · 查看原作 ↗')
