@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星语 · 寻星</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffdaa1;--paper:#fff5e1;--soft:#c1d5e8;--line:#b5d1f02b;--serif:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif}
+body{margin:0;background:#061326;color:var(--paper);font:15px/1.65 system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+canvas,#shade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#shade{background:linear-gradient(#030c1c66,transparent 22%,transparent 75%,#030a18e8),radial-gradient(ellipse at 50% 40%,#06172d75,transparent 55%)}
+body.reading #shade{background:#040e20d9;backdrop-filter:blur(6px)}
+#page{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;max-width:1240px;margin:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;transition:color .18s,background .18s}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:hover{color:var(--gold)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between}
+header{padding:clamp(12px,3vh,30px) 5%;gap:10px}
+#brand{gap:10px;letter-spacing:.2em;font:24px var(--serif)}
+#brand svg{width:36px;height:36px;color:var(--gold);stroke-width:1.1}
+nav{gap:clamp(14px,3vw,38px);color:#e8effb}
+main{overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-width:thin;scrollbar-color:#9dbce044 transparent}
+#cover{min-height:100%;width:100%;padding:26px 6vw 10dvh;flex-direction:column;text-shadow:0 2px 15px #031225;gap:0}
+#quote{display:block;max-width:24em;font:clamp(25px,3.1vw,46px)/1.85 var(--serif);letter-spacing:.12em;white-space:pre-line;text-wrap:balance;color:var(--paper)}
+#quote.long{font-size:clamp(21px,2.4vw,34px);letter-spacing:.045em;line-height:1.65}
+#credit{font:clamp(15px,1.45vw,20px)/1.8 var(--serif);color:#dbe3f2;letter-spacing:.09em;margin:20px 0 32px}
+#expand{color:var(--gold);display:flex;gap:9px;align-items:center;font-size:14px;letter-spacing:.08em}
+#expand svg{width:17px}
+#number{display:flex;align-items:center;gap:15px;font:15px Georgia,serif;color:var(--gold);letter-spacing:.15em;margin-bottom:26px}
+#number:before,#number:after{content:"";width:49px;height:1px;background:linear-gradient(90deg,transparent,#ffdda780)}
+#number:after{transform:scaleX(-1)}
+article{max-width:670px;margin:auto;padding:8px 25px 45px;overflow-wrap:anywhere}
+h1{font:normal clamp(25px,3vw,34px)/1.5 var(--serif);margin:10px 0;text-align:center}
+#by{text-align:center;color:var(--soft);font-size:14px}
+blockquote{margin:26px auto 20px;white-space:pre-line;text-align:center;font:clamp(18px,2vw,23px)/2 var(--serif);text-wrap:balance}
+blockquote.prose{text-align:left;line-height:1.85;text-wrap:wrap}
+mark{color:var(--gold);background:none}
+article p{white-space:pre-line;color:#d4deeb;line-height:2;font-size:16px;margin:9px 0}
+h2{font:normal 19px var(--serif);letter-spacing:.1em;color:var(--gold);margin:26px 0 10px}
+h2:before{content:"✦";font:14px serif;margin-right:10px}
+#collapse{color:var(--soft);margin:auto;font-size:14px;border-bottom:1px solid var(--line);min-height:36px}
+footer{margin:0 auto;width:min(94%,670px);padding:18px 0 clamp(18px,4vh,42px);gap:5px}
+.reading footer{border-top:1px solid var(--line)}
+footer button{min-width:44px;padding:0 10px;font-size:15px}
+#coin,#love{border-radius:28px;background:#0c1b3099;border:1px solid #d9e6ff45;min-width:110px}
+#coin{color:var(--gold);background:#43322577;border-color:#f0c68980}
+#love[aria-pressed=true]{color:#ffadad;border-color:#ffadad88}
+#love[aria-pressed=true] svg{fill:currentColor}
+#actions{display:flex;gap:12px}
+#notice{margin:auto;position:absolute;bottom:105px;inset-inline:0;width:fit-content;max-width:90%;background:#0a182bef;border:1px solid var(--line);padding:9px 18px;border-radius:24px;pointer-events:none;color:var(--gold);text-align:center}
+dialog{background:#0b192c;color:inherit;border:1px solid var(--line);width:min(500px,94vw);height:min(720px,85dvh);padding:20px;border-radius:22px}
+dialog[open]{display:flex;flex-direction:column;gap:12px}
+dialog::backdrop{background:#030b19b8;backdrop-filter:blur(4px)}
+.line strong{font:22px var(--serif)}.line button{width:44px}
+#filter{width:100%;background:#101f34;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+#list{overflow:auto;overscroll-behavior:contain;flex:1}
+#list button{display:block;text-align:left;width:100%;border-bottom:1px solid var(--line);padding:13px 6px}
+#list small{color:var(--soft);display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#list button[aria-current=true]{color:var(--gold)}
+#list em{font:14px system-ui;color:var(--gold);float:right}
+#list p{text-align:center;color:var(--soft)}
+@media(max-width:580px){
+ header{padding:12px 5%}nav{gap:18px;font-size:14px}nav button{gap:5px}#brand{font-size:21px}
+ #quote{letter-spacing:.06em}#cover{padding:16px 5% 9dvh}#credit{margin:17px 0 28px}
+ footer button{font-size:14px;gap:5px;padding:0 5px}#actions{gap:7px}#coin,#love{min-width:78px;padding:0 10px}
+ .turn span{display:none}article{padding:6px 6% 30px}footer{max-width:420px}
+}
+@media(max-height:540px){header,footer{padding-block:4px}#cover{padding-block:14px}#number,#credit{margin:7px 0}}
+@media(prefers-reduced-motion:no-preference){.enter{animation:appear .32s ease-out}@keyframes appear{from{transform:translateY(6px);opacity:.25}}}
+</style>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.5 12C-2 5 7 0 12 6c5-6 14-1 8.5 6Z"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
+<canvas aria-hidden="true"></canvas><div id="shade"></div>
+<div id="page">
+<header>
+<button id="brand" aria-label="星语，切换摘句与全文"><svg viewBox="0 0 36 36"><path d="M18 2Q19 17 31 18Q19 19 18 34Q17 19 5 18Q17 17 18 2Z" fill="currentColor"/><ellipse cx="18" cy="18" rx="18" ry="7" transform="rotate(-37 18 18)"/><circle cx="6" cy="7" r="1" fill="currentColor"/></svg>星语</button>
+<nav><button id="liked"><svg><use href="#heart"/></svg>我的喜爱</button>
+<button id="catalog"><svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5" stroke-width="2"/></svg>目录</button></nav>
+</header>
+<main>
+<button id="cover"><span id="number"></span><span id="quote">正在读入星语…</span><span id="credit"></span>
+<span id="expand"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>全文与点评</span></button>
+<article hidden><button id="collapse">收起全文</button><h1></h1><div id="by"></div><blockquote></blockquote><div id="notes"></div></article>
+</main>
+<footer>
+<button class="turn" id="prev" aria-label="上一篇"><svg><use href="#left"/></svg><span>上一篇</span></button>
+<div id="actions">
+<button id="love" aria-pressed="false"><svg><use href="#heart"/></svg><span>喜爱</span></button>
+<button id="coin" title="每次投入一枚免费虚拟星币"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 5Q13 11 18 12Q13 13 12 19Q11 13 6 12Q11 11 12 5Z" fill="currentColor"/></svg><span>投币</span></button>
+</div>
+<button class="turn" id="next" aria-label="下一篇"><span>下一篇</span><svg><use href="#right"/></svg></button>
+</footer>
+<div id="notice" role="status" hidden></div>
+</div>
+<dialog aria-labelledby="heading">
+<div class="line"><strong id="heading"></strong><button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+<input type="search" id="filter" placeholder="搜索篇名、作者、诗句" aria-label="搜索">
+<div id="list"></div>
+</dialog>
+<script type="module">
+const $=s=>document.querySelector(s)
+const main=$('main'), panel=$('dialog'), list=$('#list'), cover=$('#cover'), article=$('article')
+const key='fieldsky.reader.preview.v1'
+let rows=[],index=0,reading=false,onlyLiked=false,timeout
+let state={liked:[],coins:{}}
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
+function notice(text){
+    clearTimeout(timeout)
+    $('#notice').textContent=text
+    $('#notice').hidden=false
+    timeout=setTimeout(()=>$('#notice').hidden=true,1700)
+}
+function save(text){
+    try{localStorage.setItem(key,JSON.stringify(state));if(text)notice(text)}
+    catch{notice('浏览器未能保存，记录仅本次有效')}
+}
+function actions(){
+    const id=rows[index].id, liked=state.liked.includes(id)
+    $('#love').setAttribute('aria-pressed',liked)
+    $('#love span').textContent=liked?'已喜爱':'喜爱'
+    $('#coin span').textContent=state.coins[id]?'投币 '+state.coins[id]:'投币'
+}
+function show(i){
+    index=(i+rows.length)%rows.length
+    const v=rows[index], position=String(index+1).padStart(3,'0')+' / '+rows.length
+    state.last=v.id
+    $('#notice').hidden=true
+    cover.hidden=reading
+    article.hidden=!reading
+    document.body.classList.toggle('reading',reading)
+    $('#number').textContent=position
+    const split=v.style==='chinese'&&/^[^，。！？]{4,7}，[^，。！？]{4,7}[。！？]$/.test(v.text)
+    $('#quote').textContent=split?v.text.replace('，','，\n'):v.text
+    $('#quote').classList.toggle('long',v.text.length>22)
+    $('#credit').textContent=v.author+'《'+v.work+'》'
+    if(reading){
+        $('h1').textContent=v.work
+        $('#by').textContent=[v.author,v.edition,position].filter(Boolean).join('　·　')
+        const full=v.full||v.text,at=full.indexOf(v.text),poem=$('blockquote')
+        poem.classList.toggle('prose',full.length>32&&!full.includes('\n'))
+        poem.textContent=full
+        if(at>=0&&full!==v.text){
+            const mark=document.createElement('mark')
+            mark.textContent=v.text
+            poem.replaceChildren(full.slice(0,at),mark,full.slice(at+v.text.length))
+        }
+        const notes=$('#notes')
+        notes.replaceChildren()
+        for(const [title,body] of [['译文',v.zh],['点评',v.comment],[v.style==='astra'?'创作缘起':v.style==='bible'?'经文背景':'作品背景',v.context]]){
+            if(!body)continue
+            const heading=document.createElement('h2'),p=document.createElement('p')
+            heading.textContent=title
+            p.textContent=body
+            notes.append(heading,p)
+        }
+    }
+    actions()
+    main.scrollTop=0
+    const view=reading?article:cover
+    view.classList.remove('enter')
+    void view.offsetWidth
+    view.classList.add('enter')
+    save()
+}
+function renderList(){
+    const q=$('#filter').value.trim().toLowerCase()
+    list.replaceChildren()
+    rows.forEach((v,i)=>{
+        if(onlyLiked&&!state.liked.includes(v.id))return
+        if(![v.work,v.author,v.full,v.zh].join(' ').toLowerCase().includes(q))return
+        const b=document.createElement('button'),s=document.createElement('small'),meta=document.createElement('em')
+        b.setAttribute('aria-current',i===index)
+        meta.textContent=[state.liked.includes(v.id)?'♥':'',state.coins[v.id]?state.coins[v.id]+' 币':''].join(' ')
+        s.textContent=v.text.replaceAll('\n',' ')
+        b.append(meta,(i+1)+'　'+v.work+' · '+v.author,s)
+        b.onclick=()=>{panel.close();reading=true;show(i)}
+        list.append(b)
+    })
+    $('#heading').textContent=(onlyLiked?'我的喜爱':'全部星语')+' · '+list.childElementCount
+    if(!list.childElementCount){
+        const empty=document.createElement('p')
+        empty.textContent=q?'没有找到匹配的作品':'点亮心形，喜欢的星语就会留在这里。'
+        list.append(empty)
+    }
+}
+function browse(liked){
+    onlyLiked=liked
+    $('#filter').value=''
+    renderList()
+    panel.showModal()
+    list.scrollTop=0
+    list.querySelector('[aria-current=true]')?.scrollIntoView({block:'center'})
+}
+function enable(){
+    $('#prev').onclick=()=>show(index-1)
+    $('#next').onclick=()=>show(index+1)
+    $('#brand').onclick=cover.onclick=$('#collapse').onclick=()=>{reading=!reading;show(index)}
+    $('#love').onclick=()=>{
+        const id=rows[index].id,liked=state.liked.includes(id)
+        state.liked=liked?state.liked.filter(x=>x!==id):[id,...state.liked]
+        actions()
+        save(liked?'已取消喜爱':'已加入我的喜爱')
+    }
+    $('#coin').onclick=()=>{
+        const id=rows[index].id
+        state.coins[id]=(state.coins[id]||0)+1
+        actions()
+        save('✦ 星币 +1　·　本篇已投 '+state.coins[id]+' 枚')
+    }
+    $('#catalog').onclick=()=>browse(false)
+    $('#liked').onclick=()=>browse(true)
+    $('#close').onclick=()=>panel.close()
+    $('#filter').oninput=renderList
+    document.onkeydown=e=>{
+        if(panel.open||e.altKey||e.ctrlKey||e.metaKey)return
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight')show(index+(e.key==='ArrowLeft'?-1:1))
+        if(e.key==='Escape'&&reading){reading=false;show(index)}
+    }
+    let start
+    main.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null
+    main.ontouchcancel=()=>start=null
+    main.ontouchend=e=>{
+        if(!start)return
+        const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY
+        start=null
+        if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.8){
+            if(e.cancelable)e.preventDefault()
+            show(index+(dx<0?1:-1))
+        }
+    }
+}
+// Static panorama. Repaint only when the viewport changes.
+function sky(){
+    const canvas=$('canvas'),c=canvas.getContext('2d')
+    const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,2)
+    canvas.width=w*d;canvas.height=h*d;c.scale(d,d)
+    let seed=333
+    const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+    const normal=()=>random()+random()+random()-1.5
+    const horizon=h*.755
+    const bg=c.createLinearGradient(0,0,0,h)
+    for(const [at,color] of [[0,'#040d21'],[.35,'#11294c'],[.61,'#29547b'],[.71,'#8596ab'],[.76,'#c5a28e'],[1,'#061123']])bg.addColorStop(at,color)
+    c.fillStyle=bg;c.fillRect(0,0,w,h)
+    function glow(x,y,r,rgb,a){
+        const g=c.createRadialGradient(x,y,0,x,y,r)
+        g.addColorStop(0,'rgba('+rgb+','+a+')')
+        g.addColorStop(1,'rgba('+rgb+',0)')
+        c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+    }
+    const band=x=>h*(.64-.87*x/w+.095*Math.sin(5*x/w))
+    c.globalCompositeOperation='screen'
+    for(let i=0;i<1400;i++){
+        const x=w*random(),y=band(x)+h*.16*normal()
+        glow(x,y,h*(.008+random()**3*.1),i%3?'92,146,223':'210,161,219',.036)
+    }
+    for(let i=0;i<Math.max(4000,w*h/90);i++){
+        const x=random()*w,y=i%3?band(x)+normal()*h*.21:random()*h*.74
+        if(y<0||y>h*.72)continue
+        const size=random()**6*1.1+.2
+        c.fillStyle='rgba(205,227,255,'+(.1+random()*.64)+')'
+        c.fillRect(x,y,size,size)
+    }
+    for(let i=0;i<72;i++){
+        const x=random()*w,y=random()*h*.66,r=.5+random()**3*1.35
+        glow(x,y,8*r,'162,207,255',.36)
+        c.fillStyle=i%5?'#e7f6ff':'#ffe0a4'
+        c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
+        if(r>1.45){c.fillRect(x-.35,y-r*4,.7,r*8);c.fillRect(x-r*3,y-.35,r*6,.7)}
+    }
+    c.globalCompositeOperation='source-over'
+    for(let layer=0;layer<5;layer++){
+        const offset=random()*12
+        c.beginPath();c.moveTo(0,horizon)
+        for(let x=0;x<=w;x++){
+            const u=x/w,edge=Math.abs(u-.5)*2
+            let ridge=.5
+            for(let k=1;k<130;k*=2)ridge+=Math.sin(u*13*k+offset*k)/k*.32
+            const height=h*((.035-layer*.012)+edge*(.17-layer*.016)+ridge*.07+random()*.003)
+            c.lineTo(x,horizon-Math.max(0,height))
+        }
+        c.lineTo(w,horizon);c.closePath()
+        c.fillStyle=['#435877','#304565','#213955','#112d48','#081d34'][layer]
+        c.fill()
+    }
+    c.save();c.translate(0,horizon);c.scale(1,-1)
+    c.drawImage(canvas,0,(horizon-h*.21)*d,w*d,h*.21*d,0,-h*.21,w,h*.21)
+    c.restore()
+    const water=c.createLinearGradient(0,horizon,0,h)
+    water.addColorStop(0,'#5e85a488');water.addColorStop(.45,'#133351b8');water.addColorStop(.86,'#07162aff')
+    c.fillStyle=water;c.fillRect(0,horizon,w,h-horizon)
+    for(let i=0;i<w*2;i++){
+        const t=random()
+        c.fillStyle=i%2?'#99c7e82b':'#02132835'
+        c.fillRect(random()*w,horizon+t*h*.23,random()*(5+t*35),random()*1.1)
+    }
+    c.translate(w*.5,h*.797)
+    const scale=Math.max(.64,Math.min(1.2,w/850,h/720))
+    c.scale(scale,scale)
+    c.fillStyle='#031222'
+    c.fill(new Path2D('M-40 -7 Q-16 -3 39 -7 L29 0 H-30 Z M-12 -5 V-13 Q-2 -24 14 -14 L17 -5Z'))
+    c.fillRect(-21,-22,1.5,18)
+    glow(-21,-17,30,'255,148,45',.55)
+    c.fillStyle='#ffe5a2';c.fillRect(-23,-20,4,6)
+    for(let i=0;i<40;i++){
+        c.fillStyle='rgba(255,196,112,'+random()*.65+')'
+        c.fillRect(-21+normal()*13,i*1.1,random()*10,1)
+    }
+}
+sky()
+let resize
+window.onresize=()=>{clearTimeout(resize);resize=setTimeout(sky,100)}
+try{
+    const response=await fetch('/verses.json')
+    if(!response.ok)throw Error()
+    rows=await response.json()
+    const first=rows.findIndex(v=>v.id==='sky-river')
+    if(first>0)rows.unshift(...rows.splice(first,1))
+    show(Math.max(0,rows.findIndex(v=>v.id===state.last)))
+    enable()
+}catch{
+    $('#quote').textContent='星语加载失败，点此重试'
+    $('#expand').hidden=true
+    cover.onclick=()=>location.reload()
+}
+</script>
+</html>
