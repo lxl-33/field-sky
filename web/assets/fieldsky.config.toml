@@ -32,7 +32,7 @@ active = "classical"
 
 [theme.entries]
 [theme.entries.moonlight]
-name = "月光写实 · 十五星座"
+name = "月光写实 · 十八星座"
 manifest = "themes/moonlight/theme.json"
 
 [theme.entries.classical]
