@@ -473,7 +473,8 @@ async function start() {
     document.addEventListener('visibilitychange', flushState);
     const fadeMs = config.features.constellations?.fadeMs;
     const layers = transitions(Number.isFinite(fadeMs) ? clamp(fadeMs, 0, 3000) : 550);
-    const reveal = lineReveal(catalog, config.features.centerLines?.stepMs);
+    const trace = config.features.centerLines;
+    const reveal = lineReveal(catalog, trace?.stepMs, trace?.maxDurationMs);
     let focus;
     let hidingAll = false;
     const artIds = new Set([...plates.ids, ...figures.map(f => f.id)]);
@@ -627,13 +628,14 @@ async function start() {
         pen.beginPath();
         pen.globalAlpha = lineAlpha;
         if (pen.globalAlpha)
-            for (let i = segments.start; i < segments.end; i++) {
-                const [a, b] = catalog.lines[i];
-                const u = points.get('HIP ' + a), v = points.get('HIP ' + b);
-                if (u && v && (!equidistant || Math.hypot(u.x - v.x, u.y - v.y) < Math.min(w, h) * 180 / fov)) {
-                    const t = i === segments.end - 1 ? segments.fraction : 1;
-                    pen.moveTo(u.x, u.y);
-                    pen.lineTo(u.x + (v.x - u.x) * t, u.y + (v.y - u.y) * t);
+            for (let i = 0; i < segments.progress; i++) {
+                const t = Math.min(1, segments.progress - i);
+                for (const [a, b] of segments.layers[i]) {
+                    const u = points.get('HIP ' + a), v = points.get('HIP ' + b);
+                    if (u && v && (!equidistant || Math.hypot(u.x - v.x, u.y - v.y) < Math.min(w, h) * 180 / fov)) {
+                        pen.moveTo(u.x, u.y);
+                        pen.lineTo(u.x + (v.x - u.x) * t, u.y + (v.y - u.y) * t);
+                    }
                 }
             }
         pen.stroke();

@@ -166,7 +166,8 @@ description = "显示所有星座线，与居中星座线互斥。"
 enabled = true
 initial = true
 stepMs = 240
-description = "仅绘制画面中心所在星座的连线，切换或关闭时立即清除旧线，进入新星座后逐段绘制。stepMs 为每段耗时（0–3000 毫秒，0 为立即显示）。"
+maxDurationMs = 1000
+description = "居中星座线从各连通部分的中心星向外分层展开，同层同时绘制，切换或关闭时立即清除。stepMs 为每层耗时（0–3000 毫秒），maxDurationMs 限制整座总时长（0–10000 毫秒），任一为 0 时立即显示。"
 
 [features.art]
 enabled = true
