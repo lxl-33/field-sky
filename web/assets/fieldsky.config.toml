@@ -150,7 +150,8 @@ description = "本地日期、以现在为中心的时间轴及回到现在"
 
 [features.location]
 enabled = true
-description = "点击观测地点后输入经纬度或使用卫星定位。输入面板随键盘调整高度。"
+promptOnStart = true
+description = "promptOnStart 在未保存观测地点时自动打开面板，关闭可跳过本次。离线选择城市后确认，或输入经纬度。仅点击卫星定位时请求位置权限。"
 
 [features.gps]
 enabled = true

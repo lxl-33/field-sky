@@ -1,3 +1,4 @@
+import {cities} from './cities.js'
 import {skyController} from './sky-tools.js'
 import {objectDetails} from './details.js'
 import {musicControl} from './music.js'
@@ -206,7 +207,19 @@ async function start() {
     bindEditor('search',searchEditor,'query')
     let hasSite=false
     const coordinateText=(axis:keyof Site)=>hasSite?site[axis].toFixed(4):''
-    bindEditor('place',locationEditor,'lat',()=>{
+    const city=el<HTMLSelectElement>('city')
+    city.setAttribute('aria-label',msg.chooseCity)
+    for(const [zh,en] of cities)city.add(new Option(locale.tag.startsWith('zh')?zh:en,en))
+    city.onchange=()=>{
+        const choice=cities[city.selectedIndex-1]
+        if(!choice)return
+        field('lat').value=String(choice[2])
+        field('lon').value=String(choice[3])
+        el('gpsStatus').textContent=''
+    }
+    for(const axis of ['lat','lon'])field(axis).oninput=()=>{city.selectedIndex=0}
+    bindEditor('place',locationEditor,'city',()=>{
+        city.selectedIndex=hasSite?1+cities.findIndex(([, ,lat,lon])=>site.lat===lat&&site.lon===lon):0
         field('lat').value=coordinateText('lat')
         field('lon').value=coordinateText('lon')
         el('gpsStatus').textContent=''
@@ -516,6 +529,8 @@ async function start() {
         lastSnapshot=signature
         migrating=false
     }
+    if(!hasSite&&enabled('location')&&config.features.location.promptOnStart!==false)
+        el('place').click()
     flushState()
     setInterval(flushState,500)
     document.addEventListener('visibilitychange',flushState)
