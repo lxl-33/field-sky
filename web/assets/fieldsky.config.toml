@@ -193,6 +193,10 @@ description = "方位与高度读数"
 enabled = true
 description = "显示选中天体名称和观测模式；启用 follow 后，点击模式可在自由观测与举机跟随之间切换"
 
+[features.colorStars]
+enabled = true
+description = "为部分亮星添加冷暖色与同色光晕，白天保留星点和星名对比。关闭后使用原有白色星点及日光衰减。"
+
 [features.milkyWay]
 enabled = true
 description = "按银道坐标绘制离线银河，随时间和视角移动，白天自动减淡。设为 false 隐藏。云纹为艺术模拟。"

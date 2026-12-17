@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {starStyle} from '../web/assets/js/star-style.js'
+import {starStyle,starVisibility,starColor} from '../web/assets/js/star-style.js'
 
 for(const contrast of [.5,1.4,2]){
     let previous=starStyle(-2,contrast,.9)
@@ -15,3 +15,10 @@ for(const contrast of [.5,1.4,2]){
 }
 assert.ok(starStyle(4,1.4,.9).alpha>.75)
 assert.equal(starStyle(4,1.4).glow,0)
+
+assert.equal(starVisibility(0,1,true),1)
+assert.equal(starVisibility(1,1,false),0)
+assert.ok(starVisibility(1,1,true)>.8)
+assert.equal(starVisibility(1,0,true),1)
+assert.notEqual(starColor('HIP 80763'),starColor('HIP 24436'))
+assert.equal(starColor('unknown'),'240,247,255')

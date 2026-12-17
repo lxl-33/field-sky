@@ -24,8 +24,8 @@ export function landscape(view, fov, w, h, equidistant) {
             const day = clamp((sun.alt + 15) / 25, 0, 1);
             const dusk = clamp(1 - Math.abs(sun.alt + 3) / 13, 0, 1);
             const grad = ctx.createLinearGradient(0, clamp(horizon - 1.5 * focal, -2 * h, 0), 0, clamp(horizon, 1, h * 3));
-            grad.addColorStop(0, rgb([2, 5, 9], [29, 76, 124], day));
-            grad.addColorStop(1, rgb([9, 16, 21], [139, 181, 202], day));
+            grad.addColorStop(0, rgb([6, 10, 34], [20, 81, 169], day));
+            grad.addColorStop(1, rgb([32, 29, 64], [111, 185, 237], day));
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, w, h);
             if (dusk > 0) {

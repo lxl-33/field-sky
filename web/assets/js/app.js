@@ -6,7 +6,7 @@ import { importPreferences } from './preferences.js';
 import { configureMenuIcons } from './menu-drag.js';
 import { parse, stringify } from './vendor/smol-toml/index.js';
 import { applyLayout, loadConfig, rangeInput } from './config.js';
-import { starStyle } from './star-style.js';
+import { starStyle, starColor, starVisibility } from './star-style.js';
 import { lineReveal } from './line-reveal.js';
 import { transitions } from './fade.js';
 import { loadPlates } from './plates.js';
@@ -27,6 +27,7 @@ async function start() {
     var _a, _b, _c;
     const config = await loadConfig();
     const enabled = (id) => config.features[id]?.enabled === true;
+    const colorful = enabled('colorStars');
     const galaxy = enabled('milkyWay') ? galaxyLayer() : null;
     const initial = (id) => enabled(id) && config.features[id].initial === true;
     const bridge = window.FieldSky;
@@ -533,7 +534,7 @@ async function start() {
         const scene = landscape(view, fov, w, h, equidistant);
         const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
         const daylight = enabled('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
-        const canvasSky = !!galaxy || equidistant || !engine || skyLight < 1;
+        const canvasSky = colorful || !!galaxy || equidistant || !engine || skyLight < 1;
         if (engine)
             sky.style.opacity = canvasSky ? '0' : '1';
         if (canvasSky) {
@@ -618,6 +619,7 @@ async function start() {
             }
         pen.stroke();
         pen.restore();
+        const visibility = starVisibility(daylight, skyLight, colorful);
         for (const s of plotted) {
             const p = points.get(s[0]);
             if (!p)
@@ -632,30 +634,40 @@ async function start() {
                     }
             }
             const boost = emphasis * strength;
-            const light = s[0] === 'Sun' ? .35 + .65 * skyLight : s[0] === 'Moon' ? 1 : (1 - daylight * skyLight) ** 2;
+            const light = s[0] === 'Sun' ? .35 + .65 * skyLight : s[0] === 'Moon' ? 1 : visibility;
             pen.globalAlpha = Math.max(light, boost);
             if (s[3] > limit && constellationStars.has(s[0]))
                 pen.globalAlpha *= lineAlpha;
             if (canvasSky || boost > 0) {
                 const style = boost ? starStyle(s[3], contrast, boost) : starStyles.get(s);
+                const rgb = colorful ? starColor(s[0]) : '240,247,255';
                 if (style?.glow) {
-                    const outer = style.radius * 4;
+                    const outer = style.radius * (colorful ? 6 : 4);
                     const halo = pen.createRadialGradient(p.x, p.y, 0, p.x, p.y, outer);
-                    halo.addColorStop(0, 'rgba(202,227,255,' + style.glow * .65 + ')');
-                    halo.addColorStop(.4, 'rgba(152,198,255,' + style.glow * .18 + ')');
-                    halo.addColorStop(1, 'rgba(152,198,255,0)');
+                    halo.addColorStop(0, 'rgba(' + rgb + ',' + style.glow * .65 + ')');
+                    halo.addColorStop(.4, 'rgba(' + rgb + ',' + style.glow * .18 + ')');
+                    halo.addColorStop(1, 'rgba(' + rgb + ',0)');
                     pen.fillStyle = halo;
                     pen.fillRect(p.x - outer, p.y - outer, outer * 2, outer * 2);
                 }
-                pen.fillStyle = style ? 'rgba(240,247,255,' + style.alpha + ')' : '#cabd9e';
+                const alpha = style?.alpha ?? 1;
+                const core = colorful ? alpha + (1 - alpha) * daylight * skyLight * .55 : alpha;
+                pen.fillStyle = style ? 'rgba(' + rgb + ',' + core + ')' : colorful ? '#ffe1a6' : '#cabd9e';
                 pen.beginPath();
                 pen.arc(p.x, p.y, style?.radius ?? Math.max(.65, 2.7 - s[3] * .33), 0, 2 * Math.PI);
                 pen.fill();
             }
             if (enabled('starNames') && (s[4] || s[5]) && s[3] < 1.5) {
-                pen.fillStyle = '#82969b';
+                pen.fillStyle = colorful && daylight > .25 ? '#e2efff' : '#82969b';
                 pen.font = '12px sans-serif';
                 const name = title(s);
+                if (colorful && daylight > .25) {
+                    pen.save();
+                    pen.strokeStyle = 'rgba(8,28,55,.8)';
+                    pen.lineWidth = 2.5;
+                    pen.strokeText(name, p.x + 6, p.y - 4);
+                    pen.restore();
+                }
                 pen.fillText(name, p.x + 6, p.y - 4);
                 if (constellationNames) {
                     const width = pen.measureText(name).width;
