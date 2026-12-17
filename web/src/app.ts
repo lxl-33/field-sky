@@ -1,3 +1,4 @@
+import {musicControl} from './music.js'
 import {galaxyLayer} from "./galaxy.js"
 import {starVerse} from './star-verse.js'
 import {weatherTool} from './weather.js'
@@ -252,6 +253,7 @@ async function start() {
         window.FieldSky?.setNightMode?.(on)
         dirty=true
     }
+    if(enabled('music'))musicControl(el('music'),config.features.music,()=>report(msg.musicError))
     night(initial('night'))
     el('night').onclick=()=>night(!document.body.classList.contains('night'))
     applyLayout(config,p=>{

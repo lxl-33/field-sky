@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寻星</title><link rel="stylesheet" href="style.css"></head>
 <body><main><canvas id="sky" aria-label="实时星图"></canvas><div id="plates" aria-hidden="true" hidden></div><canvas id="overlay" aria-hidden="true"></canvas>
 <details class="corner tools" name="corner-menu" id="tools-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a6 6 0 0 1-7.7 5.7l-8 8a2.1 2.1 0 0 1-3-3l8-8A6 6 0 0 1 18 2l-4 4 3 3 4-4z"/></svg><span class="sr-only" data-text="tools">工具</span></summary><div class="menu-frame" id="slot-top"><button id="search" data-text="search" aria-haspopup="dialog">搜索天体</button><button id="weather" data-text="weather" aria-haspopup="dialog">天气</button>
+<button id="music" aria-pressed="false" data-text="music" hidden>背景音乐</button>
 <button id="verse-control" aria-haspopup="dialog" hidden><span data-text="starVerse">星语</span><span id="verse-summary"></span></button></div></details>
 <div id="slot-floating"></div>
 <div class="controls"><div id="readout"><div id="slot-readout"><div id="star-filter">

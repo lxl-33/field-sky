@@ -11,18 +11,24 @@ type Preset={label:string,azimuth?:number,altitude?:number,fov?:number,offsetMin
 type Slot='top'|'readout'|'bottom'
 type Placement={id:string,xPercent:number,yPercent:number}
 export type Config={
-    interface?:{accent?:string,keyboardGapPx?:number},
+    guide?:Record<string,string>,interface?:{accent?:string,keyboardGapPx?:number},
     state?:Record<string,unknown>,native:{nightBrightnessCap:number,gpsTimeoutMs:number,sensorIntervalMs:number},version:number,engine:'preview'|'stellarium',language:string,rememberPreferences:boolean,
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&{initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&{file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export async function loadConfig():Promise<Config>{
     const defaults=await (await fetch('fieldsky.config.toml')).text()
     const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
     if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
+    // Only upgrade saved configurations predating the music guide.
+    if(!c.guide?.music&&!c.features.music&&!c.presets.music){
+        c.features.music={enabled:true,file:'music/cygnus.mp3',volume:0.25}
+        ;(c.guide??={}).music='features.music: file (assets), volume (0–1)'
+        if(!c.layout.top.includes('music'))c.layout.top.push('music')
+    }
     if(!c.features.weather&&c.layout.top.includes('search')&&!c.layout.top.includes('weather')){
         c.features.weather={enabled:true,maxCloud:40,maxRain:20,sunBelow:12}
         c.layout.top.splice(c.layout.top.indexOf('search')+1,0,'weather')
@@ -48,7 +54,7 @@ export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
     return Number(input.value)
 }
 export function applyLayout(c:Config,activate:(preset:Preset)=>void){
-    const ids:Record<string,string>={search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',night:'night',
+    const ids:Record<string,string>={search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',night:'night',music:'music',
         constellations:'constellations',terrain:'terrain-control',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
     if(!c.features.constellations&&[...c.layout.top,...c.layout.bottom,...c.layout.readout,...(c.layout.floating??[]).map(item=>item.id)].some(id=>id==='lines'||id==='art')){
         c.features.constellations={enabled:true}
