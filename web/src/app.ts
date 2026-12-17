@@ -408,7 +408,7 @@ async function start() {
     const layers=transitions(Number.isFinite(fadeMs)?clamp(fadeMs!,0,3000):550)
     const reveal=lineReveal(catalog,config.features.centerLines?.stepMs)
     let focus:string|undefined
-    let segments=reveal(undefined,0)
+    let hidingAll=false
     const artIds=new Set([...plates.ids,...figures.map(f=>f.id)])
     const weights=new Map<string,number>()
     let frameAt=localFrame(site,clock.now())
@@ -463,19 +463,21 @@ async function start() {
         const center=centerArt||centerLines?regions.at(view,frameAt):undefined
         const only=centerArt?center:undefined
         layers.begin(now)
-        const showLines=lines||centerLines&&!!center
-        const lineAlpha=layers.opacity('lines',showLines)
-        // Freeze the current segment while fading out, never expose the full catalog.
-        if(showLines||!lineAlpha){
-            const next=centerLines?center:undefined
-            segments=reveal(next,now)
-            if(segments.active)dirty=true
-            if(focus!==next||lineStars!==showLines){
-                focus=next
-                focusedStars=segments.stars
-                lineStars=showLines
-                updateVisibility()
-            }
+        const next=centerLines?center:undefined
+        const allAlpha=layers.opacity('lines',lines)
+        const suppressAll=centerLines||focus!==undefined
+        if(suppressAll)hidingAll=true
+        if(lines||!allAlpha)hidingAll=false
+        // A centered trace has its own reveal. Never fade a previous group over it.
+        const lineAlpha=centerLines?Number(!!next):hidingAll?0:allAlpha
+        const showLines=lines||lineAlpha>0
+        const segments=reveal(next,now)
+        if(segments.active)dirty=true
+        if(focus!==next||lineStars!==showLines){
+            focus=next
+            focusedStars=segments.stars
+            lineStars=showLines
+            updateVisibility()
         }
         weights.clear()
         for(const id of artIds){
@@ -526,7 +528,10 @@ async function start() {
             }
         }
         pen.globalAlpha=1
-        pen.strokeStyle='rgba(76,123,137,.36)';pen.beginPath()
+        pen.save()
+        pen.strokeStyle=centerLines?'rgba(133,222,244,.85)':'rgba(76,123,137,.36)'
+        pen.lineWidth=centerLines?1.6:1
+        pen.beginPath()
         pen.globalAlpha=lineAlpha
         if(pen.globalAlpha)for(let i=segments.start;i<segments.end;i++){
             const [a,b]=catalog.lines[i]
@@ -538,7 +543,7 @@ async function start() {
             }
         }
         pen.stroke()
-        pen.globalAlpha=1
+        pen.restore()
         regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity)
         if(layers.active())dirty=true
         if(drawGround&&groundOpacity>0){

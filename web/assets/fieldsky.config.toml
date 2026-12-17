@@ -140,7 +140,7 @@ description = "红光模式"
 [features.constellations]
 enabled = true
 fadeMs = 550
-description = "fadeMs 为星座插画、名称、线和边界淡入淡出毫秒数（0–3000，0 关闭）。星座子菜单，布局 ID 为 constellations。全部插画和居中插画互斥。"
+description = "fadeMs 为星座插画、名称、全图连线和边界淡入淡出毫秒数（0–3000，0 关闭）。星座子菜单，布局 ID 为 constellations。全部插画和居中插画互斥。"
 
 [features.centerArt]
 enabled = true
@@ -165,8 +165,8 @@ description = "显示所有星座线，与居中星座线互斥。"
 [features.centerLines]
 enabled = true
 initial = true
-stepMs = 140
-description = "仅绘制画面中心所在星座的连线，切换星座后从头逐段绘制。stepMs 为每段耗时（0–3000 毫秒，0 为立即显示）。"
+stepMs = 240
+description = "仅绘制画面中心所在星座的连线，切换或关闭时立即清除旧线，进入新星座后逐段绘制。stepMs 为每段耗时（0–3000 毫秒，0 为立即显示）。"
 
 [features.art]
 enabled = true

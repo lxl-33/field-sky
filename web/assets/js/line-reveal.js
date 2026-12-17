@@ -1,5 +1,5 @@
-export function lineReveal(catalog, stepMs = 140) {
-    const duration = Number.isFinite(stepMs) ? Math.max(0, Math.min(3000, stepMs)) : 140;
+export function lineReveal(catalog, stepMs = 240) {
+    const duration = Number.isFinite(stepMs) ? Math.max(0, Math.min(3000, stepMs)) : 240;
     let current, started = 0;
     const stars = new Set();
     return (id, now) => {

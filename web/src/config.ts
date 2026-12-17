@@ -28,7 +28,7 @@ export async function loadConfig():Promise<Config>{
         c.layout.top.splice(c.layout.top.indexOf('search')+1,0,'weather')
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
-    if(c.features.lines?.enabled)c.features.centerLines??={enabled:true,initial:false,stepMs:140}
+    if(c.features.lines?.enabled)c.features.centerLines??={enabled:true,initial:false,stepMs:240}
     c.observer??=null
     for(const entry of Object.values(c.theme.entries))entry.manifest??=null
     if(![1,2].includes(c.version) || !['preview','stellarium'].includes(c.engine))throw Error('fieldsky.config.toml: version / engine')

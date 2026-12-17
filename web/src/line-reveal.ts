@@ -1,7 +1,7 @@
 import type {Catalog} from './sky.js'
 
-export function lineReveal(catalog:Catalog,stepMs=140){
-    const duration=Number.isFinite(stepMs)?Math.max(0,Math.min(3000,stepMs)):140
+export function lineReveal(catalog:Catalog,stepMs=240){
+    const duration=Number.isFinite(stepMs)?Math.max(0,Math.min(3000,stepMs)):240
     let current:string|undefined,started=0
     const stars=new Set<string>()
     return (id:string|undefined,now:number)=>{

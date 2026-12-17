@@ -15,7 +15,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_a = c.features).centerLines ?? (_a.centerLines = { enabled: true, initial: false, stepMs: 140 });
+        (_a = c.features).centerLines ?? (_a.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);
