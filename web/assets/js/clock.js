@@ -39,8 +39,8 @@ export function observationClock(locale, options, redraw) {
         base = performance.now();
         redraw();
     };
-    function refresh() {
-        if (panel.hidden)
+    function refresh(opening = false) {
+        if (panel.hidden || (!opening && panel.closest("dialog:not([open])")))
             return;
         const d = new Date(now());
         output.textContent = format.format(d);

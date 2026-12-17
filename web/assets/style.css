@@ -285,6 +285,10 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
 
 #speed.shortcut::before{content:attr(data-rate);font:600 14px system-ui;color:var(--accent);font-variant-numeric:tabular-nums}
 #speed.shortcut[data-long]::before{font-size:10px}
+#speed-settings{display:flex;align-items:center;gap:10px;margin:8px 0}
+#speed-editor #time-panel{gap:6px;padding:10px 12px;grid-template-columns:minmax(0,1fr)}
+#speed-editor #clock-value{font-size:14px}
+#speed-editor #timeline{margin-top:0}
 #speed-value{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;margin-right:auto}
 #speed-wheels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;user-select:none}
 #speed-wheels small{color:var(--muted);font-size:12px}

@@ -94,6 +94,7 @@ export function speedPicker(clock, msg) {
         digits.forEach((_, i) => digits[i] = Number(current[i]));
     }
     function prepare() {
+        clock.refresh(true);
         columns.forEach(column => column.reset());
         load(clock.rate());
         preview();
@@ -104,7 +105,12 @@ export function speedPicker(clock, msg) {
             return;
         trigger.dataset.rate = text;
         trigger.toggleAttribute("data-long", text.length > 4);
-        trigger.setAttribute('aria-label', msg.speed + ' ' + text);
+        const combined = dialog.contains(document.getElementById('time-panel'));
+        const title = combined ? msg.time : msg.speed;
+        document.getElementById('speed-title').textContent = title;
+        document.querySelector('#speed-settings span').hidden = !combined;
+        trigger.title = title;
+        trigger.setAttribute('aria-label', title + ' ' + text);
     }
     function apply(rate) {
         clock.setRate(rate);

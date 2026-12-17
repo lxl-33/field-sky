@@ -40,8 +40,8 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         base = performance.now()
         redraw()
     }
-    function refresh() {
-        if(panel.hidden)return
+    function refresh(opening=false) {
+        if(panel.hidden||(!opening&&panel.closest("dialog:not([open])")))return
         const d = new Date(now())
         output.textContent = format.format(d)
         strip.value = String(Math.round((d.getTime()-Date.now())/minute))

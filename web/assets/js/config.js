@@ -130,6 +130,15 @@ export function applyLayout(c, activate) {
         if (id === 'follow' && !button.hidden)
             document.getElementById('view-mode').hidden = true;
     }
+    // Keep the saved menu layout intact so hiding the shortcut restores the time control.
+    const speed = controls.get('speed');
+    if (speed?.classList.contains('shortcut') && !speed.hidden && controls.has('time') && c.layout.top.includes('time')) {
+        used.add('time');
+        const panel = document.getElementById('time-panel');
+        document.getElementById('speed-settings').before(panel);
+        panel.hidden = false;
+        document.getElementById('live').hidden = true;
+    }
     for (const slot of ['top', 'readout', 'bottom']) {
         const host = document.getElementById('slot-' + slot);
         for (const key of c.layout[slot]) {
@@ -156,7 +165,7 @@ export function applyLayout(c, activate) {
         used.add(item.id);
     }
     const timeButton = document.getElementById('time-toggle');
-    if (timeButton.closest('.corner'))
+    if (!timeButton.hidden && timeButton.closest('.corner'))
         timeButton.after(document.getElementById('time-panel'));
     for (const menu of Array.from(document.querySelectorAll('.corner'))) {
         const icon = menu.id === 'tools-menu' ? 'tools' : 'graphics';

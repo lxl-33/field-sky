@@ -125,6 +125,15 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
         button.setAttribute('aria-label',button.title)
         if(id==='follow'&&!button.hidden)document.getElementById('view-mode')!.hidden=true
     }
+    // Keep the saved menu layout intact so hiding the shortcut restores the time control.
+    const speed=controls.get('speed')
+    if(speed?.classList.contains('shortcut')&&!speed.hidden&&controls.has('time')&&c.layout.top.includes('time')){
+        used.add('time')
+        const panel=document.getElementById('time-panel')!
+        document.getElementById('speed-settings')!.before(panel)
+        panel.hidden=false
+        document.getElementById('live')!.hidden=true
+    }
     for(const slot of ['top','readout','bottom'] as const){
         const host=document.getElementById('slot-'+slot)!
         for(const key of c.layout[slot]){
@@ -147,7 +156,7 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
     }
 
     const timeButton=document.getElementById('time-toggle')!
-    if(timeButton.closest('.corner'))timeButton.after(document.getElementById('time-panel')!)
+    if(!timeButton.hidden&&timeButton.closest('.corner'))timeButton.after(document.getElementById('time-panel')!)
     for(const menu of Array.from(document.querySelectorAll<HTMLDetailsElement>('.corner'))){
         const icon=menu.id==='tools-menu'?'tools':'graphics'
         menu.hidden=c.layout.icons?.[icon]?.visible===false||!menu.querySelector('.menu-frame > :not([hidden]):not(#panel):not(#time-panel)')

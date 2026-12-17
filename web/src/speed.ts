@@ -1,6 +1,6 @@
 import {maxRate,type observationClock} from './clock.js'
 
-export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{speed:string,speedPlaces:string,speedPause:string}){
+export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{time:string,speed:string,speedPlaces:string,speedPause:string}){
     const dialog=document.getElementById('speed-editor') as HTMLDialogElement
     const trigger=document.getElementById('speed')!
     const output=document.getElementById('speed-value')!
@@ -86,6 +86,7 @@ export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{speed
         digits.forEach((_,i)=>digits[i]=Number(current[i]))
     }
     function prepare(){
+        clock.refresh(true)
         columns.forEach(column=>column.reset())
         load(clock.rate())
         preview()
@@ -95,7 +96,12 @@ export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{speed
         if(trigger.dataset.rate===text)return
         trigger.dataset.rate=text
         trigger.toggleAttribute("data-long",text.length>4)
-        trigger.setAttribute('aria-label',msg.speed+' '+text)
+        const combined=dialog.contains(document.getElementById('time-panel'))
+        const title=combined?msg.time:msg.speed
+        document.getElementById('speed-title')!.textContent=title
+        document.querySelector<HTMLElement>('#speed-settings span')!.hidden=!combined
+        trigger.title=title
+        trigger.setAttribute('aria-label',title+' '+text)
     }
     function apply(rate:number){
         clock.setRate(rate)

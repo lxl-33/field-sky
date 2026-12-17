@@ -471,7 +471,8 @@ async function start() {
         updateSearchResults()
     }
     delete state.panel
-    const panels=[['time','time-panel','time-toggle'],['magnitude','limit-panel','limit-toggle']]
+    const panels=[['magnitude','limit-panel','limit-toggle']]
+    if(!el('time-toggle').hidden)panels.push(['time','time-panel','time-toggle'])
     for(const [feature,id,button] of panels){
         if(enabled(feature)&&typeof state[id]==='boolean'){
             el(id).hidden=!state[id]
