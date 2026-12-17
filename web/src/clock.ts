@@ -19,12 +19,22 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     let epoch:number|null = null
     let offsetMinutes = 0
     let base = 0
-    const now = () => epoch === null ? Date.now() : epoch + performance.now() - base
+    let rate = 1
+    const now = () => {
+        if(epoch===null)return Date.now()
+        const ms=epoch+(performance.now()-base)*rate
+        if(ms>=latest&&rate!==0){
+            rate=0
+            epoch=latest
+            offsetMinutes=(latest-Date.now())/minute
+        }
+        return bounded(ms)
+    }
     const earliest = +new Date(options.firstYear,0,1)
     const latest = +new Date(options.lastYear+1,0,1)-1
     const bounded = (ms:number) => Math.max(earliest,Math.min(latest,ms))
     const set = (ms:number|null) => {
-        epoch = ms === null ? null : bounded(ms)
+        epoch = ms === null ? (rate===1?null:Date.now()) : bounded(ms)
         offsetMinutes = epoch===null?0:(epoch-Date.now())/minute
         base = performance.now()
         redraw()
@@ -76,6 +86,14 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     strip.onlostpointercapture = strip.onpointercancel = e => {
         if(e.pointerId===pointer)pointer=null
     }
-    document.getElementById('live')!.onclick = () => {set(null);refresh()}
-    return {now,refresh,offset:()=>offsetMinutes,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
+    function live(){rate=1;set(null);refresh()}
+    function setRate(value:number){
+        if(!Number.isInteger(value)||value<0||value>999999||value===rate)return
+        const ms=now()
+        rate=value
+        set(ms)
+        refresh()
+    }
+    document.getElementById('live')!.onclick = live
+    return {now,refresh,live,setRate,rate:()=>rate,offset:()=>offsetMinutes,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
 }

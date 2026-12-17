@@ -12,7 +12,7 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,dragga
         const panel=menu.querySelector<HTMLElement>('.menu-frame')
         const id=menu.id.replace(/-menu$/,'') as keyof Icons
         const icon=icons[id]??={visible:true}
-        icon.bottomOffsetPx??={tools:52,graphics:0,follow:104,search:156}[id]
+        icon.bottomOffsetPx??={tools:52,graphics:0,follow:104,search:156,speed:208}[id]
         if(typeof icon.bottomOffsetPx==='number'&&Number.isFinite(icon.bottomOffsetPx)&&!menu.style.top)
             menu.style.setProperty('--icon-offset',icon.bottomOffsetPx+'px')
         let drag:{id:number,x:number,y:number,left:number,top:number,moved:boolean}|undefined

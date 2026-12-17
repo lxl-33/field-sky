@@ -15,6 +15,7 @@ import { loadPlates } from './plates.js';
 import { artLayer } from './art.js';
 import { loadTerrain } from './terrain.js';
 import { landscape } from './landscape.js';
+import { speedPicker } from './speed.js';
 import { observationClock } from './clock.js';
 import { clamp, localFrame, rad, screenProject, search, validSite, wrap } from './sky.js';
 import { loadEngine, solarNames } from './engine.js';
@@ -188,7 +189,7 @@ async function start() {
     }
     window.visualViewport?.addEventListener('resize', fitEditor);
     window.visualViewport?.addEventListener('scroll', fitEditor);
-    function bindEditor(button, dialog, input) {
+    function bindEditor(button, dialog, input, prepare) {
         const trigger = el(button);
         trigger.onclick = () => {
             const menu = trigger.closest('details');
@@ -199,8 +200,9 @@ async function start() {
                 field('lon').value = hasSite ? String(site.lon) : '';
             }
             fitEditor();
+            prepare?.();
             dialog.showModal();
-            field(input).focus();
+            el(input).focus();
         };
         dialog.querySelector('button').onclick = () => dialog.close();
         dialog.onclick = event => {
@@ -211,6 +213,8 @@ async function start() {
                 dialog.close();
         };
     }
+    const picker = speedPicker(clock, msg);
+    bindEditor('speed', el('speed-editor'), 'speed-ones', picker.prepare);
     bindEditor('search', searchEditor, 'query');
     bindEditor('place', locationEditor, 'lat');
     let hasSite = false;
@@ -584,9 +588,10 @@ async function start() {
     function draw(now) {
         if (document.hidden)
             return;
-        if (now - lastTime >= 1000 || lastTime === 0) {
+        if (now - lastTime >= Math.max(1000 / 30, 1000 / Math.max(1, clock.rate())) || lastTime === 0) {
             clock.refresh();
             const ms = clock.now(), frame = localFrame(site, ms);
+            picker.update();
             frameAt = frame;
             engine?.time(site, ms);
             for (const s of patterns)

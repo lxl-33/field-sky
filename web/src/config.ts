@@ -45,6 +45,11 @@ export async function loadConfig():Promise<Config>{
     // Move legacy menu entries to independent buttons without resetting
     // placements chosen by users of the floating layout.
     const icons=c.layout.icons??={}
+    if(!c.guide?.speed&&!c.features.speed&&!c.presets.speed){
+        c.features.speed={enabled:true}
+        ;(c.guide??={}).speed='features.speed.enabled / layout.icons.speed: 0–999999×'
+    }
+    if(c.features.speed)icons.speed??={visible:true,bottomOffsetPx:208}
     for(const id of ['search','follow'] as const){
         if(!icons[id]&&c.layout.top.includes(id)){
             icons[id]={visible:true,bottomOffsetPx:id==='search'?156:104}
@@ -72,7 +77,7 @@ export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
     return Number(input.value)
 }
 export function applyLayout(c:Config,activate:(preset:Preset)=>void){
-    const ids:Record<string,string>={search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',night:'night',music:'music',
+    const ids:Record<string,string>={speed:'speed',search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',night:'night',music:'music',
         constellations:'constellations',terrain:'terrain-control',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
     if(!c.features.constellations&&[...c.layout.top,...c.layout.bottom,...c.layout.readout,...(c.layout.floating??[]).map(item=>item.id)].some(id=>id==='lines'||id==='art')){
         c.features.constellations={enabled:true}
@@ -104,7 +109,7 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
         controls.set(key,button)
     }
     const used=new Set<string>()
-    for(const id of ['search','follow'] as const){
+    for(const id of ['speed','search','follow'] as const){
         const icon=c.layout.icons?.[id]
         const button=controls.get(id)
         if(!icon||!button)continue

@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+speed = "features.speed.enabled 启用观测时间倍速。layout.icons.speed 设置主屏入口位置和可见性。六位独立滚轮可选 0–999999 倍，0 暂停，1 按正常速度继续，回到现在恢复实时。重新启动默认 1 倍。"
 pan = "features.pan 的 startPx 控制单指或鼠标起拖距离（0–16 CSS 像素），jitterPx 过滤拖动时各轴的小幅往返（0–4 CSS 像素）。两项设为 0 可关闭防抖。maxYawGain 限制高仰角水平转速倍率（1–5，越小越稳）。"
 readout = "底部默认只保留目标信息。如需方位和高度，在 layout.readout 中加入 coordinates。"
 objectDetails = "点击星座名称、恒星或其名称打开百科，轻点或滑动卡片标题切换高度。catalog 为包内 JSON，以星座缩写或 HIP 编号关联中英文条目。加载失败时保留原有星图和搜索。"
@@ -128,6 +129,10 @@ description = "依次控制搜索后打开、插画、实时方位、关联跳�
 enabled = true
 durationMs = 1200
 description = "点击搜索天体后显示输入框，点选结果定位或回车定位首项。durationMs 为转向时长（毫秒），0 为立即居中。"
+
+[features.speed]
+enabled = true
+description = "六位滚轮调节观测时间倍速"
 
 [features.time]
 enabled = true
@@ -261,6 +266,10 @@ top = [ "weather", "time", "location", "starVerse", "music" ]
 readout = [ "target" ]
 bottom = [ "magnitude", "brightness", "night", "constellations", "terrain" ]
 floating = []
+
+[layout.icons.speed]
+visible = true
+bottomOffsetPx = 208
 
 [layout.icons.search]
 visible = true

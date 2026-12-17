@@ -1,0 +1,95 @@
+import type {observationClock} from './clock.js'
+
+export function speedPicker(clock:ReturnType<typeof observationClock>,msg:{speed:string,speedPlaces:string,speedPause:string}){
+    const dialog=document.getElementById('speed-editor') as HTMLDialogElement
+    const trigger=document.getElementById('speed')!
+    const output=document.getElementById('speed-value')!
+    const wheels=document.getElementById('speed-wheels')!
+    const digits=[0,0,0,0,0,1]
+    const value=()=>Number(digits.join(''))
+    function preview(){
+        output.textContent=value()===0?msg.speedPause:value()+'×'
+    }
+    const resets=msg.speedPlaces.split(',').map((place,i)=>{
+        const column=document.createElement('div')
+        const label=document.createElement('small')
+        label.textContent=place
+        // English place names are too long for a single column.
+        if(place.length>2)label.textContent='10'+'⁵⁴³²¹⁰'[i]
+        const wheel=document.createElement('div')
+        wheel.className='speed-wheel'
+        if(i===5)wheel.id='speed-ones'
+        wheel.tabIndex=0
+        wheel.setAttribute('role','spinbutton')
+        wheel.setAttribute('aria-label',place)
+        wheel.setAttribute('aria-valuemin','0')
+        wheel.setAttribute('aria-valuemax','9')
+        column.append(label,wheel)
+        wheels.append(column)
+        const rows=Array.from({length:5},()=>{
+            const row=document.createElement('span')
+            row.setAttribute('aria-hidden','true')
+            wheel.append(row)
+            return row
+        })
+        function render(n:number,offset=0){
+            digits[i]=(n%10+10)%10
+            wheel.setAttribute('aria-valuenow',String(digits[i]))
+            rows.forEach((row,j)=>{
+                row.textContent=String((digits[i]+j+8)%10)
+                row.style.transform='translateY('+offset+'px)'
+            })
+            preview()
+        }
+        let drag:{id:number,y:number,start:number}|undefined
+        wheel.onpointerdown=e=>{
+            if(e.button!==0||drag)return
+            wheel.setPointerCapture(e.pointerId)
+            drag={id:e.pointerId,y:e.clientY,start:digits[i]}
+        }
+        wheel.onpointermove=e=>{
+            if(drag?.id!==e.pointerId)return
+            const dy=e.clientY-drag.y
+            const step=Math.round(dy/rows[2].offsetHeight)
+            render(drag.start-step,dy-step*rows[2].offsetHeight)
+        }
+        wheel.onpointerup=e=>{
+            if(drag?.id!==e.pointerId)return
+            const row=Math.floor((e.clientY-wheel.getBoundingClientRect().top)/rows[2].offsetHeight)
+            render(digits[i]+(Math.abs(e.clientY-drag.y)<5?row-1:0))
+            drag=undefined
+        }
+        wheel.onlostpointercapture=()=>{drag=undefined;render(digits[i])}
+        wheel.onwheel=e=>{
+            e.preventDefault()
+            render(digits[i]+Math.sign(e.deltaY))
+        }
+        wheel.onkeydown=e=>{
+            if(e.key==='ArrowUp'||e.key==='ArrowDown')render(digits[i]+(e.key==='ArrowUp'?1:-1))
+            else if(/^\d$/.test(e.key))render(Number(e.key))
+            else return
+            e.preventDefault()
+        }
+        return (n:number)=>{drag=undefined;render(n)}
+    })
+    function prepare(){
+        const current=String(clock.rate()).padStart(6,'0')
+        resets.forEach((reset,i)=>reset(Number(current[i])))
+    }
+    function update(){
+        const text=clock.rate()+'×'
+        if(trigger.dataset.rate===text)return
+        trigger.dataset.rate=text
+        trigger.toggleAttribute("data-long",text.length>4)
+        trigger.setAttribute('aria-label',msg.speed+' '+text)
+    }
+    function apply(rate:number){
+        clock.setRate(rate)
+        dialog.close()
+    }
+    document.getElementById('speed-live')!.onclick=()=>{clock.live();dialog.close()}
+    document.getElementById('speed-pause')!.onclick=()=>apply(0)
+    document.getElementById('speed-normal')!.onclick=()=>apply(1)
+    document.getElementById('speed-apply')!.onclick=()=>apply(value())
+    return {prepare,update}
+}
