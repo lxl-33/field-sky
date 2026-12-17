@@ -1,6 +1,6 @@
 import {Direction,rad} from './sky.js'
 
-export type Terrain='cabin'|'prairie'
+export type Terrain='yangtze'|'cabin'|'prairie'
 
 // One full turn, with equal angular scale on both axes. All ridges are periodic.
 function prairie(cabin:boolean){
@@ -191,7 +191,12 @@ function drawCabin(ctx:CanvasRenderingContext2D,x:number,y:number){
 }
 
 export async function loadTerrain(name:Terrain){
-    const image=prairie(name==='cabin')
+    // Full turn starting at north. Both textures place the horizon at 25%.
+    const image=name==='yangtze'?new Image():prairie(name==='cabin')
+    if(image instanceof HTMLImageElement){
+        image.src='terrain/yangtze.webp'
+        await image.decode()
+    }
     const canvas=document.createElement('canvas')
     const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false})!
     const program=gl.createProgram()!
@@ -225,7 +230,7 @@ export async function loadTerrain(name:Terrain){
             float azimuth=view.x+atan(uv.x,forward);
             float x=azimuth/6.28318531;
             // The lower edge is solid, so clamp the featureless nadir.
-            float y=.25-altitude*8./6.28318531;
+            float y=.25-altitude*${(image.width/image.height).toFixed(1)}/6.28318531;
             if(y<0.)discard;
             vec4 pixel=texture2D(terrain,vec2(x,y));
             // Warm window light stays bright after sunset.

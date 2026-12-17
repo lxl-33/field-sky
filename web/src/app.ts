@@ -109,7 +109,7 @@ async function start() {
     let selected:Star|undefined, following=false, centerLines=initial('centerLines'), lines=initial('lines')&&!centerLines, dirty=true, lastTime=0
     const ground=config.features.ground
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
-    if(ground&&ground.terrain!=='prairie')ground.terrain='cabin'
+    if(ground&&ground.terrain!=='prairie'&&ground.terrain!=='yangtze')ground.terrain='cabin'
     let drawGround=ground?.enabled?await loadTerrain(ground.terrain!).catch(error=>{console.error(error);return null}):null
     const maxTransparency=Number.isFinite(ground?.maxTransparency)?clamp(ground.maxTransparency!,0,0.8):0.8
     if(ground)ground.maxTransparency=maxTransparency
