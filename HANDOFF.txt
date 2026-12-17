@@ -1,4 +1,4 @@
-野外星图 / Field Sky — 开发交接（2026-12-10）
+寻星 / Star Seeker — 开发交接（2026-12-10）
 工作目录 /home/rust/stellarium
 
 一、从这里接手
