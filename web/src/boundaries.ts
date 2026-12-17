@@ -28,11 +28,12 @@ export async function constellationMap(locale:string){
     }))
     const offsets=new Map<string,number>()
     const boxes=new Map<string,LabelBox>()
+    let centeredLabel:typeof labels[number]|undefined
     function drawNames(ctx:CanvasRenderingContext2D,frame:Frame,project:ReturnType<typeof screenProject>,
-                       w:number,h:number,occupied:LabelBox[],enabled:boolean,opacity:Opacity){
+                       w:number,h:number,occupied:LabelBox[],enabled:boolean,opacity:Opacity,centerId?:string){
         boxes.clear()
-        if(!enabled&&!offsets.size)return
-        const visible=labels.map(({id,name,point})=>{
+        if(!enabled&&!centerId&&!centeredLabel&&!offsets.size)return
+        const visible=(enabled||offsets.size?labels:[]).map(({id,name,point})=>{
             const p=project(frame(...point))
             return {id,name,...p,distance:Math.hypot(p.x-w/2,p.y-h/2)}
         })
@@ -45,6 +46,20 @@ export async function constellationMap(locale:string){
         ctx.strokeStyle='rgba(4,10,19,.85)'
         ctx.lineJoin='round'
         ctx.lineWidth=3
+        // Keep a single fixed label across boundaries, even when the star
+        // pattern's normal label position lies outside a zoomed-in view.
+        if(centerId)centeredLabel=labels.find(label=>label.id===centerId)
+        const alpha=opacity('center-name',!!centerId)
+        if(centeredLabel&&alpha){
+            const {id,name}=centeredLabel
+            const x=w/2,width=ctx.measureText(name).width
+            const y=[0,-22,22,-44,44].map(offset=>h/2+offset).find(y=>
+                y>=12&&y<=h-12&&!occupied.some(b=>Math.abs(b.y-y)<20&&Math.abs(b.x-x)<(width+b.width)/2+8))??h/2
+            ctx.globalAlpha=alpha
+            ctx.strokeText(name,x,y)
+            ctx.fillText(name,x,y)
+            if(centerId)boxes.set(id,{x,y,width})
+        }else if(!centerId)centeredLabel=undefined
         for(const p of visible){
             const previous=offsets.get(p.name)
             const width=ctx.measureText(p.name).width
@@ -66,7 +81,7 @@ export async function constellationMap(locale:string){
             }
             const offset=chosen??previous??0
             offsets.set(p.name,offset)
-            if(alpha&&p.depth>0){
+            if(alpha&&p.depth>0&&p.id!==centerId){
                 if(chosen!==undefined)boxes.set(p.id,{x:p.x,y:p.y+offset,width})
                 ctx.globalAlpha=alpha
                 ctx.strokeText(p.name,p.x,p.y+offset)

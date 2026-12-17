@@ -285,31 +285,49 @@ async function start() {
             }
         }
     }
-    let centerArt=initial('centerArt')&&enabled('art')
+    let centerArt=initial('centerArt')
     let art=initial('art')&&!centerArt
-    let constellationNames=initial('constellationNames')
+    let centerNames=initial('centerNames')
+    let constellationNames=initial('constellationNames')&&!centerNames
     let boundaries=initial('boundaries')
-    function reflectLayers(){
-        el('lines').setAttribute('aria-pressed',String(lines))
-        el('centerLines').setAttribute('aria-pressed',String(centerLines))
-        el('art').setAttribute('aria-pressed',String(art))
-        el('centerArt').setAttribute('aria-pressed',String(centerArt))
-        el('constellationNames').setAttribute('aria-pressed',String(constellationNames))
+    function layerMode(label:string,allId:string,centerId:string,all:boolean,center:boolean,
+                       change:(all:boolean,center:boolean)=>void){
+        const row=el(label).parentElement!
+        row.hidden=!enabled(allId)&&!enabled(centerId)
+        for(const [id,text] of [[allId+'Off',msg.layerOff],[centerId,msg.layerCenter],[allId,msg.layerAll]]){
+            if(id===centerId&&!enabled(centerId)||id===allId&&!enabled(allId))continue
+            const option=document.createElement('label')
+            const radio=document.createElement('input')
+            radio.type='radio'
+            radio.name=allId
+            radio.id=id
+            radio.checked=id===(center?centerId:all?allId:allId+'Off')
+            radio.onchange=()=>{
+                change(id===allId,id===centerId)
+                dirty=true
+            }
+            const caption=document.createElement('span')
+            caption.textContent=text
+            option.append(radio,caption)
+            row.append(option)
+        }
+    }
+    layerMode('names-label','constellationNames','centerNames',constellationNames,centerNames,
+        (all,center)=>{constellationNames=all;centerNames=center})
+    layerMode('lines-label','lines','centerLines',lines,centerLines,
+        (all,center)=>{lines=all;centerLines=center})
+    layerMode('art-label','art','centerArt',art,centerArt,
+        (all,center)=>{art=all;centerArt=center})
+    el('boundaries').hidden=!enabled('boundaries')
+    el('boundaries').setAttribute('aria-pressed',String(boundaries))
+    el('boundaries').onclick=()=>{
+        boundaries=!boundaries
         el('boundaries').setAttribute('aria-pressed',String(boundaries))
         dirty=true
     }
-    el('lines').onclick=()=>{lines=!lines;centerLines=false;reflectLayers()}
-    el('centerLines').onclick=()=>{centerLines=!centerLines;lines=false;reflectLayers()}
-    el('art').onclick=()=>{art=!art;centerArt=false;reflectLayers()}
-    el('centerArt').onclick=()=>{centerArt=!centerArt;art=false;reflectLayers()}
-    el('constellationNames').onclick=()=>{constellationNames=!constellationNames;reflectLayers()}
-    el('boundaries').onclick=()=>{boundaries=!boundaries;reflectLayers()}
-    reflectLayers()
     const entry=el('constellations')
     const panel=el('constellation-panel')
     entry.after(panel)
-    for(const id of ['lines','centerLines','constellationNames','art','centerArt','boundaries'])
-        el(id).hidden=!enabled(id)||(id==='centerArt'&&!enabled('art'))
     function showLayers(open:boolean){
         panel.hidden=!open
         entry.setAttribute('aria-expanded',String(open))
@@ -433,7 +451,7 @@ async function start() {
     function flushState(){
         if(!config.rememberPreferences&&!migrating)return
         const snapshot={openMenu:menus.find(menu=>menu.open)?.id??'',azimuth:view.az,altitude:view.alt,fov,following,lines,centerLines,
-            constellationArt:art,centerArt,boundaries,constellationNames,night:document.body.classList.contains('night'),
+            constellationArt:art,centerArt,boundaries,constellationNames,centerNames,night:document.body.classList.contains('night'),
             limitingMagnitude:limit,skyBrightness:Number(dimmer.value),offsetMinutes:clock.offset(),
             selected:selected?.[0]??'',query:field('query').value,
             ...(hasSite?{observer:site}:{}),
@@ -644,7 +662,7 @@ async function start() {
                     const width=pen.measureText(name).width
                     box.push({x:p.x+6+width/2,y:p.y-10,width})
                 }
-                if(constellationNames){
+                if(constellationNames||centerNames){
                     const width=pen.measureText(name).width
                     occupied.push({x:p.x+6+width/2,y:p.y-10,width})
                 }
@@ -652,9 +670,10 @@ async function start() {
         }
         pen.globalAlpha=1
         details?.drawGuide(pen,points)
-        regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity)
+        const labelId=centerNames?regions.at(view,frameAt):undefined
+        regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity,labelId)
         for(const [id,box] of regions.boxes)
-            if(details?.has(id)&&(!drawGround||groundOpacity<1||directions.get(id)!.alt>=0))hits.set(id,[box])
+            if(details?.has(id)&&(!drawGround||groundOpacity<1||(id===labelId?view:directions.get(id)!).alt>=0))hits.set(id,[box])
         if(layers.active())dirty=true
         if(drawGround&&groundOpacity>0){
             pen.globalAlpha=groundOpacity

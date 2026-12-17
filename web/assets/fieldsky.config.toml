@@ -161,7 +161,7 @@ starEmphasis = 0.9
 lineOpacity = 0.32
 enabled = true
 fadeMs = 550
-description = "fadeMs 为星座插画、名称、全图连线和边界淡入淡出毫秒数（0–3000，0 关闭）。星座子菜单，布局 ID 为 constellations。全部插画和居中插画互斥。"
+description = "fadeMs 为星座插画、名称、全图连线和边界淡入淡出毫秒数（0–3000，0 关闭）。星座子菜单，布局 ID 为 constellations。名称、线条、插画各有关闭、居中、全部三档。每组的 initial 均为 false 时关闭，centerNames、centerLines、centerArt 分别控制居中，constellationNames、lines、art 控制全部。居中优先。"
 
 [features.centerArt]
 enabled = true
@@ -172,6 +172,11 @@ description = "仅显示画面中心所在星座的插画，随视角变化。"
 enabled = true
 initial = true
 description = "在各星区内标注星座名称，随界面语言切换。拥挤时优先显示靠近中心的名称，可在星座菜单独立开关。"
+
+[features.centerNames]
+enabled = true
+initial = false
+description = "只在画面中央标注视野中心所属的星座，随拖动切换。与所有星座名称互斥，独立于星座线和插画。两种名称模式同时设为 true 时优先居中。"
 
 [features.boundaries]
 enabled = true
