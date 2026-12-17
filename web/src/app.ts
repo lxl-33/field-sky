@@ -16,7 +16,7 @@ import {artLayer,Figure} from './art.js'
 import {loadTerrain,Terrain} from './terrain.js'
 import {landscape} from './landscape.js'
 import {speedPicker} from './speed.js'
-import {observationClock} from './clock.js'
+import {maxRate,observationClock} from './clock.js'
 import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,search,validSite,wrap} from './sky.js'
 import {loadEngine,solarNames} from './engine.js'
 import {solarDirections} from './solar.js'
@@ -454,6 +454,10 @@ async function start() {
     sky.onwheel=e=>{if(!enabled('zoom'))return;e.preventDefault();fov=clamp(fov*Math.exp(e.deltaY*.002),config.view.minFov,config.view.maxFov);dirty=true}
     if(enabled('follow')&&state.following===true)track(true)
     if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
+    if(enabled('speed')){
+        const rate=config.features.speed.defaultRate??300
+        clock.setRate(Number.isInteger(rate)&&rate>=0&&rate<=maxRate?rate:300)
+    }
     selected=targets.get(String(state.selected))
     if(selected){engine?.select(selected[0]);el('target-name').textContent=title(selected)}
     if(enabled('search')&&typeof state.query==='string'){

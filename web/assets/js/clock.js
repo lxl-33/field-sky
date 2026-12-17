@@ -1,3 +1,4 @@
+export const maxRate = 2003;
 const minute = 60000;
 export function observationClock(locale, options, redraw) {
     const panel = document.getElementById('time-panel');
@@ -97,7 +98,7 @@ export function observationClock(locale, options, redraw) {
     };
     function live() { rate = 1; set(null); refresh(); }
     function setRate(value) {
-        if (!Number.isInteger(value) || value < 0 || value > 999999 || value === rate)
+        if (!Number.isInteger(value) || value < 0 || value > maxRate || value === rate)
             return;
         const ms = now();
         rate = value;

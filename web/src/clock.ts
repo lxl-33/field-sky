@@ -1,4 +1,5 @@
 import type {TimeOptions} from './config.js'
+export const maxRate=2003
 const minute = 60000
 
 export function observationClock(locale:string, options:TimeOptions, redraw:()=>void) {
@@ -88,7 +89,7 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     }
     function live(){rate=1;set(null);refresh()}
     function setRate(value:number){
-        if(!Number.isInteger(value)||value<0||value>999999||value===rate)return
+        if(!Number.isInteger(value)||value<0||value>maxRate||value===rate)return
         const ms=now()
         rate=value
         set(ms)

@@ -16,7 +16,7 @@ import { artLayer } from './art.js';
 import { loadTerrain } from './terrain.js';
 import { landscape } from './landscape.js';
 import { speedPicker } from './speed.js';
-import { observationClock } from './clock.js';
+import { maxRate, observationClock } from './clock.js';
 import { clamp, localFrame, rad, screenProject, search, validSite, wrap } from './sky.js';
 import { loadEngine, solarNames } from './engine.js';
 import { solarDirections } from './solar.js';
@@ -510,6 +510,10 @@ async function start() {
         track(true);
     if (enabled('time'))
         clock.setOffset(number('offsetMinutes', 0));
+    if (enabled('speed')) {
+        const rate = config.features.speed.defaultRate ?? 300;
+        clock.setRate(Number.isInteger(rate) && rate >= 0 && rate <= maxRate ? rate : 300);
+    }
     selected = targets.get(String(state.selected));
     if (selected) {
         engine?.select(selected[0]);

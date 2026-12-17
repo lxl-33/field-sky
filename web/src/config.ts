@@ -17,7 +17,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{defaultRate?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export async function loadConfig():Promise<Config>{
     const defaults=await (await fetch('fieldsky.config.toml')).text()
@@ -47,7 +47,10 @@ export async function loadConfig():Promise<Config>{
     const icons=c.layout.icons??={}
     if(!c.guide?.speed&&!c.features.speed&&!c.presets.speed){
         c.features.speed={enabled:true}
-        ;(c.guide??={}).speed='features.speed.enabled / layout.icons.speed: 0–999999×'
+    }
+    if(c.features.speed&&c.features.speed.defaultRate===undefined){
+        c.features.speed.defaultRate=300
+        ;(c.guide??={}).speed='features.speed.defaultRate: 300× (0–2003×) / layout.icons.speed'
     }
     if(c.features.speed)icons.speed??={visible:true,bottomOffsetPx:208}
     for(const id of ['search','follow'] as const){

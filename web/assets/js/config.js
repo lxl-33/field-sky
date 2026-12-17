@@ -33,7 +33,10 @@ export async function loadConfig() {
     const icons = (_a = c.layout).icons ?? (_a.icons = {});
     if (!c.guide?.speed && !c.features.speed && !c.presets.speed) {
         c.features.speed = { enabled: true };
-        (c.guide ?? (c.guide = {})).speed = 'features.speed.enabled / layout.icons.speed: 0–999999×';
+    }
+    if (c.features.speed && c.features.speed.defaultRate === undefined) {
+        c.features.speed.defaultRate = 300;
+        (c.guide ?? (c.guide = {})).speed = 'features.speed.defaultRate: 300× (0–2003×) / layout.icons.speed';
     }
     if (c.features.speed)
         icons.speed ?? (icons.speed = { visible: true, bottomOffsetPx: 208 });

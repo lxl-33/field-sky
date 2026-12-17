@@ -286,13 +286,14 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
 #speed.shortcut::before{content:attr(data-rate);font:600 14px system-ui;color:var(--accent);font-variant-numeric:tabular-nums}
 #speed.shortcut[data-long]::before{font-size:10px}
 #speed-value{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;margin-right:auto}
-#speed-wheels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;user-select:none}
+#speed-wheels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;user-select:none}
 #speed-wheels small{color:var(--muted);font-size:12px}
 .speed-wheel{
     --row:44px;height:calc(3 * var(--row));overflow:hidden;touch-action:none;cursor:ns-resize;
     background:linear-gradient(transparent 33.33%,var(--tint) 33.33% 66.67%,transparent 66.67%);
     mask-image:linear-gradient(transparent,#000 27% 73%,transparent)
 }
+.speed-wheel[aria-disabled=true]{cursor:default}
 .speed-wheel span{display:block;height:var(--row);line-height:var(--row);font-size:20px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .speed-wheel span:first-child{margin-top:calc(-1 * var(--row))}
 .speed-wheel span:nth-child(3){color:var(--accent);font-size:28px;font-weight:600}
