@@ -43,6 +43,27 @@ async function test(){
         await run('sky_night',{on:true})
         assert.equal(await page.locator('#night').getAttribute('aria-pressed'),'true')
         assert.equal((await run('sky_live',{})).state.rate,1)
+        const {client}=require('./sky-model.cjs')
+        const {createServer}=require('./sky-server.cjs')
+        const token='test'.repeat(10)
+        const server=createServer(token,{model:'mock',responses:false,request:async({messages})=>{
+            const last=messages.at(-1)
+            if(last.role==='tool'){
+                assert.equal(JSON.parse(last.content).state.selected,'Moon')
+                return {choices:[{finish_reason:'stop',message:{content:'已居中月球'}}]}
+            }
+            const action={name:'sky_center',arguments:JSON.stringify({id:'Moon'})}
+            return {choices:[{finish_reason:'tool_calls',message:{role:'assistant',tool_calls:[
+                {id:'moon',type:'function',function:action}
+            ]}}]}
+        }})
+        server.listen(0,'127.0.0.1')
+        await require('node:events').once(server,'listening')
+        try{
+            const send=client({SKY_SERVER:'http://127.0.0.1:'+server.address().port,SKY_TOKEN:token})
+            assert.equal(await send('居中月球',run),'已居中月球')
+            assert.equal((await run('sky_state',{})).state.selected,'Moon')
+        }finally{server.close()}
         const config=require('node:fs').readFileSync('web/assets/fieldsky.config.toml','utf8')
         await page.route('**/fieldsky.config.toml',route=>route.fulfill({
             body:config.replace('[features.skyTools]\nenabled = true','[features.skyTools]\nenabled = false')

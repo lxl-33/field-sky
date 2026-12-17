@@ -1,0 +1,71 @@
+const assert=require('node:assert/strict')
+const http=require('node:http')
+const {once}=require('node:events')
+const {createServer}=require('./sky-server.cjs')
+const {provider,client}=require('./sky-model.cjs')
+const token='x'.repeat(48)
+async function listen(server){
+    server.listen(0,'127.0.0.1')
+    await once(server,'listening')
+    return 'http://127.0.0.1:'+server.address().port
+}
+async function test(){
+    const requests=[]
+    const mock=http.createServer(async(req,res)=>{
+        let data=''
+        for await(const chunk of req)data+=chunk
+        const body=JSON.parse(data)
+        requests.push({url:req.url,auth:req.headers.authorization,body})
+        const first=body.messages?.length===2||body.input?.length===1
+        const fn={name:'sky_search',arguments:'{"query":"天狼星"}'}
+        const reply=body.messages?{choices:[first?{finish_reason:'tool_calls',message:{
+            role:'assistant',content:null,reasoning_content:'private-marker',tool_calls:[{id:'c1',type:'function',function:fn}]
+        }}:{finish_reason:'stop',message:{role:'assistant',content:'完成'}}]}:
+            {status:'completed',output:[first?{type:'function_call',call_id:'c1',...fn}:
+                {type:'message',content:[{text:'完成'}]}]}
+        res.end(JSON.stringify(reply))
+    })
+    const base=await listen(mock)
+    try{
+        for(const type of ['deepseek','chat','openai']){
+            const config=provider({SKY_PROVIDER:type,SKY_BASE_URL:base,SKY_MODEL:'mock',SKY_API_KEY:'upstream-secret'})
+            const server=createServer(token,config)
+            const url=await listen(server)
+            try{
+                const send=client({SKY_SERVER:url,SKY_TOKEN:token})
+                const result={matches:[{id:'HIP 32349'}]}
+                const answer=await send('找天狼星',async(name,args)=>{
+                    assert.equal(name,'sky_search')
+                    assert.deepEqual(args,{query:'天狼星'})
+                    return result
+                })
+                assert.equal(answer,'完成')
+                const {url:route,auth,body}=requests.at(-1)
+                assert.equal(auth,'Bearer upstream-secret')
+                assert.equal(body.model,'mock')
+                if(type==='openai'){
+                    assert.equal(route,'/responses')
+                    assert.equal(body.input.at(-1).output,JSON.stringify(result))
+                }else{
+                    assert.equal(route,'/chat/completions')
+                    assert.equal(body.tools[0].function.name,'sky_state')
+                    assert.equal(body.messages.at(-2).reasoning_content,'private-marker')
+                    assert.deepEqual(body.messages.at(-1),{role:'tool',tool_call_id:'c1',content:JSON.stringify(result)})
+                }
+                const post=(data,key=token)=>fetch(url+'/v1/sky',{method:'POST',
+                    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data)})
+                assert.equal((await post({prompt:'a'},'wrong')).status,401)
+                assert.equal((await post({prompt:'a',model:'override'})).status,400)
+                const step=await (await post({prompt:'a'})).json()
+                assert.deepEqual(Object.keys(step).sort(),['args','cursor','name'])
+                const next={cursor:step.cursor,result}
+                assert.equal((await post(next)).status,200)
+                assert.equal((await post(next)).status,410)
+            }finally{server.close()}
+        }
+        assert.throws(()=>client({SKY_SERVER:'http://example.org',SKY_TOKEN:token}))
+        assert.throws(()=>createServer('short',{}))
+        console.log('OpenAI, DeepSeek, Chat gateway and replay checks passed')
+    }finally{mock.close()}
+}
+test().catch(error=>{console.error(error);process.exitCode=1})

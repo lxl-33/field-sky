@@ -1,23 +1,60 @@
-# 用 GPT 操作寻星
+# 用自己的 AI 服务操作寻星
 
-电脑上的 Node.js 进程负责调用 [OpenAI Responses API](https://developers.openai.com/api/docs/guides/function-calling)，星图只接收白名单内的函数名和 JSON 参数。普通启动不调用模型，也不开放远程控制端口。
+星图负责查星表、校验参数和执行动作。电脑端可以直连模型，也可以通过自己的服务器调用模型。后一种方式只需在服务器修改配置并重启服务即可切换模型，客户端和 APK 无需跟着更新。普通启动和离线模式不调用模型。
 
-## 本地启动
+## 服务器部署
 
-使用 Node.js 24 和 Google Chrome。在仓库根目录执行以下命令。密钥由终端隐藏输入，也可以通过自己的密钥管理器注入。
+使用 Node.js 24。在服务器上保留仓库目录结构，服务只依赖 Node.js 内置模块及随仓库提供的 JS 文件，无需安装 Chrome。以下命令在仓库根目录运行。
+
+```bash
+export SKY_PROVIDER=deepseek
+read -rp '支持工具调用的模型 ID ' SKY_MODEL
+read -rsp '模型 API Key ' SKY_API_KEY && echo
+read -rsp '客户端访问令牌 ' SKY_TOKEN && echo
+export SKY_MODEL SKY_API_KEY SKY_TOKEN
+node scripts/sky-server.cjs
+```
+
+用密码管理器生成并保存独立的随机 SKY_TOKEN，例如用 `openssl rand -hex 32` 生成。令牌至少 32 个非空白 ASCII 字符。只把这个访问令牌交给自己信任的客户端。模型密钥保留在服务端。长期部署请用服务管理器注入环境变量，避免写入仓库或日志。
+
+| SKY_PROVIDER | API 格式 | SKY_BASE_URL 默认值 |
+| --- | --- | --- |
+| openai（默认） | [Responses](https://developers.openai.com/api/docs/guides/function-calling) | https://api.openai.com/v1 |
+| deepseek | [DeepSeek 工具调用](https://api-docs.deepseek.com/guides/tool_calls/) | https://api.deepseek.com |
+| chat | 兼容 Chat Completions 的工具调用 | 必填，例如本机 http://127.0.0.1:9000/v1 |
+
+SKY_BASE_URL 填到版本前缀，程序追加 /responses 或 /chat/completions。自定义地址必须显式设置 SKY_API_KEY。更换供应商时一起更新 SKY_MODEL、SKY_API_KEY，并清除不再使用的 SKY_BASE_URL。选择支持 tools 和 tool_calls 的模型。DeepSeek [思考模式](https://api-docs.deepseek.com/guides/thinking_mode/) 的工具调用上下文只在服务器与模型间传递。
+
+服务默认监听 127.0.0.1:8787，端口可用 SKY_PORT 修改。云端用 HTTPS 反向代理转发 POST /v1/sky，保留 Authorization 请求头，读取超时建议 105 秒。关闭请求正文和鉴权头日志，按使用量设置限流和费用上限。此版本适合个人服务，共用一个访问令牌。面向公众发布前需接入用户身份和独立配额，不能把共享令牌打包进 APK。
+
+## 电脑端连接
+
+电脑端使用 Node.js 24 和 Google Chrome。首次运行先安装 Playwright Core。将示例域名换成自己的 HTTPS 服务地址。本机联调用 http://127.0.0.1:8787。
 
 ```bash
 npm install --no-save --package-lock=false playwright-core@1.62.1
-read -rsp 'OpenAI API Key ' OPENAI_API_KEY && echo
-export OPENAI_API_KEY
-read -rp '支持函数调用的模型 ID ' OPENAI_MODEL
-export OPENAI_MODEL
+export SKY_SERVER=https://sky.example.org
+read -rsp '客户端访问令牌 ' SKY_TOKEN && echo
+export SKY_TOKEN
 node scripts/fieldsky-gpt.cjs
 ```
 
-电脑会打开一个独立的临时星图窗口。在终端输入「暂停时间，找到天狼星并居中，打开夜视」。每行是独立请求，共用当前星图状态，可在同一行连续操作。输入 `/quit` 退出。初次使用请在星图中设置观测地点。居中地平线以下的对象并不表示当地可见。
+电脑会打开独立的临时星图窗口。在终端输入「暂停时间，找到天狼星并居中，打开夜视」。每行是独立请求，共用当前星图状态。输入 `/quit` 退出。初次使用请在星图中设置观测地点。居中地平线以下的对象并不表示当地可见。
 
-请求会将指令、工具定义和调用结果发送给 OpenAI，可能产生费用。结果含观测时间、视角、目标等，不含观测经纬度。不要在指令中输入密钥。单次请求最多 10 轮，失败前已完成的动作不会回滚。
+未设置 SKY_SERVER 时，电脑端按上表直接调用模型。原有 OPENAI_MODEL 和 OPENAI_API_KEY 仍可用于默认 OpenAI 地址，默认 DeepSeek 地址也支持 DEEPSEEK_API_KEY。模型调用可能产生费用。服务和模型会收到指令、工具结果等数据，状态中包含观测时间、视角、目标，不含观测经纬度。不要在指令中输入密钥。
+
+## 自有客户端协议
+
+每次请求均为 POST /v1/sky，附带 `Authorization: Bearer <SKY_TOKEN>` 和 `Content-Type: application/json`。客户端无需提供模型名、密钥或历史记录。
+
+1. 发送 `{"prompt":"找到天狼星"}`。
+2. 收到 `{"name":"sky_search","args":{"query":"天狼星"},"cursor":"…"}`，在当前页面调用 `window.fieldSkyTool(name,args)`。只执行已登记动作，禁止执行模型生成的脚本。
+3. 发送 `{"cursor":"…","result":{"matches":[{"id":"HIP 32349","zh":"天狼星","en":"Sirius"}]}}`，result 使用实际返回值，包括工具错误。后续若有居中等动作，重复本步骤并使用新 cursor。
+4. 收到 `{"text":"…"}` 后结束。单次最多 10 轮模型请求、10 个动作。已执行的动作不会自动撤销。
+
+游标只能使用一次，等待客户端回传的时限是 120 秒。会话驻留单进程内存，重启后失效。请求体上限 32 KiB，指令最多 4000 个 UTF-16 代码单元，同时最多 32 个会话。401 表示令牌错误，410 表示游标过期或已使用，429 表示繁忙，502 表示模型调用失败或超过轮数限制。中断时先检查星图状态，避免重复执行。
+
+运行 `node scripts/test-sky-server.cjs` 可在本机用模拟供应商验证两种协议、鉴权和防重放。
 
 ## Android 调试版
 
@@ -44,6 +81,6 @@ enabled = true
 ["sky_live",{}]
 ```
 
-已有 Node.js 服务可从 `scripts/fieldsky-gpt.cjs` 导入 skyTools 作为 Responses 的 tools 参数。用 `const execute = await connect(page)` 绑定受信任的 Playwright 星图页面。对 function_call 调用 `await execute(call.name, JSON.parse(call.arguments))`，将返回值序列化为 function_call_output 并保留原 call_id。完整循环见同文件的 ask 函数。禁止将模型文本当作脚本执行。
+已有 Node.js 服务可从 `scripts/fieldsky-gpt.cjs` 导入 skyTools 作为 Responses 的 tools 参数。用 `const execute = await connect(page)` 绑定受信任的 Playwright 星图页面。对 function_call 调用 `await execute(call.name, JSON.parse(call.arguments))`，将返回值序列化为 function_call_output 并保留原 call_id。完整循环见 scripts/sky-model.cjs 的 conversation 函数。禁止将模型文本当作脚本执行。
 
 搜索返回 matches 数组，空数组表示无结果。其他成功调用返回 state。失败返回 error，如 unknown_target、invalid_arguments、invalid_fov、feature_disabled、page_hidden。搜索和居中受 search 开关约束，夜视、倍速和恢复现在分别受 night、speed、time 开关约束。

@@ -21,7 +21,7 @@ interface = "interface.accent 设置按钮、图标和滑杆强调色（六位�
 theme = "active 取 entries 中的键。manifest 为包内主题文件，省略 manifest 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。moonlight 覆盖全天 88 个星座，巨蛇座分蛇头、蛇尾两幅。"
 opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度。0 为透明，1 为不透明。"
 preferences = "fieldsky.config.toml 同时保存配置和观测状态。rememberPreferences=true 时，界面操作写回本文件；false 时只读取配置。view、brightness.value、magnitude.value、observer、features 中的 initial 及 state 可直接编辑。./dev config get 导出，./dev config put 从标准输入导入并重启。"
-ai = "features.skyTools.enabled 开启当前页面的 fieldSkyTool(name, args)，支持星表搜索、居中、视角、夜视、时间与状态。电脑端运行 node scripts/fieldsky-gpt.cjs，详见 web/GPT.md。密钥只放在电脑端环境变量，禁止写入本文件。"
+ai = "features.skyTools.enabled 开启当前页面的 fieldSkyTool(name, args)，支持星表搜索、居中、视角、夜视、时间与状态。电脑端运行 node scripts/fieldsky-gpt.cjs，可用 SKY_SERVER 连接自托管服务。服务端用 SKY_PROVIDER 切换模型，详见 web/GPT.md。密钥和令牌禁止写入本文件。"
 projection = "view.projection 选 fixed 时使用方位等距投影，天顶可居中，距画面中心的角距离与像素距离成正比；perspective 为透视模式。"
 icons = "layout.icons 下的 tools、graphics、search、follow 分别控制工具、图形设置、搜索和举机跟随。搜索和跟随已有独立图标，无需再放入 top。visible 控制显示；bottomOffsetPx 指定相对左下角留白向上的像素数。也可同时设置 xPercent 和 yPercent（0–100），表示图标在安全区内可移动距离的百分比。拖动自动写入这两个字段，删除两者恢复左下定位。"
 
