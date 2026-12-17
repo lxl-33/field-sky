@@ -328,7 +328,7 @@ async function start() {
         ?await objectDetails(detailOptions,locale.tag.startsWith('zh'),id=>title(targets.get(id)!),id=>{
             if(details?.current===id)centerOn(targets.get(id)!)
             else selectTarget(targets.get(id)!,true)
-        }).catch(error=>{console.warn(error);return null}):null
+        },()=>{dirty=true}).catch(error=>{console.warn(error);return null}):null
     const patterns:Star[]=[]
     for(const {id,point,cn,en} of regions.labels)if(details?.has(id)){
         const pattern:Star=[id,point[0],point[1],0,cn,en]
@@ -649,6 +649,7 @@ async function start() {
             }
         }
         pen.globalAlpha=1
+        details?.drawGuide(pen,points)
         regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity)
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directions.get(id)!.alt>=0))hits.set(id,[box])

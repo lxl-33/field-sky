@@ -1,15 +1,17 @@
 import type {Direction} from './sky.js'
-type Copy={subtitle:string,intro:string,facts:string[][],sections:string[][]}
-type Entry={image?:string,related:string,source:string,zh:Copy,en:Copy}
-export type DetailsOptions={catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
+type Copy={highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
+type Guide={ids:string[],closed?:boolean,zh:string,en:string}
+type Entry={accent?:string,guide?:Guide,image?:string,related:string,source:string,zh:Copy,en:Copy}
+export type DetailsOptions={showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
 
-export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void){
+export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void){
     const response=await fetch(options.catalog!)
     if(!response.ok)throw Error('Object details unavailable')
     const entries:Record<string,Entry>=await response.json()
     const lang=zh?'zh':'en'
     for(const [id,entry] of Object.entries(entries)){
         const copy=entry[lang]
+        if(entry.guide&&entry.guide.ids.length<2)throw Error('Invalid guide '+id)
         if(!copy?.intro||!Array.isArray(copy.sections)||!Array.isArray(copy.facts))throw Error('Invalid entry '+id)
     }
     const sheet=document.createElement('section')
@@ -35,6 +37,18 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     close.setAttribute('aria-label',zh?'关闭':'Close')
     const body=add(sheet,'div','','reading')
     const intro=add(body,'p')
+    const guide=add(body,'button','','guide-toggle')
+    const hint=add(body,'small',zh?'有星点不在视野内，试试缩小星图或调整星等。':'Zoom out or adjust the magnitude limit to see all stars.')
+    let active:Guide|undefined
+    function highlight(next?:Guide){
+        hint.hidden=true
+        active=next
+        guide.setAttribute('aria-pressed',String(!!active))
+        const label=entries[current]?.guide?.[lang]??''
+        guide.textContent=(active?(zh?'收起标记':'Hide guide'):(zh?'点亮':'Show'))+'  ·  '+label
+        redraw()
+    }
+    guide.onclick=()=>highlight(active?undefined:entries[current].guide)
     const facts=add(body,'div','','facts')
     const observation=add(body,'div','','observation')
     const article=add(body,'article')
@@ -43,7 +57,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     const more=add(actions,'button')
     let current='',level=1
     function resize(next:number){
-        if(next<0){sheet.hidden=true;current='';return}
+        if(next<0){sheet.hidden=true;current='';highlight();return}
         level=Math.min(2,next)
         sheet.dataset.level=String(level)
         body.hidden=actions.hidden=level===0
@@ -76,7 +90,19 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         current=id
         title.textContent=name(id)
         subtitle.textContent=copy.subtitle
-        intro.textContent=copy.intro
+        sheet.style.setProperty('--guide-color',entry.accent??'var(--accent)')
+        intro.replaceChildren()
+        let rest=copy.intro
+        for(const [i,word] of (copy.highlights??[]).entries()){
+            const index=rest.indexOf(word)
+            if(index<0)continue
+            intro.append(rest.slice(0,index))
+            add(intro,'em',word,'tone-'+i)
+            rest=rest.slice(index+word.length)
+        }
+        intro.append(rest)
+        guide.hidden=!entry.guide||options.showGuide===false
+        highlight()
         art.replaceChildren()
         art.hidden=options.showIllustration===false
         if(entry.image&&!art.hidden){
@@ -105,7 +131,35 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         sheet.hidden=false
         resize(1)
     }
-    return {show,has:(id:string)=>!!entries[id],get current(){return current},
+    function drawGuide(ctx:CanvasRenderingContext2D,points:Map<string,{x:number,y:number}>){
+        if(!active)return
+        const nodes=active.ids.map(id=>points.get(id))
+        if(!nodes.every(p=>p!==undefined)){
+            hint.hidden=false
+            return
+        }
+        hint.hidden=true
+        ctx.save()
+        ctx.strokeStyle=entries[current].accent??'#aee8ff'
+        ctx.shadowColor=ctx.strokeStyle
+        ctx.shadowBlur=6
+        ctx.lineWidth=1.5
+        ctx.setLineDash(active.closed?[5,5]:[])
+        ctx.beginPath()
+        for(const p of nodes)ctx.lineTo(p.x,p.y)
+        if(active.closed)ctx.closePath()
+        ctx.stroke()
+        ctx.setLineDash([])
+        const gap=Math.hypot(nodes[1].x-nodes[0].x,nodes[1].y-nodes[0].y)
+        const radius=active.closed?10:Math.max(3,Math.min(9,gap*.38))
+        for(const p of nodes){
+            ctx.beginPath()
+            ctx.arc(p.x,p.y,radius,0,Math.PI*2)
+            ctx.stroke()
+        }
+        ctx.restore()
+    }
+    return {show,drawGuide,has:(id:string)=>!!entries[id],get current(){return current},
         get inset(){return !sheet.hidden&&level===1?sheet.offsetHeight:0},
         update(d:Direction,located:boolean){
             if(observation.hidden)return
