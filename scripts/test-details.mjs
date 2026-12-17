@@ -26,6 +26,9 @@ for(const [q,id] of [['猎户座','Ori'],['Orion','Ori'],['Sirius','HIP 32349'],
         for(const word of entry[lang].highlights)assert.ok(entry[lang].intro.includes(word))
         assert.equal(entry[lang].facts.length,3)
         assert.ok(entry[lang].sections.length)
+        const {stories,poem}=entry[lang]
+        assert.ok(stories.length>=3&&poem.quote)
+        for(const story of [...stories,poem])assert.ok(story.credit&&story.title&&story.body)
     }
 }
 delete config.features.objectDetails

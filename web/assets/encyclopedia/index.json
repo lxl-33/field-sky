@@ -10,6 +10,12 @@
       "highlights": ["腰带","参宿四","参宿七"],
       "intro": "三颗亮星排成猎人的腰带。看向腰带两侧，橙红的参宿四在肩头，蓝白的参宿七在脚边。",
       "facts": [["缩写","Ori"],["所在天区","天赤道附近"],["北半球观赏季","冬季"]],
+      "stories": [
+        {"title": "猎人为什么躲着蝎子？", "body": "在希腊神话的一个版本里，猎人俄里翁夸口说，地上的野兽他都能猎尽。大地女神盖亚听见了，派出一只蝎子。猎人能对付猛兽，却倒在了这小小的对手面前。\n\n故事还给他们在天上安排了座次。蝎子从东方升起时，猎人正向西方退去。下次夏夜看见天蝎座，想想冬夜那条闪亮的腰带去了哪里。", "credit": "古希腊传说 · 许癸努斯《天文学》卷二，猎户座条"},
+        {"title": "中国 · 分守两方的兄弟", "body": "《左传》里，子产讲过一对不和的兄弟。阏伯和实沈住在一起时争斗不休，后来一个被迁往商丘，掌管名为“辰”的商星，一个去了大夏，掌管参星。\n\n参宿与商星在天空中相隔很远，常常一个升起，另一个已经落下。古人用“参商”来形容难得相见的人。", "credit": "《左传·昭公元年》子产论实沈、台骀"},
+        {"title": "新西兰 · 一条通往星团的路", "body": "在毛利人的星空里，腰带三星叫 Tautoru。若想找名为 Matariki 的昴星团，可以从这三颗星出发，朝橙红色的毕宿五画一条想象的线，再往前看。\n\n线的尽头有一小簇像雾一样的星。试试把目光稍稍移开，有时反而更容易看清。", "credit": "Te Ara《新西兰百科全书》· Matariki in the night sky"}
+      ],
+      "poem": {"title": "二十年后，同坐一盏灯下", "body": "杜甫重访旧友，上回分别时主人还没成家，如今儿女已经围过来问他从哪里来。夜里下着雨，主人剪来春韭，端出新煮的饭。\n\n诗一开头，两个人像天上难相见的参、商。到了下一句，他们已经坐在同一盏灯下。明天又要隔着重山，今晚这顿家常饭才格外珍贵。", "credit": "唐 · 杜甫《赠卫八处士》", "quote": "人生不相见，动如参与商。\n今夕复何夕，共此灯烛光。"},
       "sections": [
         ["腰带下的短剑","从腰带向南看，一小列星像悬在腰间的短剑。在足够暗的夜空里，剑身中间有一片微微发亮的薄雾，那就是猎户座大星云 M42。用双筒望远镜看，雾气会向两侧舒展开。"],
         ["猎人和参宿","希腊神话把这片星空想象成猎人俄里翁。中国古人把腰带三星称作参宿一、参宿二、参宿三，它们与外围四颗亮星共同组成参宿的七颗主星。"],
@@ -21,6 +27,12 @@
       "highlights": ["belt","Betelgeuse","Rigel"],
       "intro": "Find the three bright stars in a row on Orion’s belt. Red Betelgeuse marks a shoulder and blue-white Rigel a foot.",
       "facts": [["Code","Ori"],["Region","Equatorial"],["N. season","Winter"]],
+      "stories": [
+        {"title": "The hunter and the scorpion", "body": "In one Greek telling, Orion boasted that he could hunt every animal on earth. Gaia sent a scorpion. The hunter who feared no great beast fell to a tiny adversary.\n\nThe story sets them on opposite sides of the sky. As Scorpius rises, Orion slips away in the west.", "credit": "Hyginus, Astronomica II · Orion"},
+        {"title": "China · Brothers sent apart", "body": "In the Zuo tradition, two quarrelling brothers were sent away to watch different stars. Ebo kept watch over Shang, and Shichen over Shen. The two are so far apart in the sky that their names became a way to describe friends who rarely meet.", "credit": "Zuo Zhuan · Duke Zhao, year one"},
+        {"title": "Aotearoa · A path to Matariki", "body": "The Māori name for the three belt stars is Tautoru. Trace a line from them through orange Aldebaran and keep going to the little cluster called Matariki, the Pleiades. Try looking just to one side of the cluster to bring out its fainter stars.", "credit": "Te Ara · Matariki in the night sky"}
+      ],
+      "poem": {"title": "By the same lamp after twenty years", "body": "When Du Fu last saw his friend, the man was unmarried. Now children crowded round to ask where the visitor had come from. In the rain his host cut fresh chives for supper. The two friends, as distant as Shen and Shang, shared a lamp for one evening before the mountains divided them again.", "credit": "Du Fu · To Wei the Recluse, Tang dynasty · adapted translation", "quote": "How rarely we meet, like Shen and Shang.\nWhat night is this, that we share one lamp?"},
       "sections": [["The sword","Look south of the belt for a short string of stars. In dark skies the Orion Nebula, M42, appears as a misty patch in the middle. Try binoculars."],["Two traditions","In Greek myth Orion was a hunter. In Chinese astronomy the belt and four surrounding stars form the seven principal stars of Shen."],["Find Sirius","Extend the belt to the southeast to find Sirius in Canis Major."]]
     }
   },
@@ -34,6 +46,12 @@
       "highlights": ["最亮的恒星","8 年 7 个月"],
       "intro": "天狼星是夜空中最亮的恒星。此刻落进你眼睛的星光，已经在太空中走了约 8 年 7 个月。",
       "facts": [["视星等","−1.46"],["距离","8.6 光年"],["系统","双星"]],
+      "stories": [
+        {"title": "永远追得上的猎犬", "body": "希腊人把天狼星叫作犬星。关于它所在的大犬座，有个故事讲到一只名叫莱拉普斯的猎犬。它注定能追上任何猎物，却偏偏遇到了一只注定不会被捉住的狐狸。\n\n若是猎犬追上了，狐狸的命运就错了。若是狐狸跑掉了，猎犬的命运又该怎么算？传说宙斯把它们变成了石头，让这场追逐停在了分出胜负之前。", "credit": "希腊神话 · 莱拉普斯与忒弥索斯之狐，参见 Theoi「Laelaps」"},
+        {"title": "古埃及 · 黎明前的第一眼", "body": "有一段日子，天狼星和太阳在天空中靠得太近，人们看不见它。大约七十天后，它终于在日出前短暂露面。再迟一点，晨光就会把它淹没。\n\n古埃及人称它为索普代特（Sopdet）。在古埃及的某些时期，它的这次清晨初现与尼罗河开始涨水大致同时。新年最初也可能与这一现象有关。", "credit": "大都会艺术博物馆 · Telling Time in Ancient Egypt"},
+        {"title": "古希腊 · 城墙上的一点亮光", "body": "在《伊利亚特》第二十二卷里，特洛伊老王普里阿摩斯从城墙上看见阿喀琉斯向城下奔来。他的铠甲在远处闪耀，诗人把那道光比作“俄里翁的猎犬”。\n\n这颗星明亮夺目，在诗里却预示着暑热和病痛。老王的儿子赫克托耳还留在城外。", "credit": "荷马《伊利亚特》第二十二卷开篇"}
+      ],
+      "poem": {"title": "苏轼为什么向西北望？", "body": "密州出猎，苏轼写自己左手牵黄犬，右臂托苍鹰，带着人马奔过山冈。写到结尾，他把目光从猎场移向边地，借天狼寄托守边报国的心愿。\n\n在中国中纬度地区，天狼星升到最高时在南方。词里的“西北”指向苏轼牵挂的边疆。今晚找星，记得看卡片上的实时方位。", "credit": "北宋 · 苏轼《江城子·密州出猎》", "quote": "会挽雕弓如满月，\n西北望，射天狼。"},
       "sections": [
         ["一颗亮星，两个世界","肉眼看见的光几乎都来自天狼星 A。它身旁还有一颗地球大小的白矮星天狼星 B，那是一颗恒星耗尽核燃料后留下的致密星核。主星的强光让它很难被看见。"],
         ["为什么会闪出彩色？","靠近地平线时，星光要穿过更厚的大气。不断流动的空气使不同颜色的光发生细微偏折，天狼星看起来便会忽红忽蓝。等它升高后再看，闪烁通常会减弱。"],
@@ -45,6 +63,12 @@
       "highlights": ["brightest star","eight years and seven months"],
       "intro": "Sirius is the brightest star in the night sky. Its light took about eight years and seven months to reach your eyes.",
       "facts": [["Magnitude","−1.46"],["Distance","8.6 ly"],["System","Binary"]],
+      "stories": [
+        {"title": "The hound that always caught its prey", "body": "Sirius is the Dog Star. One tale about its constellation, Canis Major, tells of Laelaps, a hound destined to catch anything it chased. Then it met a fox destined never to be caught.\n\nWhose fate would prevail? In one version Zeus turned both to stone, freezing the chase before either could win.", "credit": "Greek myth · Theoi, Laelaps and the Teumessian fox"},
+        {"title": "Egypt · A glimpse before sunrise", "body": "After about seventy days lost in the glare of the Sun, Sirius would briefly appear before dawn. A few minutes later daylight washed it away.\n\nIn ancient Egypt this first glimpse of Sopdet once came around the time the Nile began to rise. The new year may originally have been associated with this event.", "credit": "The Metropolitan Museum of Art · Telling Time in Ancient Egypt"},
+        {"title": "Greece · A gleam from the walls of Troy", "body": "In the Iliad, King Priam sees Achilles running towards Troy. His armour flashes like Orion’s dog. For all its brilliance, the star is an omen of heat and sickness in the poem. Priam’s son Hector is still outside the walls.", "credit": "Homer · Iliad, opening of Book 22"}
+      ],
+      "poem": {"title": "Why look northwest?", "body": "Su Shi begins with a dog, a hawk and a great hunting party. By the final lines his gaze has moved to the frontier he hopes to defend. The northwest belongs to the geography of the poem. From northern China, Sirius culminates in the south.", "credit": "Su Shi · Hunting at Mizhou, Northern Song · adapted translation", "quote": "My bow curves like the full moon.\nI look northwest, towards the Wolf Star."},
       "sections": [["A hidden companion","Almost all the light you see comes from Sirius A. Its glare hides Sirius B, an Earth-sized white dwarf left behind when a star exhausted its nuclear fuel."],["Flashes of colour","Low on the horizon, starlight travels through more air. Turbulence bends the colours slightly differently. Look again when Sirius is higher and steadier."],["Start at Orion","Follow Orion’s belt southeast to Sirius. Together with Betelgeuse and Procyon it forms the Winter Triangle."]]
     }
   }

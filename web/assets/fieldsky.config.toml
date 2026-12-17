@@ -118,7 +118,8 @@ showIllustration = true
 showObservation = true
 showRelated = true
 showGuide = true
-description = "依次控制搜索后打开、插画、实时方位、关联跳转。showGuide 控制简介中的辨星按钮。条目 accent 为六位十六进制主题色，guide.ids 按顺序填写 HIP 编号，closed 为真时闭合连线。"
+showStories = true
+description = "依次控制搜索后打开、插画、实时方位、关联跳转。showGuide 控制简介中的辨星按钮，showStories 控制详情中的神话、各地星空和诗词。条目 accent 为六位十六进制主题色，guide.ids 按顺序填写 HIP 编号，closed 为真时闭合连线。"
 
 [features.search]
 enabled = true

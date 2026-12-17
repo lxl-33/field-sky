@@ -1,8 +1,9 @@
 import type {Direction} from './sky.js'
-type Copy={highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
+type Story={title:string,body:string,credit:string,quote?:string}
+type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
 type Guide={ids:string[],closed?:boolean,zh:string,en:string}
 type Entry={accent?:string,guide?:Guide,image?:string,related:string,source:string,zh:Copy,en:Copy}
-export type DetailsOptions={showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
+export type DetailsOptions={showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
 
 export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void){
     const response=await fetch(options.catalog!)
@@ -35,10 +36,13 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     const subtitle=add(head,'small')
     const close=add(head,'button','×','dismiss')
     close.setAttribute('aria-label',zh?'关闭':'Close')
+    const chapters=add(sheet,'nav','','chapters')
+    chapters.setAttribute('aria-label',zh?'阅读栏目':'Reading sections')
     const body=add(sheet,'div','','reading')
-    const intro=add(body,'p')
-    const guide=add(body,'button','','guide-toggle')
-    const hint=add(body,'small',zh?'有星点不在视野内，试试缩小星图或调整星等。':'Zoom out or adjust the magnitude limit to see all stars.')
+    const overview=add(body,'div')
+    const intro=add(overview,'p')
+    const guide=add(overview,'button','','guide-toggle')
+    const hint=add(overview,'small',zh?'有星点不在视野内，试试缩小星图或调整星等。':'Zoom out or adjust the magnitude limit to see all stars.')
     let active:Guide|undefined
     function highlight(next?:Guide){
         hint.hidden=true
@@ -49,9 +53,28 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         redraw()
     }
     guide.onclick=()=>highlight(active?undefined:entries[current].guide)
-    const facts=add(body,'div','','facts')
-    const observation=add(body,'div','','observation')
-    const article=add(body,'article')
+    const facts=add(overview,'div','','facts')
+    const observation=add(overview,'div','','observation')
+    const article=add(overview,'article')
+    const storyPanel=add(body,'section','','story-panel')
+    const related=add(body,'div','','related')
+    function choose(index:number){
+        overview.hidden=index!==0
+        storyPanel.hidden=index===0
+        storyPanel.replaceChildren()
+        Array.from(chapters.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
+        if(index){
+            const copy=entries[current][lang]
+            const items=index===3?[copy.poem!]:index===1?copy.stories!.slice(0,1):copy.stories!.slice(1)
+            for(const item of items){
+                add(storyPanel,'h3',item.title)
+                if(item.quote)add(storyPanel,'blockquote',item.quote)
+                add(storyPanel,'p',item.body)
+                add(storyPanel,'cite',item.credit)
+            }
+        }
+        body.scrollTop=0
+    }
     const actions=add(sheet,'footer')
     const center=add(actions,'button',zh?'居中观测':'Center')
     const more=add(actions,'button')
@@ -61,7 +84,9 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         level=Math.min(2,next)
         sheet.dataset.level=String(level)
         body.hidden=actions.hidden=level===0
-        article.hidden=level!==2
+        related.hidden=article.hidden=level!==2
+        chapters.hidden=level!==2||!chapters.childElementCount
+        choose(0)
         more.textContent=level===2?(zh?'收起详情  ↓':'Less  ↓'):(zh?'查看详情  ↑':'Read more  ↑')
         more.setAttribute('aria-expanded',String(level===2))
         body.scrollTop=0
@@ -119,13 +144,19 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         }
         observation.textContent=''
         observation.hidden=options.showObservation===false
+        chapters.replaceChildren()
+        related.replaceChildren()
+        if(options.showStories!==false&&copy.stories&&copy.stories.length>1&&copy.poem){
+            const labels=zh?['观测','神话','各地星空','诗词']:['Sky','Myths','Cultures','Poetry']
+            labels.forEach((label,i)=>{add(chapters,'button',label).onclick=()=>choose(i)})
+        }
         article.replaceChildren()
         for(const [heading,text] of copy.sections){
             add(article,'h3',heading)
             add(article,'p',text)
         }
         if(options.showRelated!==false&&entries[entry.related]){
-            const link=add(article,'button',(zh?'继续寻星  ·  ':'Explore  ·  ')+name(entry.related)+'  →')
+            const link=add(related,'button',(zh?'继续寻星  ·  ':'Explore  ·  ')+name(entry.related)+'  →')
             link.onclick=()=>go(entry.related)
         }
         sheet.hidden=false
