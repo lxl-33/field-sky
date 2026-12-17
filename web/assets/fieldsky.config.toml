@@ -7,7 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
-starVerse = "运行 python3 scripts/verse-picker.py 在本机浏览器选稿。features.starVerse.library 指向完整句库，selection 指向入选 ID 数组，null 预览全部。应用后刷新星图或重新打包。句库读取失败仅保留自定义内容。点击星语读全文、点评和背景，点击别处收起。自定义条目可加 full、comment、context。"
+starVerse = "运行 python3 scripts/verse-picker.py 在本机浏览器选稿。features.starVerse.library 指向完整句库，selection 指向入选 ID 数组，null 预览全部。应用后刷新星图或重新打包。句库读取失败仅保留自定义内容。点击星语读诗词全文或选段、点评和背景，点击别处收起。自定义条目可加 full、comment、context。"
 speed = "features.speed.enabled 启用观测时间倍速。layout.icons.speed 设置主屏入口位置和可见性。六位独立滚轮可选 0–999999 倍，0 暂停，1 按正常速度继续，回到现在恢复实时。重新启动默认 1 倍。"
 pan = "features.pan 的 startPx 控制单指或鼠标起拖距离（0–16 CSS 像素），jitterPx 过滤拖动时各轴的小幅往返（0–4 CSS 像素）。两项设为 0 可关闭防抖。maxYawGain 限制高仰角水平转速倍率（1–5，越小越稳）。"
 readout = "底部默认只保留目标信息。如需方位和高度，在 layout.readout 中加入 coordinates。"
@@ -99,9 +99,9 @@ description = "工具、图形设置、搜索和举机跟随可独立拖动，�
 library = "verses.json"
 selection = "verse-selection.json"
 enabled = true
-styles = ["chinese", "western", "astra"]
+styles = ["chinese", "fiction", "bible", "prose", "astra"]
 verses = []
-description = "扩展方式：添加 [features.starVerse.collections.moon]，填写 name 和 verses 数组，moon 可换为任意唯一 ID。打开寻星时随机显示一句，静置时持续显示，触碰星语以外区域、点击控件、滚动、按键或输入立即关闭，原操作照常生效。返回前台时保留未关闭的句子，否则换一句。styles 数组可多选，按风格随机抽取，选中句库全部看完再开始下一轮，新一轮尽量避开最近 8 句。可选 chinese（中国诗人）、western（外国诗人原文，含日本等各国诗作，中文界面附译文）、astra（寻星 AI 原创）或 custom（自定义 verses），作者与作品名显示在下方。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
+description = "扩展方式：添加 [features.starVerse.collections.moon]，填写 name 和 verses 数组，moon 可换为任意唯一 ID。打开寻星时随机显示一句，静置时持续显示，触碰星语以外区域、点击控件、滚动、按键或输入立即关闭，原操作照常生效。返回前台时保留未关闭的句子，否则换一句。styles 数组可多选，按风格随机抽取，选中句库全部看完再开始下一轮，新一轮尽量避开最近 8 句。可选 chinese（中国诗人）、fiction（小说选段）、bible（圣经）、prose（散文与名句）、western（兼容旧外国诗库）、astra（寻星 AI 原创）或 custom（自定义 verses），作者与作品名显示在下方。自定义条目可写成 { text = '星垂平野阔，月涌大江流。', author = '杜甫', work = '旅夜书怀' }，也兼容原有纯文本数组。"
 
 # 外语条目可在 text 旁添加 zh = "中文译文"，仅中文界面显示。
 # 新增风格示例：取消下方三行注释，在工具 → 星语中勾选，或将 moon 加入 styles。

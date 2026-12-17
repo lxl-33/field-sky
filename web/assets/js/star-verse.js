@@ -56,7 +56,11 @@ export async function starVerse(options, locale, state, msg) {
         return;
     const rows = await library(options);
     const styles = new Map();
-    const names = { chinese: msg.chinesePoets, western: msg.foreignPoets, astra: locale.startsWith('zh') ? '寻星原创' : 'FieldSky originals' };
+    const zh = locale.startsWith('zh');
+    const names = {
+        chinese: msg.chinesePoets, western: msg.foreignPoets, astra: zh ? '原创短句' : 'Originals',
+        fiction: zh ? '小说选段' : 'Fiction', bible: zh ? '圣经' : 'Bible', prose: zh ? '散文与名句' : 'Prose and quotations'
+    };
     for (const [id, name] of Object.entries(names)) {
         const verses = readVerses(rows.filter(row => row.style === id));
         if (verses.length)
@@ -81,8 +85,7 @@ export async function starVerse(options, locale, state, msg) {
     let selected = Array.from(new Set(saved.filter(id => styles.has(id))));
     if (!selected.length)
         selected = fallback;
-    options.styles = selected;
-    delete options.style;
+    // Keep configured styles that temporarily have no selected works.
     const trigger = document.getElementById('verse-control');
     const dialog = document.querySelector('#verse-picker');
     const choices = document.getElementById('verse-choices');
@@ -115,7 +118,8 @@ export async function starVerse(options, locale, state, msg) {
     dialog.querySelector('button').onclick = () => dialog.close();
     apply.onclick = () => {
         selected = inputs.filter(input => input.checked).map(input => input.value);
-        options.styles = selected;
+        options.styles = [...selected, ...saved.filter(id => Object.hasOwn(names, id) && !styles.has(id))];
+        delete options.style;
         summary();
         dialog.close();
         show();
@@ -123,7 +127,6 @@ export async function starVerse(options, locale, state, msg) {
     const layer = document.getElementById('star-verse');
     const reader = document.querySelector('#verse-reader');
     const content = reader.querySelector('article');
-    const zh = locale.startsWith('zh');
     reader.querySelector('button').onclick = () => reader.close();
     function open(line, id) {
         reader.querySelector('h2').textContent = line.work || msg.starVerse;
@@ -136,7 +139,7 @@ export async function starVerse(options, locale, state, msg) {
             content.append(node);
             return node;
         }
-        add('small', line.author);
+        add('small', [line.author, line.edition].filter(Boolean).join(' · '));
         const full = typeof line.full === 'string' && line.full.trim() ? line.full : line.text;
         const poem = add('blockquote', full);
         const at = full.indexOf(line.text);
@@ -154,7 +157,7 @@ export async function starVerse(options, locale, state, msg) {
             add('p', line.comment);
         }
         if (line.context) {
-            add('h3', id === 'astra' ? (zh ? '创作缘起' : 'Inspiration') : (zh ? '历史背景' : 'Background'));
+            add('h3', id === 'astra' ? (zh ? '创作缘起' : 'Inspiration') : (zh ? (id === 'bible' ? '经文背景' : '作品背景') : 'Background'));
             add('p', line.context);
         }
         layer.hidden = true;
@@ -186,7 +189,7 @@ export async function starVerse(options, locale, state, msg) {
             button.append(credit);
         }
         const hint = document.createElement('em');
-        hint.textContent = zh ? '轻触阅读全文  ›' : 'Read more  ›';
+        hint.textContent = zh ? '轻触查看详情  ›' : 'Read more  ›';
         button.append(hint);
         layer.hidden = false;
     }

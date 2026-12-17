@@ -1,7 +1,7 @@
 import type {MessageKey} from './i18n.js'
 
 
-export type Verse={text:string,zh?:string,author:string,work:string,full?:string,comment?:string,context?:string}
+export type Verse={text:string,zh?:string,author:string,work:string,full?:string,comment?:string,context?:string,edition?:string}
 type Collection={name:string,verses:(Verse|string)[]}
 export type VerseOptions={
     enabled:boolean,library?:string,selection?:string,style?:string,styles?:string[],durationMs?:number,
@@ -64,7 +64,11 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
     if(!options.enabled)return
     const rows=await library(options)
     const styles=new Map<string,{name:string,verses:Verse[]}>()
-    const names={chinese:msg.chinesePoets,western:msg.foreignPoets,astra:locale.startsWith('zh')?'寻星原创':'FieldSky originals'}
+    const zh=locale.startsWith('zh')
+    const names={
+        chinese:msg.chinesePoets,western:msg.foreignPoets,astra:zh?'原创短句':'Originals',
+        fiction:zh?'小说选段':'Fiction',bible:zh?'圣经':'Bible',prose:zh?'散文与名句':'Prose and quotations'
+    }
     for(const [id,name] of Object.entries(names)){
         const verses=readVerses(rows.filter(row=>row.style===id))
         if(verses.length)styles.set(id,{name,verses})
@@ -84,8 +88,7 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
     const saved=Array.isArray(options.styles)?options.styles:options.style?[options.style]:fallback
     let selected=Array.from(new Set(saved.filter(id=>styles.has(id))))
     if(!selected.length)selected=fallback
-    options.styles=selected
-    delete options.style
+    // Keep configured styles that temporarily have no selected works.
 
     const trigger=document.getElementById('verse-control')!
     const dialog=document.querySelector<HTMLDialogElement>('#verse-picker')!
@@ -117,7 +120,8 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
     dialog.querySelector('button')!.onclick=()=>dialog.close()
     apply.onclick=()=>{
         selected=inputs.filter(input=>input.checked).map(input=>input.value)
-        options.styles=selected
+        options.styles=[...selected,...saved.filter(id=>Object.hasOwn(names,id)&&!styles.has(id))]
+        delete options.style
         summary()
         dialog.close()
         show()
@@ -125,7 +129,6 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
     const layer=document.getElementById('star-verse')!
     const reader=document.querySelector<HTMLDialogElement>('#verse-reader')!
     const content=reader.querySelector('article')!
-    const zh=locale.startsWith('zh')
     reader.querySelector('button')!.onclick=()=>reader.close()
     function open(line:Verse,id:string){
         reader.querySelector('h2')!.textContent=line.work||msg.starVerse
@@ -137,7 +140,7 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
             content.append(node)
             return node
         }
-        add('small',line.author)
+        add('small',[line.author,line.edition].filter(Boolean).join(' · '))
         const full=typeof line.full==='string'&&line.full.trim()?line.full:line.text
         const poem=add('blockquote',full)!
         const at=full.indexOf(line.text)
@@ -155,7 +158,7 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
             add('p',line.comment)
         }
         if(line.context){
-            add('h3',id==='astra'?(zh?'创作缘起':'Inspiration'):(zh?'历史背景':'Background'))
+            add('h3',id==='astra'?(zh?'创作缘起':'Inspiration'):(zh?(id==='bible'?'经文背景':'作品背景'):'Background'))
             add('p',line.context)
         }
         layer.hidden=true
@@ -186,7 +189,7 @@ export async function starVerse(options:VerseOptions,locale:string,state:Record<
             button.append(credit)
         }
         const hint=document.createElement('em')
-        hint.textContent=zh?'轻触阅读全文  ›':'Read more  ›'
+        hint.textContent=zh?'轻触查看详情  ›':'Read more  ›'
         button.append(hint)
         layer.hidden=false
     }
