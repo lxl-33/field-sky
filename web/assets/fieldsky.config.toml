@@ -184,17 +184,17 @@ description = "fadeMs 为星座插画、名称、全图连线和边界淡入淡�
 
 [features.centerArt]
 enabled = true
-initial = false
+initial = true
 description = "仅显示画面中心所在星座的插画，随视角变化。"
 
 [features.constellationNames]
 enabled = true
-initial = true
+initial = false
 description = "在各星区内标注星座名称，随界面语言切换。拥挤时优先显示靠近中心的名称，可在星座菜单独立开关。"
 
 [features.centerNames]
 enabled = true
-initial = false
+initial = true
 description = "只在画面中央标注视野中心所属的星座，随拖动切换。与所有星座名称互斥，独立于星座线和插画。两种名称模式同时设为 true 时优先居中。"
 
 [features.boundaries]
