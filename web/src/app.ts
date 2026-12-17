@@ -684,7 +684,7 @@ async function start() {
             const p=project({az:i*90,alt:0});if(p.depth>.05){pen.fillStyle='#819e95';pen.fillText(label,p.x,p.y-5)}
         }
         const d=selected?directions.get(selected[0])!:view
-        if(details?.current)details.update(d,hasSite)
+        if(details?.current)details.update(d,hasSite,clock.now())
         el('coordinates').textContent=msg.azimuth+' '+wrap(d.az).toFixed(1)+'° · '+msg.altitude+' '+d.alt.toFixed(1)+'°'+(selected&&d.alt<0?' · '+msg.below:'')
         if(selected&&!patterns.includes(selected)&&!visible(selected))el('coordinates').textContent+=' · '+msg.filtered
         if(selected&&!patterns.includes(selected)&&(!drawGround||groundOpacity<1||d.alt>=0)){

@@ -275,3 +275,10 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
     .chapters{margin-bottom:4px}
     .chapters button{min-height:34px}
 }
+#object-details .earth-link{margin:-7px 0 12px;padding:6px 0;text-align:left;min-height:36px;background:none;border:none;color:var(--guide-color);font-size:14px}
+.earth-event{position:relative;padding:0 0 20px 18px;margin-left:5px;border-left:1px solid var(--rim)}
+.earth-event:before{content:'';position:absolute;left:-4px;top:7px;width:7px;height:7px;background:var(--guide-color);border-radius:50%;box-shadow:0 0 10px var(--guide-color)}
+.earth-event time{font-size:13px;color:var(--guide-color)}
+.earth-event h3{margin:5px 0;color:#f1f6ff;font-size:16px}
+.earth-event p{margin-bottom:6px}
+.chapters:has(button:nth-child(5)) button{font-size:13px}

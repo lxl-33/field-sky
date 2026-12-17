@@ -38,6 +38,14 @@
   },
   "HIP 32349": {
     "accent": "#86dcff",
+    "lightMonths": 103,
+    "events": [
+      {"date": "2018-05-11", "credit": "新华网", "source": "https://www.xinhuanet.com/politics/2018-04/19/c_1122710969.htm", "zh": ["《复联 3》在中国内地上映", "那年五月，影院海报上还是《复仇者联盟 3：无限战争》。如果你当时看过这部电影，或许还记得散场时，身旁坐着谁，大家又是怎样猜测下一部的结局。"], "en": ["Avengers: Infinity War opened in mainland China", "That May, Avengers: Infinity War was on cinema posters across China. If you saw it, do you remember who sat beside you and what you thought would happen next?"]},
+      {"date": "2018-05-14", "credit": "中国民用航空局", "source": "https://www.caac.gov.cn/PHONE/GLJ_PHONE/XNGLJ/DQXW/201905/t20190514_196174.html", "zh": ["川航 3U8633 安全备降成都", "从重庆飞往拉萨的航班正在约 9,800 米高空巡航，驾驶舱右侧风挡突然破裂脱落。机组紧急下降，带着 119 名旅客安全降落在成都双流机场。"], "en": ["Sichuan Airlines Flight 3U8633 landed safely", "At about 9,800 metres on a flight from Chongqing to Lhasa, the right cockpit windscreen broke away. The crew made an emergency descent and landed safely at Chengdu Shuangliu Airport with 119 passengers."]},
+      {"date": "2018-05-15", "credit": "人民网 · 信息时报", "source": "https://ent.people.com.cn/n1/2018/0518/c1012-29998567.html", "zh": ["周杰伦发布《不爱我就拉倒》", "新歌凌晨上线，不到一小时，评论就过了万。歌迷争论着歌词到底有多“土”。八年多过去了，只看歌名，你还能哼出那段旋律吗？"], "en": ["Jay Chou released a new single", "Jay Chou’s new song 不爱我就拉倒 drew over ten thousand comments in under an hour. Fans debated its deliberately plain language. Can you still hum the tune?"]},
+      {"date": "2018-05-19", "credit": "The Royal Family", "source": "https://www.royal.uk/wedding-duke-and-duchess-sussex?page=1", "zh": ["温莎城堡的婚礼", "英国的哈里王子与梅根·马克尔在温莎城堡的圣乔治礼拜堂举行婚礼。两人结婚后，分别以萨塞克斯公爵和公爵夫人的身份为人所知。"], "en": ["A wedding at Windsor Castle", "Prince Harry and Meghan Markle married in St George’s Chapel at Windsor Castle. They became known as the Duke and Duchess of Sussex."]},
+      {"date": "2018-06-14", "credit": "FIFA · Russia 2018", "source": "https://inside.fifa.com/en/tournaments/mens/worldcup/2018russia/news/hosts-russia-kick-off-world-cup-in-style", "zh": ["俄罗斯世界杯开幕", "俄罗斯队和沙特阿拉伯队踢响了揭幕战，东道主以 5 比 0 取胜。那年夏天，你是熬夜看球，还是第二天起床先看比分？"], "en": ["The World Cup kicked off in Russia", "Hosts Russia beat Saudi Arabia 5–0 in the opening match. Did you stay up to watch the tournament, or check the scores the next morning?"]}
+    ],
     "guide": {"ids":["HIP 32349","HIP 37279","HIP 27989"],"closed":true,"zh":"冬季大三角","en":"Winter Triangle"},
     "related": "Ori",
     "source": "https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/",

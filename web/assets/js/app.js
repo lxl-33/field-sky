@@ -797,7 +797,7 @@ async function start() {
             }
         const d = selected ? directions.get(selected[0]) : view;
         if (details?.current)
-            details.update(d, hasSite);
+            details.update(d, hasSite, clock.now());
         el('coordinates').textContent = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
         if (selected && !patterns.includes(selected) && !visible(selected))
             el('coordinates').textContent += ' · ' + msg.filtered;

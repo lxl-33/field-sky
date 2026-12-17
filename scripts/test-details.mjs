@@ -36,3 +36,15 @@ assert.equal((await loadConfig()).features.objectDetails,undefined)
 delete config.guide.objectDetails
 assert.equal((await loadConfig()).features.objectDetails.enabled,true)
 console.log('Object details catalog, search and configuration passed')
+
+const {lightJourney}=await import('../web/assets/js/details.js')
+const sirius=entries['HIP 32349']
+const travel=date=>lightJourney(date.getTime(),sirius.lightMonths,sirius.events)
+const may=travel(new Date(2026,11,17))
+assert.equal(may.departure.getFullYear(),2018)
+assert.equal(may.departure.getMonth(),4)
+assert.deepEqual(may.nearby.map(e=>e.date),['2018-05-11','2018-05-14','2018-05-15','2018-05-19','2018-06-14'])
+for(const event of may.nearby)assert.ok(event.zh[1]&&event.en[1]&&event.source.startsWith('https://'))
+assert.equal(travel(new Date(2027,0,31)).departure.getMonth(),5)
+assert.equal(travel(new Date(2020,1,29)).nearby.length,0)
+console.log('Sirius light travel and historical dates passed')

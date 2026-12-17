@@ -1,3 +1,13 @@
+// Distances are approximate. Use calendar months and avoid day-of-month rollover.
+export function lightJourney(ms, months, events) {
+    const date = new Date(ms);
+    const month = date.getFullYear() * 12 + date.getMonth() - months;
+    const nearby = events.filter(event => {
+        const [y, m] = event.date.split('-').map(Number);
+        return Math.abs(y * 12 + m - 1 - month) <= 1;
+    });
+    return { departure: new Date(Math.floor(month / 12), month % 12, 1), nearby };
+}
 export async function objectDetails(options, zh, name, go, redraw) {
     const response = await fetch(options.catalog);
     if (!response.ok)
@@ -37,6 +47,8 @@ export async function objectDetails(options, zh, name, go, redraw) {
     const body = add(sheet, 'div', '', 'reading');
     const overview = add(body, 'div');
     const intro = add(overview, 'p');
+    const earth = add(overview, 'button', '', 'earth-link');
+    earth.onclick = () => { resize(2); choose(4); };
     const guide = add(overview, 'button', '', 'guide-toggle');
     const hint = add(overview, 'small', zh ? '有星点不在视野内，试试缩小星图或调整星等。' : 'Zoom out or adjust the magnitude limit to see all stars.');
     let active;
@@ -54,12 +66,50 @@ export async function objectDetails(options, zh, name, go, redraw) {
     const article = add(overview, 'article');
     const storyPanel = add(body, 'section', '', 'story-panel');
     const related = add(body, 'div', '', 'related');
+    let journey;
+    let lastMonth = -1, chapter = 0;
+    const monthFormat = new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en', { year: 'numeric', month: 'long' });
+    const dayFormat = new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    function updateJourney(ms) {
+        const entry = entries[current];
+        if (!entry?.lightMonths || options.showLightTravel === false)
+            return;
+        const date = new Date(ms);
+        const month = date.getFullYear() * 12 + date.getMonth();
+        if (month === lastMonth)
+            return;
+        lastMonth = month;
+        journey = lightJourney(ms, entry.lightMonths, entry.events ?? []);
+        const when = monthFormat.format(journey.departure);
+        const key = journey.departure.getFullYear() + '-' + String(journey.departure.getMonth() + 1).padStart(2, '0');
+        const first = journey.nearby.find(e => e.date.startsWith(key));
+        earth.hidden = false;
+        earth.textContent = (zh ? '约 ' + when : 'Left around ' + when) + (first ? '  ·  ' + first[lang][0] : '') + '  →';
+        if (chapter === 4)
+            choose(4);
+    }
     function choose(index) {
+        chapter = index;
         overview.hidden = index !== 0;
         storyPanel.hidden = index === 0;
         storyPanel.replaceChildren();
-        Array.from(chapters.children).forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-        if (index) {
+        Array.from(chapters.children).forEach((button, i) => button.setAttribute('aria-pressed', String(Number(button.getAttribute('data-chapter') ?? i) === index)));
+        if (index === 4 && journey) {
+            const when = monthFormat.format(journey.departure);
+            add(storyPanel, 'h3', zh ? '星光出发时，地球上发生了什么？' : 'What was happening on Earth?');
+            add(storyPanel, 'p', zh ? '从星图的观测日期往回推，这束光约在 ' + when + ' 离开天狼星。距离是估算值，无法确定出发的具体哪一天。' : 'The sky map’s date puts departure around ' + when + '. The distance is approximate, so we cannot name an exact day.');
+            if (!journey.nearby.length)
+                add(storyPanel, 'p', zh ? '这段时间还没有收录大事记。那时的你在哪里？' : 'No events are stored for these months. Where were you then?');
+            for (const event of journey.nearby) {
+                const row = add(storyPanel, 'section', '', 'earth-event');
+                const [title, text] = event[lang];
+                add(row, 'time', dayFormat.format(new Date(event.date))).dateTime = event.date;
+                add(row, 'h3', title);
+                add(row, 'p', text);
+                add(row, 'cite', event.credit);
+            }
+        }
+        else if (index) {
             const copy = entries[current][lang];
             const items = index === 3 ? [copy.poem] : index === 1 ? copy.stories.slice(0, 1) : copy.stories.slice(1);
             for (const item of items) {
@@ -124,6 +174,9 @@ export async function objectDetails(options, zh, name, go, redraw) {
         }
         const copy = entry[lang];
         current = id;
+        lastMonth = -1;
+        journey = undefined;
+        earth.hidden = true;
         title.textContent = name(id);
         subtitle.textContent = copy.subtitle;
         sheet.style.setProperty('--guide-color', entry.accent ?? 'var(--accent)');
@@ -161,6 +214,13 @@ export async function objectDetails(options, zh, name, go, redraw) {
         if (options.showStories !== false && copy.stories && copy.stories.length > 1 && copy.poem) {
             const labels = zh ? ['观测', '神话', '各地星空', '诗词'] : ['Sky', 'Myths', 'Cultures', 'Poetry'];
             labels.forEach((label, i) => { add(chapters, 'button', label).onclick = () => choose(i); });
+        }
+        if (entry.lightMonths && options.showLightTravel !== false) {
+            if (!chapters.childElementCount)
+                add(chapters, 'button', zh ? '观测' : 'Sky').onclick = () => choose(0);
+            const button = add(chapters, 'button', zh ? '那年' : 'Earth');
+            button.onclick = () => choose(4);
+            button.dataset.chapter = '4';
         }
         article.replaceChildren();
         for (const [heading, text] of copy.sections) {
@@ -207,7 +267,8 @@ export async function objectDetails(options, zh, name, go, redraw) {
     }
     return { show, drawGuide, has: (id) => !!entries[id], get current() { return current; },
         get inset() { return !sheet.hidden && level === 1 ? sheet.offsetHeight : 0; },
-        update(d, located) {
+        update(d, located, ms) {
+            updateJourney(ms);
             if (observation.hidden)
                 return;
             observation.textContent = !located ? (zh ? '设置观测地点后可查看方位' : 'Set location for local coordinates') :
