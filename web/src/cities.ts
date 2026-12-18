@@ -41,3 +41,5 @@ export const cities:[string,string,number,number][]=[
     ['银川','Yinchuan',38.4872,106.2309],
     ['郑州','Zhengzhou',34.7466,113.6254]
 ]
+
+export const normalizeCity=(s:string)=>s.toLowerCase().replace(/[\s'’]/g,'').replace(/市$/,'')

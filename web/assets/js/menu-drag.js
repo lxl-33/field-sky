@@ -31,13 +31,16 @@ export function configureMenuIcons(menus, settings, draggable, save) {
             if (!panel)
                 return;
             const rect = handle.getBoundingClientRect();
-            const width = Math.min(330, area.width);
+            const row = dock.row(), gap = row ? 17 : 8;
+            const width = Math.min(row ? Math.max(320, dock.width()) : 340, area.width - 24);
+            const left = row ? area.left + (area.width - width) / 2 : clamp(rect.left, area.left + 12, area.right - width - 12);
             panel.style.width = width + 'px';
-            panel.style.left = clamp(rect.left, area.left, area.right - width) - rect.left + 'px';
+            panel.style.left = left - rect.left + 'px';
             const above = rect.top - area.top, below = area.bottom - rect.bottom;
-            panel.style.top = below >= above ? 'calc(100% + 4px)' : 'auto';
-            panel.style.bottom = below >= above ? 'auto' : 'calc(100% + 4px)';
-            panel.style.maxHeight = Math.max(0, Math.max(above, below) - 4) + 'px';
+            const offset = 'calc(100% + ' + gap + 'px)';
+            panel.style.top = below >= above ? offset : 'auto';
+            panel.style.bottom = below >= above ? 'auto' : offset;
+            panel.style.maxHeight = Math.max(0, Math.max(above, below) - gap - 8) + 'px';
         }
         menu.addEventListener('skyLayout', layout);
         layout();

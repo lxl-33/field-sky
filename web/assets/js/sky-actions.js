@@ -1,10 +1,9 @@
-import { cities } from './cities.js';
+import { cities, normalizeCity } from './cities.js';
 import { skyWeather } from './weather.js';
 import { validSite } from './sky.js';
 const layers = { names: ['constellationNames', 'centerNames'], lines: ['lines', 'centerLines'], art: ['art', 'centerArt'], boundaries: ['boundaries', 'centerBoundaries'] };
 const node = (id) => document.getElementById(id);
-const normalize = (s) => s.toLowerCase().replace(/[\s'’]/g, '').replace(/市$/, '');
-const lookup = (s) => cities.find(([zh, en]) => [zh, en].some(n => normalize(n) === normalize(s)));
+const lookup = (s) => cities.find(([zh, en]) => [zh, en].some(n => normalizeCity(n) === normalizeCity(s)));
 const disabled = (feature) => ({ error: 'feature_disabled', feature });
 function gps(timeout) {
     return new Promise(resolve => {
@@ -227,13 +226,9 @@ export function skyActions(c) {
             case 'sky_terrain': {
                 if (!enabled('ground') || !enabled('terrain'))
                     return disabled('terrain');
-                const select = node('terrain');
-                if (select.disabled)
-                    return { error: 'busy' };
-                select.value = a.terrain;
-                await select.onchange?.call(select, new Event('change'));
-                if (select.value !== a.terrain)
-                    return { error: 'terrain_unavailable' };
+                const error = await c.setTerrain(a.terrain);
+                if (error)
+                    return { error };
                 break;
             }
             case 'sky_details':

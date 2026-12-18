@@ -21,6 +21,7 @@ purpose = "功能、布局和默认值由本文件定义。调试版可通过 ./
 features = "enabled 为 false 或删除条目即停用已有功能；initial 设置启动默认值。此处配置只能启停仓库已经实现的功能，不能凭空创建新能力。新增功能需实现代码、定义输入输出和失败行为、添加测试，再登记稳定的配置入口。description 供人阅读，不会被程序解析为功能指令。"
 layout = "top 是工具菜单，bottom 是图形设置菜单；默认工具图标位于左下角图形设置图标正上方，两者可独立拖动，readout 是常驻读数。数组顺序即显示顺序。toolsXPercent 和 toolsYPercent 分别指定工具入口相对安全区左边和上边的位置百分比。edgeInsetPx 控制角落菜单和读数距安全区边缘的留白（CSS 像素，0–64）。移动 ID 可换位置；移除 ID 仅隐藏入口。一个 ID 只放一次。也可以在 floating 加入 { id = \"night\", xPercent = 85, yPercent = 65 }，放在屏幕对应百分比位置。"
 presets = "预设是内置视角动作的命名快捷方式，可添加 [presets.south] 并设置 label、azimuth、altitude、fov，之后将 south 加入 layout.top。它们不是通用脚本或 AI 指令。要支持按名称定位星群，需增加已验证的天体目标目录和 goToTarget(targetId) 视角动作，并让预设引用稳定 targetId。"
+observation = "点击观测地点中的城市名可离线搜索，点击地景预览可切换场景。interface.accent 控制选中和确认颜色。"
 interface = "interface.accent 设置按钮、图标和滑杆强调色（六位十六进制颜色），keyboardGapPx 设置输入面板与键盘之间的距离（0–40 CSS 像素）。"
 theme = "active 取 entries 中的键。manifest 为包内主题文件，省略 manifest 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。moonlight 覆盖全天 88 个星座，巨蛇座分蛇头、蛇尾两幅。"
 artRegistration = "主题清单的 anchors 以 HIP 编号和从左上角起算的归一化坐标定位插画。分片图使用 triangles 引用这些点，HIP 0 表示透明边角。可另设 frame 指定三个不共线的拟合点来定位画布和边角，例如天龙座和大小熊座。实星仍按各自星位投影。"
@@ -32,7 +33,7 @@ icons = "layout.icons 下的 tools、graphics、search、follow 分别控制工�
 
 
 [interface]
-accent = "#93d9d0"
+accent = "#e4c592"
 keyboardGapPx = 12
 
 [theme]
@@ -161,7 +162,7 @@ description = "本地日期、可连续滑动的时间轴及回到现在"
 [features.location]
 enabled = true
 promptOnStart = true
-description = "promptOnStart 在未保存观测地点时自动打开面板，关闭可跳过本次。离线选择城市后确认，或输入经纬度。仅点击卫星定位时请求位置权限。"
+description = "promptOnStart 在未保存观测地点时自动打开面板，关闭可跳过本次。点击城市名，离线搜索城市名或拼音，选中后确认。也可直接输入经纬度。仅点击卫星定位时请求位置权限。"
 
 [features.gps]
 enabled = true
@@ -268,7 +269,7 @@ description = "昼夜天空与日出日落辉光"
 
 [features.terrain]
 enabled = true
-description = "地景选择器，布局 ID 为 terrain，选项写入 features.ground.terrain。"
+description = "点击地景预览切换场景，布局 ID 为 terrain。加载成功后写入 features.ground.terrain，失败时保留原地景。"
 
 [features.ground]
 enabled = true

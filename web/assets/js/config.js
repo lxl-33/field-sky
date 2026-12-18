@@ -1,5 +1,6 @@
 import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
+export const defaultAccent = '#e4c592';
 export async function loadConfig() {
     var _a, _b, _c;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
@@ -14,6 +15,12 @@ export async function loadConfig() {
         (c.guide ?? (c.guide = {})).aiChat = 'features.aiChat + skyTools: Android debug, ./dev ai';
         if (!c.layout.top.includes('aiChat'))
             c.layout.top.unshift('aiChat');
+    }
+    // Android retains its TOML on upgrade. Migrate the old default only once.
+    if (!c.guide?.observation) {
+        if (c.interface?.accent === '#93d9d0')
+            c.interface.accent = defaultAccent;
+        (c.guide ?? (c.guide = {})).observation = '点击观测地点中的城市名可离线搜索，点击地景预览可切换场景。interface.accent 控制选中和确认颜色。';
     }
     if (!c.guide?.readout) {
         c.layout.readout = c.layout.readout.filter(id => id !== 'coordinates');

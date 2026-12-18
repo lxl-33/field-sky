@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寻星</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chat.css"><link rel="stylesheet" href="time.css"><link rel="stylesheet" href="dock.css"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寻星</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chat.css"><link rel="stylesheet" href="time.css"><link rel="stylesheet" href="dock.css"><link rel="stylesheet" href="observation.css"></head>
 <body><main><canvas id="sky" aria-label="实时星图"></canvas><div id="plates" aria-hidden="true" hidden></div><canvas id="overlay" aria-hidden="true"></canvas>
 <details class="corner tools" name="corner-menu" id="tools-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a6 6 0 0 1-7.7 5.7l-8 8a2.1 2.1 0 0 1-3-3l8-8A6 6 0 0 1 18 2l-4 4 3 3 4-4z"/></svg><span class="sr-only" data-text="tools">工具</span></summary><div class="menu-frame" id="slot-top"><button id="speed" data-text="speed" aria-haspopup="dialog" hidden>时间倍速</button><button id="search" data-text="search" aria-haspopup="dialog">搜索天体</button><button id="weather" data-text="weather" aria-haspopup="dialog">天气</button>
 <button id="dock-toggle" data-text="dockToggle" aria-pressed="true">底栏自动对齐</button>
@@ -25,7 +25,7 @@
 <button id="live" data-text="live">回到现在</button></section>
 
 </div>
-<details class="corner graphics" name="corner-menu" id="graphics-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><span data-text="graphics">图形设置</span></summary><div class="menu-frame" id="slot-bottom"><button id="time-toggle" aria-controls="time-panel" aria-expanded="false" data-text="time">观测时间</button><button id="place" aria-haspopup="dialog" data-text="place">观测地点</button><button aria-pressed="false" id="follow" data-text="follow">举机跟随</button><button id="night" aria-pressed="false" data-text="night">红光</button><label id="terrain-control"><span data-text="terrain">地景</span><select id="terrain"><option value="yangtze" data-text="yangtze">长江暮色</option><option value="cabin" data-text="cabin">草原木屋</option><option value="prairie" data-text="prairie">纯草原</option></select></label><button id="constellations" data-text="constellations" aria-controls="constellation-panel" aria-expanded="false">星座</button></div></details>
+<details class="corner graphics" name="corner-menu" id="graphics-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><span data-text="graphics">图形设置</span></summary><div class="menu-frame" id="slot-bottom"><button id="time-toggle" aria-controls="time-panel" aria-expanded="false" data-text="time">观测时间</button><button id="place" aria-haspopup="dialog"><span data-text="place">观测地点</span><span id="place-name"></span></button><button aria-pressed="false" id="follow" data-text="follow">举机跟随</button><button id="night" aria-pressed="false" data-text="night">红光</button><button id="terrain-control" aria-haspopup="dialog"><span data-text="terrain">地景</span><span id="terrain-name"></span></button><button id="constellations" data-text="constellations" aria-controls="constellation-panel" aria-expanded="false">星座</button></div></details>
 <dialog class="editor" id="verse-picker" aria-labelledby="verse-heading">
 <div class="editor-head"><h2 id="verse-heading" data-text="starVerse">星语</h2><button type="button" data-text="close">关闭</button></div>
 <small data-text="verseHint"></small>
@@ -56,10 +56,37 @@
 <div class="editor-head"><h2 id="search-title" data-text="search">搜索天体</h2><button type="button" data-text="close">关闭</button></div>
 <div id="results"></div><input id="query" type="search" placeholder="搜索天体名称或 HIP 编号" aria-label="搜索天体">
 </dialog>
-<dialog class="editor" id="panel" aria-labelledby="place-title"><form id="location">
+<dialog class="editor" id="panel" aria-labelledby="place-title">
+<form id="location">
 <div class="editor-head"><h2 id="place-title" data-text="place">观测地点</h2><button type="button" data-text="close">关闭</button></div>
-<select id="city"><option value="" data-text="chooseCity">选择城市（离线）</option></select>
-<div class="coordinates-input"><label><span data-text="lat">纬度（北纬为正）</span><input id="lat" type="number" min="-90" max="90" step="any" required></label><label><span data-text="lon">经度（东经为正）</span><input id="lon" type="number" min="-180" max="180" step="any" required></label></div><p id="gpsStatus" role="status"></p><div class="editor-actions"><button type="button" id="gps" data-text="gps">卫星定位</button><button type="submit" data-text="useSite">使用此地点</button></div></form></dialog>
+<div class="site-summary">
+<button id="city" type="button" aria-controls="city-picker"><span id="city-name"></span></button>
+<button type="button" id="gps" data-text="gps">卫星定位</button>
+<canvas id="site-globe" width="360" height="360" aria-hidden="true"></canvas>
+</div>
+<p id="gpsStatus" role="status"></p>
+<div class="coordinates-input">
+<label><span data-text="lat">纬度（北纬为正）</span><input id="lat" type="number" min="-90" max="90" step="any" placeholder="−90 ~ 90" required></label>
+<label><span data-text="lon">经度（东经为正）</span><input id="lon" type="number" min="-180" max="180" step="any" placeholder="−180 ~ 180" required></label>
+</div>
+<button type="submit" data-text="useSite">使用此地点</button>
+</form>
+<section id="city-picker" hidden>
+<div class="editor-head"><button id="city-back" type="button" data-text="back">返回</button><h2 id="city-title" tabindex="-1" data-text="chooseCity">选择城市</h2></div>
+<label class="city-search"><input id="city-query" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-controls="city-list"></label>
+<div id="city-list"></div>
+<p id="city-empty" role="status" data-text="noCity" hidden></p>
+</section>
+</dialog>
+<dialog class="editor" id="terrain-picker" aria-labelledby="terrain-title">
+<div class="editor-head"><h2 id="terrain-title" tabindex="-1" data-text="chooseTerrain">选择地景</h2><button type="button" data-text="close">关闭</button></div>
+<div id="terrain-list">
+<button type="button" data-terrain="yangtze"><img alt="" src="terrain/preview-yangtze.webp"><span data-text="yangtze">长江暮色</span></button>
+<button type="button" data-terrain="cabin"><img alt="" src="terrain/preview-cabin.webp"><span data-text="cabin">草原木屋</span></button>
+<button type="button" data-terrain="prairie"><img alt="" src="terrain/preview-prairie.webp"><span data-text="prairie">纯草原</span></button>
+</div>
+<p id="terrain-status" role="status"></p>
+</dialog>
 <section id="constellation-panel" hidden>
 <button id="constellation-back" data-text="back">返回</button>
 <div class="layer-mode" role="radiogroup" aria-labelledby="names-label"><span id="names-label" data-text="constellationNames">名称</span></div>

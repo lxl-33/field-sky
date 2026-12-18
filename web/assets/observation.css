@@ -1,0 +1,104 @@
+/* Observing site */
+#panel{padding:13px 23px 23px}
+#location .editor-head{margin:0}
+#location h2{color:var(--muted);font:500 14px/1.5 system-ui,sans-serif;letter-spacing:.06em}
+.site-summary{
+    display:grid;grid-template-columns:minmax(0,1fr) min(38%,124px);grid-template-rows:auto auto;
+    align-content:center;align-items:center;justify-items:start;margin:-2px 0 18px
+}
+#site-globe{grid-area:1/2/3/3;position:static;width:100%;height:auto;pointer-events:none}
+#city,#gps{padding:0;text-align:left;border:0}
+#city{
+    grid-column:1;align-self:end;max-width:100%;display:flex;align-items:center;gap:13px;
+    font:500 clamp(23px,7.2vw,30px)/1.4 var(--serif);letter-spacing:.03em
+}
+#city:focus-visible{outline:none;color:var(--accent)}
+:lang(en) #city{font-size:clamp(18px,5.5vw,25px);gap:8px;letter-spacing:0}
+#city-name{overflow-wrap:anywhere}
+#city::after{
+    content:'';width:9px;height:9px;flex:none;border:solid var(--accent);
+    border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:7px
+}
+#gps{grid-column:1;align-self:start;display:flex;align-items:center;gap:8px;color:var(--accent);font-size:14px}
+#gps::before{
+    content:'';width:17px;height:17px;background:currentColor;
+    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round'><circle cx='12' cy='12' r='7.5'/><circle cx='12' cy='12' r='2.5'/><path d='M12 2v3m0 14v3M2 12h3m14 0h3'/></svg>") center/contain no-repeat
+}
+#gpsStatus,#terrain-status,#city-empty{color:var(--accent);font-size:14px;line-height:1.6}
+#gpsStatus{margin:-5px 0 15px}
+#gpsStatus:empty,#terrain-status:empty{display:none}
+.coordinates-input{gap:20px;align-items:stretch}
+.coordinates-input label{display:flex;flex-direction:column;justify-content:space-between;position:relative;flex:1;min-width:0;font-size:13px}
+.coordinates-input label::after{content:'°';position:absolute;right:4px;bottom:8px;font-size:21px}
+.coordinates-input input{
+    margin:2px 0 0;font-size:19px;letter-spacing:.01em;line-height:1.4;
+    padding:7px 16px 7px 0;background:transparent;border:0;border-bottom:1px solid #98afc655;border-radius:0
+}
+.coordinates-input input::placeholder{color:#92a1b3;font-size:16px}
+.coordinates-input input:focus{outline:none;border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+.coordinates-input input::-webkit-inner-spin-button{appearance:none}
+.coordinates-input input:user-invalid{border-color:#ec8d7f}
+#location button[type=submit]{margin-top:25px;min-height:48px;width:100%;color:#14181e;background:var(--accent);font-weight:600}
+#location button[type=submit]:disabled{background:#ffffff0e;color:#99a7b7;font-weight:500}
+#location button[type=submit]:active,#verse-apply:active{opacity:.82}
+#panel[open]:has(#city-picker:not([hidden])){display:flex;flex-direction:column;height:min(570px,73dvh);padding-bottom:12px}
+#city-picker{display:flex;flex-direction:column;min-height:0}
+#city-picker .editor-head{justify-content:flex-start;gap:2px;flex:none}
+#city-back{margin:0 0 0 -14px}
+#city-title:focus{outline:none}
+#city-back::before{
+    content:'';width:10px;height:10px;border:solid currentColor;border-width:0 0 1.6px 1.6px;transform:rotate(45deg)
+}
+.city-search{position:relative;margin:4px 0 9px;flex:none}
+.city-search::before{
+    content:'';position:absolute;top:14px;left:14px;width:11px;height:11px;
+    border:1.6px solid var(--muted);border-radius:50%;pointer-events:none
+}
+.city-search::after{content:'';position:absolute;top:27px;left:24px;width:7px;height:1.6px;transform:rotate(45deg);background:var(--muted);pointer-events:none}
+#city-query{margin:0;padding-left:40px}
+#city-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#627287 transparent}
+#city-list button{
+    display:flex;align-items:center;width:100%;gap:8px;min-height:51px;padding:8px 0;
+    border-radius:0;border:0;border-bottom:1px solid var(--divider);text-align:left
+}
+#city-list small{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:pre}
+#city-list button[aria-pressed=true],#city-list button[aria-pressed=true] small{color:var(--accent)}
+#city-list button[aria-pressed=true]::after{content:'';width:6px;height:11px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 4px 3px}
+#city-empty{color:var(--muted);text-align:center;padding:24px 0}
+/* Landscape */
+#terrain-title:focus{outline:none}
+#terrain-picker{padding:12px 18px 19px}
+#terrain-list{display:grid;gap:12px}
+#terrain-list button{
+    position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;
+    height:clamp(82px,min(26vw,19dvh),110px);width:100%;padding:13px 17px;
+    font:500 19px/1.4 var(--serif);letter-spacing:.05em;color:#fffaf0;text-shadow:0 1px 5px #000b;
+    border:0;background:#142331
+}
+#terrain-list img,#terrain-list button::before{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2
+}
+#terrain-list button::before{content:'';background:linear-gradient(35deg,#020710c9,transparent 62%);z-index:-1}
+#terrain-list button[aria-pressed=true]{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+#terrain-list button[aria-pressed=true]::after{
+    content:'';position:absolute;top:12px;right:12px;border-radius:50%;width:23px;height:23px;
+    background:var(--accent) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='m5 12 4.5 4.5L19 7' fill='none' stroke='%23101b25' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/></svg>") center/17px no-repeat
+}
+#terrain-list button:focus-visible{outline:2px solid white;outline-offset:2px}
+#terrain-list button:active,#terrain-picker[aria-busy] #terrain-list{opacity:.75}
+#terrain-status{margin:12px 0 0}
+@media(max-width:355px){
+    #panel{padding-inline:17px}
+    :lang(en) #terrain-list button{font-size:16px;letter-spacing:0}
+    :lang(en) #city-list small{font-size:11px}
+    :lang(en) #city-list button{font-size:14px;gap:5px}
+    .coordinates-input{gap:14px}
+    .coordinates-input label,#city-list small{font-size:12px}
+}
+@media(max-height:520px){
+    .site-summary{grid-template-columns:minmax(0,1fr) 76px;margin-bottom:8px}
+    #panel{padding-block:6px 12px}
+    #location button[type=submit]{margin-top:14px}
+    #terrain-list{gap:8px}
+    #terrain-list button{height:clamp(66px,calc((100dvh - 138px)/3),100px)}
+}

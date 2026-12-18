@@ -18,7 +18,7 @@ export const skyTools = [
     tool('sky_home', '临时显示或隐藏首页按钮。all 作用于全部普通控件，保留 AI。轻触星空可恢复。', { icon: choice('all', 'speed', 'search', 'follow', 'tools', 'graphics', 'readout'), show: { type: 'boolean' } }),
     tool('sky_layer', '设置星座名称、连线、插画或边界的显示范围。', { layer: choice('names', 'lines', 'art', 'boundaries'), mode: choice('off', 'center', 'all') }),
     tool('sky_adjust', '调整天空亮度 brightness 0–100、最暗可见星等 magnitude 1–6、插画不透明度 artOpacity 0–1、面板不透明度 opacity 0–1 或模糊 blur 0–24 像素。', { setting: choice('brightness', 'magnitude', 'artOpacity', 'opacity', 'blur'), value: { type: 'number' } }),
-    tool('sky_accent', '改变界面强调色，传 #RRGGBB 六位颜色。默认 #93d9d0。', { color: { type: 'string' } }),
+    tool('sky_accent', '改变界面强调色，传 #RRGGBB 六位颜色。默认 #e4c592。', { color: { type: 'string' } }),
     tool('sky_dock', '切换主页按钮底栏自动对齐，开启可恢复整齐排列，关闭为自由布局。', { on: { type: 'boolean' } }),
     tool('sky_move', '切换到自由布局并移动首页按钮。x、y 是从左、上起的百分比，不能相互遮挡。', { icon: choice('aiChat', 'speed', 'follow', 'search', 'tools', 'graphics'), x: { type: 'number', minimum: 0, maximum: 100 }, y: { type: 'number', minimum: 0, maximum: 100 } }),
     tool('sky_switch', '切换音乐、举机跟随、方位标记、恒星名称、大气、地景、银河和彩色星点。', { feature: choice('music', 'follow', 'directions', 'starNames', 'atmosphere', 'ground', 'milkyWay', 'colorStars'), on: { type: 'boolean' } }),

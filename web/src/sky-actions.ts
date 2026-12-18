@@ -1,4 +1,5 @@
-import {cities} from './cities.js'
+import {cities,normalizeCity} from './cities.js'
+import type {Terrain} from './terrain.js'
 import {skyWeather} from './weather.js'
 import {validSite,type Site} from './sky.js'
 import type {Config} from './config.js'
@@ -6,8 +7,7 @@ import type {Icons} from './preferences.js'
 
 const layers={names:['constellationNames','centerNames'],lines:['lines','centerLines'],art:['art','centerArt'],boundaries:['boundaries','centerBoundaries']}
 const node=(id:string)=>document.getElementById(id)!
-const normalize=(s:string)=>s.toLowerCase().replace(/[\s'’]/g,'').replace(/市$/,'')
-const lookup=(s:string)=>cities.find(([zh,en])=>[zh,en].some(n=>normalize(n)===normalize(s)))
+const lookup=(s:string)=>cities.find(([zh,en])=>[zh,en].some(n=>normalizeCity(n)===normalizeCity(s)))
 const disabled=(feature:string)=>({error:'feature_disabled',feature})
 function gps(timeout:number){
     return new Promise<Site|null>(resolve=>{
@@ -31,6 +31,7 @@ type Actions={
     enabled:(feature:string)=>boolean
     site:()=>Site|null
     setSite:(site:Site)=>void
+    setTerrain:(name:Terrain)=>Promise<string|undefined>
     time:(ms:number)=>void
     track:(on:boolean)=>void
     theme:(id:string)=>Promise<void>
@@ -195,11 +196,8 @@ export function skyActions(c:Actions){
             }
             case 'sky_terrain':{
                 if(!enabled('ground')||!enabled('terrain'))return disabled('terrain')
-                const select=node('terrain') as HTMLSelectElement
-                if(select.disabled)return {error:'busy'}
-                select.value=a.terrain
-                await select.onchange?.call(select,new Event('change'))
-                if(select.value!==a.terrain)return {error:'terrain_unavailable'}
+                const error=await c.setTerrain(a.terrain as Terrain)
+                if(error)return {error}
                 break
             }
             case 'sky_details':

@@ -12,3 +12,14 @@ delete config.guide.readout
 const upgraded=await loadConfig()
 assert.deepEqual(upgraded.layout.readout,['target'])
 assert.ok(upgraded.features.directions.enabled)
+
+const accent=config.interface.accent
+assert.equal(accent,'#e4c592')
+config.interface.accent='#93d9d0'
+assert.equal((await loadConfig()).interface.accent,'#93d9d0')
+delete config.guide.observation
+const legacy=await loadConfig()
+assert.equal(legacy.interface.accent,accent)
+assert.ok(legacy.guide.observation)
+config.interface.accent='#c58b71'
+assert.equal((await loadConfig()).interface.accent,'#c58b71')

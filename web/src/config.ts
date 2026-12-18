@@ -19,6 +19,7 @@ export type Config={
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
     features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{historyTurns?:number,promptOnStart?:boolean,defaultRate?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
+export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
     const defaults=await (await fetch('fieldsky.config.toml')).text()
     const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
@@ -28,6 +29,11 @@ export async function loadConfig():Promise<Config>{
         c.features.aiChat={enabled:true}
         ;(c.guide??={}).aiChat='features.aiChat + skyTools: Android debug, ./dev ai'
         if(!c.layout.top.includes('aiChat'))c.layout.top.unshift('aiChat')
+    }
+    // Android retains its TOML on upgrade. Migrate the old default only once.
+    if(!c.guide?.observation){
+        if(c.interface?.accent==='#93d9d0')c.interface.accent=defaultAccent
+        ;(c.guide??={}).observation='点击观测地点中的城市名可离线搜索，点击地景预览可切换场景。interface.accent 控制选中和确认颜色。'
     }
     if(!c.guide?.readout){
         c.layout.readout=c.layout.readout.filter(id=>id!=='coordinates')

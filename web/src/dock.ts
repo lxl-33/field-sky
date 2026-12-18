@@ -9,7 +9,7 @@ const symbols:Record<Key,string>={
     speed:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6.8V12l3.8 2.2',
     graphics:'M2.5 7.5 12 3l9.5 4.5L12 12 2.5 7.5ZM2.5 12l9.5 4.5 9.5-4.5M2.5 16.5 12 21l9.5-4.5',
     tools:'M3 6h3m4 0h11M3 12h10m4 0h4M3 18h5m4 0h9M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM12 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
-    aiChat:'M10 3Q11 11 18 12Q11 13 10 21Q9 13 2 12Q9 11 10 3ZM19 2v6m-3-3h6M19 16v4m-2-2h4'
+    aiChat:'M21 11.5a9 8.5 0 0 1-9 8.5 10 10 0 0 1-4.4-1L3 20.5l1.5-4.4A8.1 8.1 0 0 1 3 11.5a9 8.5 0 0 1 18 0ZM8 10h8m-8 4h5'
 }
 export const iconKey=(el:HTMLElement)=>el.id==='ai-chat'?'aiChat':el.id.replace(/-menu$/,'') as Key
 
@@ -48,7 +48,7 @@ export function homeDock(items:HTMLElement[],layout:Config['layout'],bounds:HTML
         dock.hidden=!row||!active.length
         if(!row)return
         const area=bounds.getBoundingClientRect()
-        const width=Math.min(70*active.length+12,area.width-20)
+        const width=Math.min(70*active.length+12,area.width-24)
         const left=area.left-main.getBoundingClientRect().left+(area.width-width)/2
         dock.style.width=width+'px'
         dock.style.left=left+'px'
@@ -82,5 +82,5 @@ export function homeDock(items:HTMLElement[],layout:Config['layout'],bounds:HTML
     new ResizeObserver(refresh).observe(bounds)
     main.addEventListener('skyDock',refresh)
     arrange()
-    return {row:()=>layout.iconRow!==false,reorder}
+    return {row:()=>layout.iconRow!==false,reorder,width:()=>dock.getBoundingClientRect().width}
 }

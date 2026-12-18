@@ -1,5 +1,5 @@
 import { setupChat } from './chat.js';
-import { cities } from './cities.js';
+import { sitePicker } from './site-picker.js';
 import { skyActions } from './sky-actions.js';
 import { skyController } from './sky-tools.js';
 import { objectDetails } from './details.js';
@@ -11,7 +11,7 @@ import { constellationMap } from './boundaries.js';
 import { importPreferences } from './preferences.js';
 import { configureMenuIcons } from './menu-drag.js';
 import { parse, stringify } from './vendor/smol-toml/index.js';
-import { applyLayout, loadConfig, rangeInput } from './config.js';
+import { applyLayout, defaultAccent, loadConfig, rangeInput } from './config.js';
 import { starStyle, starColor, starVisibility } from './star-style.js';
 import { lineReveal } from './line-reveal.js';
 import { transitions } from './fade.js';
@@ -50,7 +50,7 @@ async function start() {
     const number = (key, fallback) => typeof state[key] === 'number' && Number.isFinite(state[key]) ? Number(state[key]) : fallback;
     const root = document.documentElement.style;
     const ui = config.interface ?? (config.interface = {});
-    ui.accent ?? (ui.accent = '#93d9d0');
+    ui.accent ?? (ui.accent = defaultAccent);
     ui.keyboardGapPx ?? (ui.keyboardGapPx = 12);
     if (/^#[a-f0-9]{6}$/i.test(ui.accent))
         root.setProperty('--accent', ui.accent);
@@ -141,6 +141,11 @@ async function start() {
     const clock = observationClock(locale.tag, config.time, () => { lastTime = 0; dirty = true; });
     const magnitude = field('magnitude');
     let limit = rangeInput(magnitude, config.magnitude, null);
+    for (const input of [dimmer, magnitude]) {
+        const fill = () => input.style.setProperty('--fill', (input.valueAsNumber - Number(input.min)) * 100 / (Number(input.max) - Number(input.min)) + '%');
+        input.addEventListener('input', fill);
+        fill();
+    }
     el('min-mag').textContent = magnitude.min;
     el('max-mag').textContent = magnitude.max;
     const limitValue = el('limit-value');
@@ -224,26 +229,8 @@ async function start() {
     }
     let hasSite = false;
     const coordinateText = (axis) => hasSite ? site[axis].toFixed(4) : '';
-    const city = el('city');
-    city.setAttribute('aria-label', msg.chooseCity);
-    for (const [zh, en] of cities)
-        city.add(new Option(locale.tag.startsWith('zh') ? zh : en, en));
-    city.onchange = () => {
-        const choice = cities[city.selectedIndex - 1];
-        if (!choice)
-            return;
-        field('lat').value = String(choice[2]);
-        field('lon').value = String(choice[3]);
-        el('gpsStatus').textContent = '';
-    };
-    for (const axis of ['lat', 'lon'])
-        field(axis).oninput = () => { city.selectedIndex = 0; };
-    bindEditor('place', locationEditor, 'city', () => {
-        city.selectedIndex = hasSite ? 1 + cities.findIndex(([, , lat, lon]) => site.lat === lat && site.lon === lon) : 0;
-        field('lat').value = coordinateText('lat');
-        field('lon').value = coordinateText('lon');
-        el('gpsStatus').textContent = '';
-    });
+    const location = sitePicker(locale.tag.startsWith('zh'), msg);
+    bindEditor('place', locationEditor, 'city', () => location.prepare(hasSite ? site : null));
     // Keep the original fix for each coordinate the user left unchanged.
     const coordinateValue = (axis) => {
         const input = field(axis);
@@ -255,6 +242,7 @@ async function start() {
         site = s;
         hasSite = true;
         window.FieldSky?.setObserver(s.lat, s.lon);
+        location.summary(s);
         locationEditor.close();
         lastTime = 0;
         dirty = true;
@@ -335,26 +323,54 @@ async function start() {
     });
     if (enabled('weather'))
         weatherTool(locale.tag, config.features.weather, () => hasSite ? site : null);
-    const terrain = el('terrain');
-    if (ground?.enabled) {
-        terrain.value = ground.terrain;
-        terrain.onchange = async () => {
-            const choice = terrain.value;
-            terrain.disabled = true;
-            try {
-                drawGround = await loadTerrain(choice);
-                ground.terrain = choice;
-                dirty = true;
-                flushState();
-            }
-            catch {
-                terrain.value = ground.terrain;
+    const terrainPicker = el('terrain-picker');
+    const terrainChoices = Array.from(terrainPicker.querySelectorAll('[data-terrain]'));
+    const terrainTrigger = el('terrain-control');
+    const terrainStatus = el('terrain-status');
+    function showTerrain(name) {
+        el('terrain-name').textContent = msg[name];
+        for (const item of terrainChoices)
+            item.setAttribute('aria-pressed', String(item.dataset.terrain === name));
+    }
+    async function setTerrain(choice) {
+        if (terrainTrigger.disabled)
+            return 'busy';
+        if (drawGround && choice === ground.terrain)
+            return;
+        terrainStatus.textContent = '';
+        terrainTrigger.disabled = true;
+        terrainPicker.setAttribute('aria-busy', 'true');
+        for (const item of terrainChoices)
+            item.disabled = true;
+        try {
+            drawGround = await loadTerrain(choice);
+            ground.terrain = choice;
+            dirty = true;
+            showTerrain(choice);
+            flushState();
+        }
+        catch {
+            if (terrainPicker.open)
+                terrainStatus.textContent = msg.terrainError;
+            else
                 report(msg.terrainError);
-            }
-            finally {
-                terrain.disabled = false;
-            }
-        };
+            return 'terrain_unavailable';
+        }
+        finally {
+            terrainPicker.removeAttribute('aria-busy');
+            terrainTrigger.disabled = false;
+            for (const item of terrainChoices)
+                item.disabled = false;
+        }
+    }
+    if (ground?.enabled) {
+        showTerrain(ground.terrain);
+        bindEditor('terrain-control', terrainPicker, 'terrain-title', () => { terrainStatus.textContent = ''; });
+        for (const item of terrainChoices)
+            item.onclick = async () => {
+                if (!await setTerrain(item.dataset.terrain))
+                    terrainPicker.close();
+            };
     }
     let centerArt = initial('centerArt');
     let art = initial('art') && !centerArt;
@@ -920,7 +936,7 @@ async function start() {
             pen.lineWidth = 1;
         }
     }
-    const actions = skyActions({ config, enabled, site: () => hasSite ? site : null, setSite, track, save: flushState,
+    const actions = skyActions({ config, enabled, site: () => hasSite ? site : null, setSite, setTerrain, track, save: flushState,
         theme: async (id) => {
             if (id === config.theme.active)
                 return;
