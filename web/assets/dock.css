@@ -15,9 +15,12 @@ main #speed.shortcut::before,main #ai-chat.shortcut::before,main #follow.shortcu
 main.icon-row .corner summary.home-action,main.icon-row button.shortcut.home-action,main.icon-row #ai-chat.shortcut.home-action{
     border:0;box-shadow:none;background:none;backdrop-filter:none
 }
-main .corner[open] summary.home-action,main button.shortcut.home-action[aria-pressed=true]{color:var(--accent)}
+main .corner[open] summary.home-action{color:var(--accent)}
+#follow.home-action[aria-pressed=true] circle{r:2.8px;fill:var(--accent);stroke:var(--accent)}
+#follow.home-action[aria-pressed=true]::after{content:attr(data-tracking)}
+:lang(en) #follow.home-action[aria-pressed=true]::after{font-size:10px;letter-spacing:0}
 main .home-action:active{opacity:.8}
-main.icon-row .corner[open] summary.home-action::before,main.icon-row #follow.shortcut.home-action[aria-pressed=true]::before{
+main.icon-row .corner[open] summary.home-action::before{
     content:'';display:block;position:absolute;top:-7px;width:23px;height:2px;
     background:var(--accent);mask:none;border-radius:3px;pointer-events:none
 }

@@ -1,7 +1,7 @@
 const order = ['search', 'follow', 'speed', 'graphics', 'tools', 'aiChat'];
 const symbols = {
     search: 'M17 10.5a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0ZM15.1 15.3l5.5 5.5',
-    follow: 'M19.5 12a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM12 2v4m0 12v4M2 12h4m12 0h4M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+    follow: 'M19.5 12a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM12 2v4m0 12v4M2 12h4m12 0h4',
     speed: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6.8V12l3.8 2.2',
     graphics: 'M2.5 7.5 12 3l9.5 4.5L12 12 2.5 7.5ZM2.5 12l9.5 4.5 9.5-4.5M2.5 16.5 12 21l9.5-4.5',
     tools: 'M3 6h3m4 0h11M3 12h10m4 0h4M3 18h5m4 0h9M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM12 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
@@ -29,6 +29,14 @@ export function homeDock(items, layout, bounds, save) {
         const path = document.createElementNS(icon.namespaceURI, 'path');
         path.setAttribute('d', symbols[key]);
         icon.append(path);
+        if (key === 'follow') {
+            const center = document.createElementNS(icon.namespaceURI, 'circle');
+            center.setAttribute('cx', '12');
+            center.setAttribute('cy', '12');
+            center.setAttribute('r', '2');
+            icon.append(center);
+            handle.dataset.tracking = zh ? '跟随中' : 'Tracking';
+        }
         handle.querySelector('svg')?.remove();
         if (item.matches('button'))
             handle.replaceChildren();

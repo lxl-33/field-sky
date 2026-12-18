@@ -45,6 +45,27 @@ async function test(browser){
     const aligned=async()=>home.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top))
     assert.equal(new Set(await aligned()).size,1)
     if(process.env.DOCK_PREVIEW)await page.screenshot({path:'build/sky-home.png'})
+    async function checkFollow(on){
+        const state=await page.locator('#follow').evaluate(button=>{
+            const style=getComputedStyle(button),neighbor=getComputedStyle(document.getElementById('search'))
+            return {
+                pressed:button.getAttribute('aria-pressed'),
+                caption:getComputedStyle(button,'::after').content,
+                sameSurface:style.backgroundColor===neighbor.backgroundColor&&style.color===neighbor.color,
+                center:getComputedStyle(button.querySelector('circle')).fill
+            }
+        })
+        assert.equal(state.pressed,String(on))
+        assert.equal(state.caption,on?'"跟随中"':'"跟随"')
+        assert.equal(state.sameSurface,true)
+        assert.equal(state.center!=='none',on)
+    }
+    await checkFollow(false)
+    await page.click('#follow')
+    await checkFollow(true)
+    await page.evaluate(()=>window.dispatchEvent(new Event('unavailable')))
+    await checkFollow(false)
+    assert.deepEqual(await page.evaluate(()=>window.calls.splice(0)),[true,false])
     const original=await box('search')
     await page.mouse.move(original.x+22,original.y+22)
     await page.mouse.down()
@@ -69,7 +90,9 @@ async function test(browser){
     await page.keyboard.press('Escape')
     await page.click('#follow')
     assert.deepEqual(await page.evaluate(()=>window.calls),[true])
+    await checkFollow(true)
     await page.click('#follow')
+    await checkFollow(false)
     config=await page.evaluate(()=>window.saved)
     await page.reload()
     await page.waitForFunction(()=>window.saved)
