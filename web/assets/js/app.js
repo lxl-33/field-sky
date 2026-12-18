@@ -586,14 +586,14 @@ async function start() {
     let tap;
     let anchor;
     let panning = false;
-    sky.onpointerdown = e => {
-        sky.setPointerCapture(e.pointerId);
+    function startGesture(e) {
+        e.currentTarget.setPointerCapture(e.pointerId);
         const point = { x: e.clientX, y: e.clientY };
         tap = !pointers.size && e.button === 0 ? point : undefined;
         pointers.set(e.pointerId, point);
         anchor = point;
         panning = false;
-    };
+    }
     sky.onpointerup = e => {
         if (!tap || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
             return;
@@ -607,7 +607,7 @@ async function start() {
             }
         }
     };
-    sky.onpointermove = e => {
+    function moveGesture(e) {
         if (!pointers.has(e.pointerId))
             return;
         if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
@@ -645,13 +645,42 @@ async function start() {
             view = { az: wrap(view.az - dx * unit / Math.max(1 / maxYawGain, Math.cos(view.alt * rad))), alt: clamp(view.alt + dy * unit, -90, 90) };
         }
         dirty = true;
-    };
-    sky.onlostpointercapture = e => {
-        pointers.delete(e.pointerId);
+    }
+    function endGesture(e) {
+        if (!pointers.delete(e.pointerId))
+            return;
         anchor = pointers.values().next().value;
         panning = false;
         tap = undefined;
-    };
+    }
+    sky.onpointerdown = startGesture;
+    sky.onpointermove = moveGesture;
+    sky.onlostpointercapture = endGesture;
+    // Modal backdrops receive events on the dialog itself, even over the sky.
+    for (const id of ['speed-editor', 'chat-editor']) {
+        const dialog = el(id);
+        let dismiss = false;
+        dialog.onpointerdown = e => {
+            dismiss = false;
+            if (e.target !== dialog)
+                return;
+            const rect = dialog.getBoundingClientRect();
+            if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom)
+                return;
+            e.preventDefault();
+            startGesture(e);
+        };
+        dialog.onpointermove = moveGesture;
+        dialog.onlostpointercapture = endGesture;
+        dialog.onpointerup = e => {
+            dismiss = pointers.has(e.pointerId) && !!tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) <= 8;
+        };
+        dialog.onclick = e => {
+            if (dismiss && e.target === dialog)
+                dialog.close();
+            dismiss = false;
+        };
+    }
     sky.onwheel = e => { if (!enabled('zoom'))
         return; e.preventDefault(); fov = clamp(fov * Math.exp(e.deltaY * .002), config.view.minFov, config.view.maxFov); dirty = true; };
     if (enabled('follow') && state.following === true)

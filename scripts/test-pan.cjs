@@ -18,6 +18,9 @@ const fs=require('node:fs')
             if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
             return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
         })
+        await page.addInitScript(()=>{
+            window.FieldSky={configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return 'zh-CN'},supportsChat(){return true}}
+        })
         await page.goto('http://localhost/')
         await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('85.0°'))
         // Dismiss the random verse before dragging through the middle of the sky.
@@ -45,7 +48,7 @@ const fs=require('node:fs')
 
         const session=await page.context().newCDPSession(page)
         const touch=(type,...xs)=>session.send('Input.dispatchTouchEvent',{
-            type,touchPoints:xs.map((x,id)=>({x,y:400,id}))
+            type,touchPoints:xs.map((x,id)=>({x,y:150,id}))
         })
         await touch('touchStart',100,200)
         await touch('touchMove',100,300)
@@ -55,6 +58,18 @@ const fs=require('node:fs')
         await touch('touchMove',158)
         await touch('touchEnd')
         await check('159.2') // Pinching doubled the scale.
+        for(const [button,id,az] of [['speed','speed-editor','151.2'],['ai-chat','chat-editor','143.2']]){
+            await page.click('#'+button)
+            await page.waitForSelector('#'+id+'[open]',{timeout:5000})
+            await touch('touchStart',100)
+            await touch('touchMove',125)
+            await touch('touchMove',158)
+            await touch('touchEnd')
+            await check(az)
+            assert.ok(await page.isVisible('#'+id))
+            await page.touchscreen.tap(100,100)
+            await page.waitForSelector('#'+id,{state:'hidden'})
+        }
         assert.deepEqual(errors,[])
         console.log('Pan threshold, jitter, yaw cap and pinch passed')
     }finally{await browser.close()}
