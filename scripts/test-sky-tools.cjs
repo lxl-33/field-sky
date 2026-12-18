@@ -37,6 +37,16 @@ async function test(){
         await page.mouse.click(350,210)
         assert.equal(await page.isVisible('#speed'),true)
         const call=(name,args)=>({type:'function_call',name,arguments:JSON.stringify(args),call_id:name})
+        const layoutReply=await ask('把按钮排到右下',run,'mock',async body=>{
+            assert.ok(body.tools.some(tool=>tool.name==='sky_layout'))
+            const last=body.input.at(-1)
+            if(last.role==='user')return {status:'completed',output:[call('sky_layout',{mode:'right'})]}
+            assert.equal(JSON.parse(last.output).iconLayout,'right')
+            return {status:'completed',output:[{type:'message',content:[{type:'output_text',text:'已切换到右下竖排'}]}]}
+        })
+        assert.equal(layoutReply,'已切换到右下竖排')
+        assert.equal(await page.locator('main').getAttribute('data-icon-layout'),'right')
+        await run('sky_layout',{mode:'bottom'})
         const reply=await ask('定位天狼星',run,'mock',async body=>{
             assert.deepEqual(body.tools,skyTools)
             const last=body.input.at(-1)

@@ -127,6 +127,9 @@ export function skyActions(c) {
                 document.querySelector('main').dispatchEvent(new Event('skyDock'));
                 return appearance();
             }
+            case 'sky_layout':
+                node('dock-' + a.mode).click();
+                return appearance();
             case 'sky_dock':
                 if ((config.layout.iconLayout !== 'free') !== args.on)
                     node(args.on ? 'dock-bottom' : 'dock-free').click();

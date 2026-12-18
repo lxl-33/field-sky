@@ -28,6 +28,14 @@ async function test(){
             assert.equal(tool.inputSchema.additionalProperties,false)
             assert.deepEqual(tool.inputSchema.required,Object.keys(tool.inputSchema.properties))
         }
+        const layout=tools.find(t=>t.name==='sky_layout')
+        assert.deepEqual(layout.inputSchema.required,['mode'])
+        assert.deepEqual(layout.inputSchema.properties.mode.enum,['bottom','top','left','right','free'])
+        for(const mode of ['left','right','top','free','bottom']){
+            assert.equal((await call('sky_layout',{mode})).iconLayout,mode)
+            assert.equal((await call('sky_state')).state.display.iconLayout,mode)
+        }
+        assert.equal((await call('sky_layout',{mode:'diagonal'})).error,'invalid_arguments')
         const id='HIP 113368'
         assert.equal((await call('sky_position',{id})).error,'location_required')
         assert.equal((await call('sky_track',{on:true})).error,'no_selection')
