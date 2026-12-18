@@ -46,10 +46,12 @@ frame(1330,[[b,44,700]])
 assert.equal(lens.radius(b[0]),0)
 frame(1400,one,false)
 assert.equal(lens.single,false)
+assert.equal(lens.tap(44,700),undefined)
 frame(1500,[])
 assert.equal(lens.single,false)
 const pair=[...one,[b,270,420,.88]]
 frame(1600,pair)
+assert.equal(lens.tap(44,700),undefined)
 lens.pointAt(260,430)
 assert.equal(lens.focus().star,b)
 frame(1650,[[a,260,430],[b,221,421,.88]])
@@ -66,6 +68,14 @@ assert.ok(firstStep>1&&firstStep<=Math.exp(.18))
 lens.adjust(1.05,2001)
 frame(2017,one,true,false)
 assert.ok(lens.radius(a[0])<firstStep)
+frame(2200,[[b,160,420,.88]])
+assert.equal(lens.tap(195,422),undefined)
+assert.deepEqual(lens.tap(164,421),{star:b,showInfo:false})
+assert.equal(lens.radius(b[0]),390*.42/2)
+assert.equal(lens.tap(200,421).showInfo,true)
+assert.ok(lens.adjust(1.2,2201))
+frame(2202,[[b,160,420,.88]])
+assert.ok(lens.radius(b[0])<390*.42/2)
 
 async function test(){
     const {page,close}=await desktop(true)
@@ -194,11 +204,36 @@ async function test(){
             if(file==='betelgeuse'){
                 await page.mouse.click(223,422)
                 assert.equal((await run('sky_state',{})).state.selected,id)
+                await frames()
+                assert.ok(await page.locator('#object-details').isVisible())
+                assert.ok(Math.abs((await size())/1.6-81.9)<.01)
             }else{
                 for(let n=0;n<48&&await size();n++)await wheel(180)
                 await page.waitForFunction(()=>!window.disc)
             }
         }
+        // The Android double-tap timeout must not postpone or replay a direct tap.
+        await page.addInitScript(()=>{
+            window.FieldSky={configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},
+                languages(){return 'zh-CN'},supportsChat(){return true}}
+        })
+        await start()
+        await run('sky_search',{query:gaia})
+        await view(gaia,.15)
+        await page.waitForFunction(()=>document.querySelector('#star-count').textContent.includes('可继续放大'))
+        await page.evaluate(()=>document.querySelector('#sky').addEventListener('pointerup',()=>{
+            window.selectedOnRelease=window.fieldSkyTool('sky_state',{}).state.selected
+        },{once:true}))
+        await touch('touchStart',195)
+        await touch('touchEnd')
+        assert.equal(await page.evaluate(()=>window.selectedOnRelease),gaia)
+        await frames()
+        assert.ok(Math.abs((await size())/1.6-81.9)<.01)
+        await page.waitForTimeout(450)
+        assert.ok(await page.locator('#object-details').isHidden())
+        assert.match(await count.textContent(),/已达上限/)
+        assert.ok(Math.abs((await size())/1.6-81.9)<.01)
+        await page.screenshot({path:'build/star-tap-max.png'})
         await page.route('**/sky/faint.bin',r=>r.abort())
         await start()
         await view('HIP 27989',.15)

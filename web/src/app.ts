@@ -514,14 +514,20 @@ async function start() {
         },()=>{dirty=true},cards).catch(error=>{console.warn(error);return null}):null
     let faintSelectable=false,opaqueGround=false
     const hits=new Map<string,LabelBox[]>()
-    function selectTarget(s:Star,open:boolean){
+    function selectTarget(s:Star,open:boolean,keepZoom=false){
         // Reveal a faint search result without changing the user's magnitude slider.
         if(s[8]!=null&&enabled('zoom')&&s[3]>=currentLimit()){
             const needed=startFov/2**((s[3]+.35-limit)/2.12)
             fov=clamp(needed,config.view.minFov,fov)
         }
         selected=s
-        centerOn(s)
+        if(keepZoom){
+            // Recentring starts a new camera motion and discards the lens.
+            zoomTarget=undefined
+            holdField=true
+            setTargetTracking(trackingTarget)
+            lastTime=0
+        }else centerOn(s)
         engine?.select(s[0])
         details?.show(open?s[0]:'')
         dirty=true
@@ -564,7 +570,7 @@ async function start() {
     const jitterPx=setting(pan?.jitterPx,1.5,0,4)
     const maxYawGain=setting(pan?.maxYawGain,2,1,5)
     let tap:{x:number,y:number}|undefined
-    let pendingTap:{x:number,y:number,timer:number}|undefined
+    let pendingTap:{x:number,y:number,handled:boolean,timer:number}|undefined
     function cancelTap(){
         if(pendingTap)window.clearTimeout(pendingTap.timer)
         pendingTap=undefined
@@ -606,20 +612,28 @@ async function start() {
         if(!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)return
         tap=undefined
         const x=e.clientX,y=e.clientY
-        if(!chatAvailable){
-            selectAt(x,y)
-            return
-        }
         const previous=pendingTap
         cancelTap()
         if(previous&&Math.hypot(x-previous.x,y-previous.y)<=32){
             el('ai-chat').click()
             return
         }
-        if(previous)selectAt(previous.x,previous.y)
-        pendingTap={x,y,timer:window.setTimeout(()=>{
+        if(previous&&!previous.handled)selectAt(previous.x,previous.y)
+        // Apply direct star taps on pointer-up, even when a second tap
+        // might open chat. Never replay that selection after the timeout.
+        const direct=model?.tapToMax!==false?lens.tap(x,y):undefined
+        if(direct){
+            const star=targets.get(direct.star[0])??direct.star
+            targets.set(star[0],star)
+            selectTarget(star,direct.showInfo,true)
+        }
+        if(!chatAvailable){
+            if(!direct)selectAt(x,y)
+            return
+        }
+        pendingTap={x,y,handled:!!direct,timer:window.setTimeout(()=>{
             pendingTap=undefined
-            selectAt(x,y)
+            if(!direct)selectAt(x,y)
         },300)}
     }
     function selectAt(x:number,y:number,open=true){

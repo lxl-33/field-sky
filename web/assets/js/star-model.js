@@ -63,6 +63,15 @@ export function starLens() {
         amount = target = limit();
         r = maxRadius;
     }
+    function tap(x, y) {
+        // Only a direct hit on the sole visible star can skip the pinch delay.
+        if (!only || Math.hypot(x - only.x, y - only.y) > Math.max(15, r))
+            return;
+        const showInfo = atMax;
+        since = -Infinity;
+        maximize();
+        return { star: only.star, showInfo };
+    }
     function finish(now, complete, reduced = false) {
         if (!complete || points.length !== 1) {
             clearDisc();
@@ -138,7 +147,7 @@ export function starLens() {
         return zh ? '仅 1 颗 · 可继续放大' : 'One star · Zoom in to enlarge';
     }
     const hit = (x, y) => only && r >= 6 && Math.hypot(x - only.x, y - only.y) <= r ? only.star : undefined;
-    return { begin, add, finish, draw, hit, adjust, status, reset, pointAt, focus,
+    return { begin, add, finish, draw, hit, tap, adjust, status, reset, pointAt, focus,
         get enlarged() { return amount > 0 || target > 0; },
         get nearEdge() { return only && !r && Math.min(only.x, width - only.x, only.y, height - only.y) < maxRadius + 8; },
         get guide() { return only ?? (pinned ? points.find(p => p.star[0] === pinned) : undefined); },
