@@ -2,7 +2,7 @@ import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
-    var _a, _b, _c, _d, _e, _f, _g, _h;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -12,7 +12,12 @@ export async function loadConfig() {
     const c = parse(stored ?? defaults);
     if (!c.guide?.starModel && !c.features.starModel) {
         c.features.starModel = { enabled: true };
-        (c.guide ?? (c.guide = {})).starModel = 'features.starModel 开启恒星卡的 3D 模型。选中恒星后用双指或滚轮放大，星点在原位渐显模拟球面。最小视场不大于 0.25 度时继续放大可进入模型，缩小可退回星图。拖动旋转，双指缩放，点倍率复位。颜色沿用 colorStars 和 B−V，缺测显示中性白。模型尺寸、表面和连续放大的纹理均为示意。';
+        (c.guide ?? (c.guide = {})).starModel = 'features.starModel 开启恒星卡的 3D 模型。选中可见恒星后用双指或滚轮放大，星点逐渐变成小球。fitFov 指定进入三维近景的视场角（默认 8 度，值越大进入越早）。反向捏合退回星图，关闭回到放大前的视场。平移松开星点，无目标时仍可到 view.minFov。拖动旋转，双指缩放，点倍率复位。颜色沿用 colorStars 和 B−V，缺测显示中性白。模型尺寸、表面和连续放大的纹理均为示意。';
+    }
+    if (c.features.starModel) {
+        const fit = (_a = c.features.starModel).fitFov ?? (_a.fitFov = 8);
+        if (!Number.isFinite(fit) || fit <= 0)
+            throw Error('features.starModel.fitFov');
     }
     // Older Android installations keep the bundled 8° stop in the saved TOML.
     if (!c.guide?.deepZoom) {
@@ -53,11 +58,11 @@ export async function loadConfig() {
         c.features.milkyWay.description = '离线 Gaia DR2 银河底图。intensity 设置亮度（0–1），白天随晨昏光自然淡出。';
     }
     if (c.features.target)
-        (_a = c.features.target).trackOnTap ?? (_a.trackOnTap = false);
+        (_b = c.features.target).trackOnTap ?? (_b.trackOnTap = false);
     if (c.features.ground) {
-        (_b = c.features.ground).keepGroundOnPan ?? (_b.keepGroundOnPan = true);
-        (_c = c.features.ground).initial ?? (_c.initial = true);
-        (_d = c.features.ground).dynamic ?? (_d.dynamic = true);
+        (_c = c.features.ground).keepGroundOnPan ?? (_c.keepGroundOnPan = true);
+        (_d = c.features.ground).initial ?? (_d.initial = true);
+        (_e = c.features.ground).dynamic ?? (_e.dynamic = true);
     }
     if (!c.guide?.objectDetails && !c.features.objectDetails) {
         c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
@@ -77,7 +82,7 @@ export async function loadConfig() {
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
     }
     // Retire the old home shortcut without losing custom menu placements.
-    const icons = (_e = c.layout).icons ?? (_e.icons = {});
+    const icons = (_f = c.layout).icons ?? (_f.icons = {});
     if (icons.search) {
         if (icons.search.visible !== false && !c.layout.top.includes('search') && !c.layout.bottom.includes('search'))
             c.layout.top.unshift('search');
@@ -114,9 +119,9 @@ export async function loadConfig() {
         guide.speedSwipe = '向左快划快进，向右快划后退。features.speed.swipePxPerMs 为快划速度门槛（CSS 像素/毫秒，0 关闭）。';
         guide.speed = 'features.speed.defaultRate 设置启动倍速（−1101 至 2003），负数后退，0 暂停，1 正常走时。';
     }
-    (_f = c.time).glideMs ?? (_f.glideMs = 850);
+    (_g = c.time).glideMs ?? (_g.glideMs = 850);
     if (c.features.speed) {
-        const threshold = (_g = c.features.speed).swipePxPerMs ?? (_g.swipePxPerMs = 1.1);
+        const threshold = (_h = c.features.speed).swipePxPerMs ?? (_h.swipePxPerMs = 1.1);
         if (!Number.isFinite(threshold) || threshold < 0)
             throw Error('features.speed.swipePxPerMs');
     }
@@ -126,7 +131,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_h = c.features).centerLines ?? (_h.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_j = c.features).centerLines ?? (_j.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);

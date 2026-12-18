@@ -228,7 +228,14 @@ export function starModel(zh, returnToSky) {
         if (e.key === '-')
             zoom(-1);
     };
-    dialog.onclose = () => { pointers.clear(); cancelAnimationFrame(frame); frame = 0; clearTimeout(timer); };
+    dialog.onclose = () => {
+        pointers.clear();
+        cancelAnimationFrame(frame);
+        frame = 0;
+        clearTimeout(timer);
+        if (fromSky && !below)
+            returnToSky();
+    };
     canvas.onwheel = e => { e.preventDefault(); zoom(clamp(-e.deltaY * .003, -2, 2)); };
     const gap = () => { const [a, b] = pointers.values(); return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)); };
     canvas.onpointerdown = e => {
@@ -281,5 +288,5 @@ export function starModel(zh, returnToSky) {
         update();
     }
     return { draw, open, get active() { return dialog.open && fromSky; }, zoom,
-        size: (w, h, fov, min) => fittedDiameter(w, h) * Math.min(min, .25) / fov };
+        size: (w, h, fov, fit) => fittedDiameter(w, h) * Math.min(1, (fit / fov) ** 2.2) };
 }

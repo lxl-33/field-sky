@@ -99,7 +99,7 @@ function surface(star:Star,intensity:number){
 }
 
 const fittedDiameter=(w:number,h:number)=>Math.min(w*.88,h*.5)
-export function starModel(zh:boolean,returnToSky:(stops:number)=>void){
+export function starModel(zh:boolean,returnToSky:(stops?:number)=>void){
     const dialog=document.createElement('dialog')
     dialog.id='star-model'
     dialog.setAttribute('aria-labelledby','model-name')
@@ -214,7 +214,13 @@ export function starModel(zh:boolean,returnToSky:(stops:number)=>void){
         if(e.key==='+'||e.key==='=')zoom(1)
         if(e.key==='-')zoom(-1)
     }
-    dialog.onclose=()=>{pointers.clear();cancelAnimationFrame(frame);frame=0;clearTimeout(timer)}
+    dialog.onclose=()=>{
+        pointers.clear()
+        cancelAnimationFrame(frame)
+        frame=0
+        clearTimeout(timer)
+        if(fromSky&&!below)returnToSky()
+    }
     canvas.onwheel=e=>{e.preventDefault();zoom(clamp(-e.deltaY*.003,-2,2))}
     const gap=()=>{const [a,b]=pointers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
     canvas.onpointerdown=e=>{
@@ -260,6 +266,6 @@ export function starModel(zh:boolean,returnToSky:(stops:number)=>void){
         update()
     }
     return {draw,open,get active(){return dialog.open&&fromSky},zoom,
-        size:(w:number,h:number,fov:number,min:number)=>fittedDiameter(w,h)*Math.min(min,.25)/fov}
+        size:(w:number,h:number,fov:number,fit:number)=>fittedDiameter(w,h)*Math.min(1,(fit/fov)**2.2)}
 
 }

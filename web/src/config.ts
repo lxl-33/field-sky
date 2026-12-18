@@ -17,7 +17,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{startFov?:number,searchById?:boolean,historyTurns?:number,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{startFov?:number,fitFov?:number,searchById?:boolean,historyTurns?:number,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
@@ -27,7 +27,11 @@ export async function loadConfig():Promise<Config>{
     const c=parse(stored??defaults) as unknown as Config
     if(!c.guide?.starModel&&!c.features.starModel){
         c.features.starModel={enabled:true}
-        ;(c.guide??={}).starModel='features.starModel 开启恒星卡的 3D 模型。选中恒星后用双指或滚轮放大，星点在原位渐显模拟球面。最小视场不大于 0.25 度时继续放大可进入模型，缩小可退回星图。拖动旋转，双指缩放，点倍率复位。颜色沿用 colorStars 和 B−V，缺测显示中性白。模型尺寸、表面和连续放大的纹理均为示意。'
+        ;(c.guide??={}).starModel='features.starModel 开启恒星卡的 3D 模型。选中可见恒星后用双指或滚轮放大，星点逐渐变成小球。fitFov 指定进入三维近景的视场角（默认 8 度，值越大进入越早）。反向捏合退回星图，关闭回到放大前的视场。平移松开星点，无目标时仍可到 view.minFov。拖动旋转，双指缩放，点倍率复位。颜色沿用 colorStars 和 B−V，缺测显示中性白。模型尺寸、表面和连续放大的纹理均为示意。'
+    }
+    if(c.features.starModel){
+        const fit=c.features.starModel.fitFov??=8
+        if(!Number.isFinite(fit)||fit<=0)throw Error('features.starModel.fitFov')
     }
     // Older Android installations keep the bundled 8° stop in the saved TOML.
     if(!c.guide?.deepZoom){

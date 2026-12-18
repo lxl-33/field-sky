@@ -553,8 +553,13 @@ async function start() {
             const id = regions.at(frameAt(s[1], s[2]), frameAt);
             return regions.labels.find(l => l.id === id)?.name ?? '';
         }, () => hasSite ? site : null, locale.tag.startsWith('zh'), detailOptions.parameters ?? 'sky/physics.bin') : undefined;
+    const { minFov, maxFov } = config.view;
+    const modelFov = clamp(config.features.starModel?.fitFov ?? 8, minFov, maxFov);
+    let entryFov = modelFov, wideFov = fov;
     const model = enabled('starModel') ? starModel(locale.tag.startsWith('zh'), stops => {
-        fov = clamp(config.view.minFov * 2 ** stops, config.view.minFov, config.view.maxFov);
+        fov = clamp(stops === undefined ? wideFov : entryFov * 2 ** stops, minFov, maxFov);
+        if (stops === undefined)
+            zoomAnchor = undefined;
         dirty = true;
     }) : undefined;
     function showModel(id, overflow) {
@@ -566,7 +571,7 @@ async function start() {
         const inView = p.depth > 0 && p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h;
         const intensity = actions.visible('colorStars') ? clamp(config.features.colorStars.intensity ?? .9, 0, 1) : 0;
         model.open(star, title(star), intensity, overflow, {
-            x: inView ? p.x : w / 2, y: inView ? p.y : h / 2, size: inView ? model.size(w, h, fov, config.view.minFov) : 0
+            x: inView ? p.x : w / 2, y: inView ? p.y : h / 2, size: inView && zoomAnchor ? model.size(w, h, fov, modelFov) : 0
         });
     }
     const details = enabled('objectDetails') && (detailOptions.catalog || cards)
@@ -643,26 +648,28 @@ async function start() {
     let anchor;
     let panning = false;
     function zoomSky(next) {
-        const min = config.view.minFov;
-        const value = clamp(next, min, config.view.maxFov);
+        let value = clamp(next, minFov, maxFov);
         if (model?.active) {
             model.zoom(Math.log2(fov / Math.max(next, 1e-9)));
             return;
         }
-        if (model && min <= .25 && selected && isStellar(selected[0]) && !following && next < fov) {
+        if (model && selected && isStellar(selected[0]) && !following && next < fov) {
             const w = sky.clientWidth, h = sky.clientHeight, d = directionFor(selected);
             const p = screenProject(view, 0, fov, w, h, equidistant)(d);
             if (p.depth > 0 && p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h && (!opaqueGround || d.alt >= 0)) {
                 // Keep the selected point in view, easing its screen offset to
                 // zero as the disc reaches the same size as the model viewer.
-                const scale = fov === min ? 0 : (value / fov) * (value - min) / (fov - min);
+                if (!zoomAnchor)
+                    wideFov = fov;
+                entryFov = Math.min(fov, modelFov);
+                value = Math.max(entryFov, value);
+                const scale = fov === entryFov ? 0 : (value / fov) * (value - entryFov) / (fov - entryFov);
                 motion = undefined;
                 const offset = { az: (wrap(view.az - d.az + 180) - 180) * scale, alt: (view.alt - d.alt) * scale };
                 view = { az: wrap(d.az + offset.az), alt: d.alt + offset.alt };
-                if (value <= 8)
-                    zoomAnchor = offset;
-                if (next < min)
-                    showModel(selected[0], Math.log2(min / Math.max(next, 1e-9)));
+                zoomAnchor = offset;
+                if (next <= entryFov)
+                    showModel(selected[0], Math.log2(entryFov / Math.max(next, 1e-9)));
             }
         }
         fov = value;
@@ -957,7 +964,7 @@ async function start() {
         if (!dirty)
             return;
         // Reuse the current frame's direction, including moving solar system objects.
-        if (fov > 8)
+        if (fov > wideFov)
             zoomAnchor = undefined;
         if (trackingTarget && selected && !motion)
             view = { ...directionFor(selected) };
@@ -1131,7 +1138,7 @@ async function start() {
         opaqueGround = !!drawGround && groundOpacity === 1;
         if (depth > 6)
             faint?.(pen, projectStar, w, h, fov, equidistant, depth, visibility, contrast, gain, colourGain, faintSelectable);
-        const disc = model && selected && isStellar(selected[0]) ? model.size(w, h, fov, config.view.minFov) : 0;
+        const disc = model && zoomAnchor && selected && isStellar(selected[0]) ? model.size(w, h, fov, modelFov) : 0;
         const showNames = actions.visible('starNames');
         for (const { star: s, style: baseStyle } of onScreen) {
             const p = points.get(s[0]);
