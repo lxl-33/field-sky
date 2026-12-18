@@ -284,7 +284,7 @@ async function start() {
     }
     window.visualViewport?.addEventListener('resize',fitEditor)
     window.visualViewport?.addEventListener('scroll',fitEditor)
-    function bindEditor(button:string,dialog:HTMLDialogElement,input:string,prepare?:()=>void){
+    function bindEditor(button:string,dialog:HTMLDialogElement,input?:string,prepare?:()=>void){
         const trigger=el(button)
         trigger.onclick=()=>{
             const menu=trigger.closest('details')
@@ -292,7 +292,7 @@ async function start() {
             fitEditor()
             prepare?.()
             dialog.showModal()
-            el(input).focus()
+            if(input)el(input).focus()
         }
         dialog.querySelector('button')!.onclick=()=>dialog.close()
         dialog.onclick=event=>{
@@ -306,7 +306,7 @@ async function start() {
     bindEditor('search',searchEditor,'query')
     const chatAvailable=enabled('aiChat')&&enabled('skyTools')&&bridge?.supportsChat?.()
     if(chatAvailable){
-        bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'),'chat-input')
+        bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'))
         setupChat(msg,config.features.aiChat.historyTurns)
     }
     let hasSite=false

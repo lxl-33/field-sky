@@ -7,6 +7,8 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
     background:transparent;border:0;box-shadow:none;backdrop-filter:none
 }
 #chat-editor{
+    inset-block:env(safe-area-inset-top) calc(var(--editor-bottom,0px) + env(safe-area-inset-bottom));
+    margin:auto;height:fit-content;
     width:min(500px,calc(100% - 36px));padding:6px 0;border-radius:0;overflow:hidden;
     color:#f6f9ff;text-shadow:0 1px 3px #010612,0 0 6px #010612,0 0 14px #010612,0 0 2px #000;
 }

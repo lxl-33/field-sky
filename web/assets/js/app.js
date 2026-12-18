@@ -310,7 +310,8 @@ async function start() {
             fitEditor();
             prepare?.();
             dialog.showModal();
-            el(input).focus();
+            if (input)
+                el(input).focus();
         };
         dialog.querySelector('button').onclick = () => dialog.close();
         dialog.onclick = event => {
@@ -326,7 +327,7 @@ async function start() {
     bindEditor('search', searchEditor, 'query');
     const chatAvailable = enabled('aiChat') && enabled('skyTools') && bridge?.supportsChat?.();
     if (chatAvailable) {
-        bindEditor('ai-chat', el('chat-editor'), 'chat-input');
+        bindEditor('ai-chat', el('chat-editor'));
         setupChat(msg, config.features.aiChat.historyTurns);
     }
     let hasSite = false;
