@@ -15,7 +15,7 @@ const landmarks={
     UMa:[[67301,'nose'],[65378,'eye'],[62956,'neck'],[59774,'shoulder'],
         [41704,'rump'],[50372,'forepaw'],[44471,'hind paw']],
     UMi:[[11767,'forepaw'],[85822,'wrist'],[82080,'elbow'],[77055,'shoulder'],
-        [72607,'back'],[75097,'haunch']]
+        [79822,'flank'],[72607,'back'],[75097,'upper rump']]
 }
 for(const theme of ['classical','moonlight']){
     const {plates}=read('themes/'+theme+'/theme')
@@ -29,6 +29,11 @@ for(const theme of ['classical','moonlight']){
         assert.deepEqual(new Set(triangles.flat()),new Set(anchors.keys()),key)
         for(const [hip,role] of expected)assert.equal(anchors.find(a=>a[0]===hip)[3],role,key)
         if(id==='UMa'||id==='UMi')assert.ok(anchors.every(a=>!a[3].includes('tail')),key)
+        if(id==='UMi'){
+            // The cub is walking in the source image. Polaris marks the planted paw.
+            const [paw,wrist,elbow,shoulder]=expected.slice(0,4).map(([hip])=>anchors.find(a=>a[0]===hip))
+            assert.ok(paw[2]>wrist[2]&&wrist[2]>elbow[2]&&elbow[2]>shoulder[2],key+' foreleg')
+        }
         assert.equal(axes.length,3,key)
         const {ray}=registration(axes.map(([hip,x,y])=>[hip,x,y,...stars.get(hip)]))
         function direction(u,v){

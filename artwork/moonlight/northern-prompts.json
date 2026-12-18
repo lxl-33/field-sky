@@ -181,41 +181,41 @@
     "initialPlan": [
       [
         11767,
-        "9.0,41.4",
+        "22.6,83.0",
         "forepaw"
       ],
       [
         85822,
-        "22.7,50.2",
+        "35.5,75.5",
         "wrist"
       ],
       [
         82080,
-        "40.4,56.8",
+        "48.2,63.7",
         "elbow"
       ],
       [
         77055,
-        "60.1,52.8",
+        "53.1,46.0",
         "shoulder"
       ],
       [
         79822,
-        "65.6,62.6",
-        "chest"
+        "63.4,45.6",
+        "flank"
       ],
       [
         75097,
-        "85.0,51.2",
-        "haunch"
+        "62.2,25.0",
+        "upper rump"
       ],
       [
         72607,
-        "76.2,41.7",
+        "50.8,28.2",
         "back"
       ]
     ],
-    "prompt": "Create ONE new fully rendered high-resolution SQUARE cutout artwork using the attached sketch ONLY for pose and positional guidance. Replace all flat shapes and their strokes with beautifully sculpted, refined lifelike bear anatomy and detailed fur. The animal's specific position and the placement of all feet relative to its face are critical: these will register onto actual sky coordinates. Match the blocking sketch orientation, proportions, angle, negative space and limb positions closely, without cropping or rearranging. All coordinates below are percentages from the top left. Seamless clean transparent alpha background EVERYWHERE outside the animal, including negative space and between legs. No paper or rectangular background, no haze, no shadow on the ground, no glow, no particles, no stars or constellation lines, no graphics, no text. One complete bear only. Absolutely NO tail visible whatsoever, not even a stub. Smooth uninterrupted rounded rump. Exactly FOUR distinct limbs total with four paws. Ursa Minor. One adorable but realistic young light cinnamon and creamy honey brown grizzly cub pouncing playfully to the LEFT, stretching a single front paw out toward something on the left. Attentive inquisitive expression, round ears, dark bright eyes, fluffy fur, rounded hindquarters on the right. One NEAR FORELEG is very clearly and fully outstretched LEFT from the chest under the head, a foreshortened playful reach toward us, the large soft furry front paw turned outward with distinct toes and charcoal paw pads visible, just like the guide. This is the key gesture of the painting! Its leading toe is at (8,42), wrist (23,51), elbow (41,57), shoulder (60,53). The little bear's head looks toward its extended paw, nose (31,39), ear (56,24). Haunch (84,51). The other front leg is folded lower under the chest with its paw at (40,73), the two hind paws separate at (75,69) and (89,58). No visible tail. Anatomically natural fur-covered joints and paws. Cinematic photoreal natural history wildlife cutout as if lit outdoors at moonrise. Matte natural colors, warm soft neutral key light from the front with a cool soft white silver rim along top and left, ultra detailed individual strands of fluffy fur, realistic anatomy, sharp focus. No illustration linework. No contact shadow. Transparent PNG.",
-    "cleanup": "Please correct the anatomy of ONLY the upturned front paw on the far LEFT of this baby grizzly bear illustration. Render FIVE distinct small dark individual toe pads in a gently curved row on the rim of that lifted bear paw, each with one short claw, with ONE larger palm pad beneath. Count all five toe tips. It is a bear, so it has FIVE toes. Make the pads sit naturally in soft fur. Maintain the current paw position, size, limb length and angle, and keep the rest of this exact image and pose unchanged, including the continuous rounded rump without any tail. Retain the original square canvas, completely transparent background and proportions of the supplied image. Preserve this same photorealistic wildlife cutout with soft silver rim-lighting. Do not add ground or shadow, color fields or glowing haze. No text, no stars, no other animal, no accessories."
+    "prompt": "Create a stunning original zoological cutout for a fine celestial atlas. Use the attached rough silhouette sketch strictly as anatomical blocking, not as a style reference. Replace all cartoon shapes completely with lifelike realistically detailed and well-proportioned anatomy, high-end art direction, a crisp clear silhouette, and finely resolved texture. Strictly a SQUARE transparent canvas with true transparent alpha outside the creature, including all negative spaces. Entire subject in frame with breathing room around it. No ground, no cast shadow whatsoever, no reflection, light rays, haze, text, stars, diagram, constellation lines or background of any type. Keep the orientation, layout, scale and landmarks of the reference as they correspond to astronomical coordinates. Coordinates are given in percent from top-left. One real BABY BROWN BEAR cub casually walking toward the LEFT on all fours in a gentle natural stride, as seen in side profile with its inquisitive head turned slightly toward the viewer. An unmistakable adorable plump young bear, rounded domed forehead, small circular ears, lively gentle dark eyes, black button nose, pale warm honey face, creamy tan muzzle, lush soft fluffy golden cinnamon coat with richer brown legs. Short muzzle, stubby strong legs, round belly, short compact body and completely smooth rounded rump without any visible tail. No adult hump. The cub's entire weight is supported by ordinary paws facing DOWN in a relaxed natural quadruped stance. No reaching up, no human arms, no palm toward viewer, no paw pads visible. Show FOUR distinct short stout legs and four separate soft paws with gentle natural claws and negative space between each foot. The nearer foreleg takes a short step diagonally forward, relaxed and weight-bearing. Keep that leg short and stocky as on a real young grizzly cub, bending subtly from the elbow (47,62) through wrist (34,75) to its downward facing planted forepaw (24,82). Position the other three paws close to ground level centered at (45,80), (62,79), (82,82) with visible separation. Face at (25,42), ear at (39,26), shoulder (50,45), top line of the back (60,24), rump near (85,42). Accurately recreate a cub with realistic wildlife anatomy, not a toy. Photorealistic professional wildlife photograph, gentle warm key and cool moonlit silver-white rim-light from the upper left. Natural matte colors, subtly luminous crisp texture with individual strands or articulated surface detail in sharp focus. No illustration linework, authentic three-dimensional anatomy, absolutely no environmental background, true transparency.",
+    "cleanup": "Create a stunning original zoological cutout for a fine celestial atlas. Use the attached rough silhouette sketch strictly as anatomical blocking, not as a style reference. Replace all cartoon shapes completely with lifelike realistically detailed and well-proportioned anatomy, high-end art direction, a crisp clear silhouette, and finely resolved texture. Strictly a SQUARE transparent canvas with true transparent alpha outside the creature, including all negative spaces. Entire subject in frame with breathing room around it. No ground, no cast shadow whatsoever, no reflection, light rays, haze, text, stars, diagram, constellation lines or background of any type. Keep the orientation, layout, scale and landmarks of the reference as they correspond to astronomical coordinates. Coordinates are given in percent from top-left. Image 1 provides the NEW required pose and position. Image 2 provides the rendering style, fur detail, colors and bear cub identity ONLY. Change the viewing angle to three-quarter FRONT view of this same little brown bear cub walking obliquely towards us and slightly left. Its short round body recedes behind the face toward the upper right in perspective. The face should be large, warm and expressive, rounded ears and dark intelligent docile eyes gazing slightly toward the viewer. Strong but short stocky legs, plush coat and cute round feet. Make this a realistic, anatomically correct FORESHORTENED baby bear walking with four separate paws facing down. The closest forepaw steps forward at (25%,82%) on the ground, other front leg down at (12%,74%). Two rear legs at (51%,72%) and (66%,78%). Exactly FOUR legs and paws with visible gaps between. Head center at (28%,41%). Shoulder at (50%,46%). NO visible tail. Do not stretch any leg or make a humanlike gesture. Preserve the squarish, compact almost as tall as wide silhouette from image 1, and natural anatomy. Leave the rightmost quarter of the square empty, the complete walking animal sits towards the left as in the first guide. Absolutely no shadows or ground. Entirely transparent. Photorealistic professional wildlife photograph, gentle warm key and cool moonlit silver-white rim-light from the upper left. Natural matte colors, subtly luminous crisp texture with individual strands or articulated surface detail in sharp focus. No illustration linework, authentic three-dimensional anatomy, absolutely no environmental background, true transparency."
   }
 ]

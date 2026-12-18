@@ -4,8 +4,9 @@ import json
 import struct
 import math
 
-# Explicit registrations for constellations without a modern illustration frame.
+# Explicit registrations for custom drawings and missing modern illustration frames.
 frames = {
+    'UMi': [(11767, 22.5606, 83.0), (79822, 63.4394, 45.5925), (72607, 50.7533, 28.1846)],
     'Pup': [(39757, 10, 14), (31685, 88, 61), (32768, 75, 88)],
     'Vel': [(39953, 87, 52), (52727, 11, 68), (46651, 51, 10)],
     'Ser': [(77450, 83, 9), (76276, 75, 37), (79593, 52, 80)],
