@@ -616,38 +616,37 @@
     "id": "Cnc",
     "initialPlan": [
       [
-        43103,
-        "80.1,22.2",
-        "right pincer"
-      ],
-      [
-        42806,
-        "55.4,37.3",
-        "front carapace"
-      ],
-      [
-        40843,
-        "85.0,45.7",
-        "right claw joint"
-      ],
-      [
-        42911,
-        "43.1,41.7",
-        "shell"
-      ],
-      [
         40526,
-        "23.3,81.8",
-        "left rear leg"
+        "24,10",
+        "left pincer"
       ],
       [
         44066,
-        "15.0,40.3",
-        "left claw joint"
+        "76,13",
+        "right pincer"
+      ],
+      [
+        40843,
+        "34,90",
+        "left rear leg"
+      ],
+      [
+        43103,
+        "65,92",
+        "right rear leg"
+      ],
+      [
+        42911,
+        "61,44",
+        "front carapace"
+      ],
+      [
+        42806,
+        "60,59",
+        "rear carapace"
       ]
     ],
-    "prompt": "Create a stunning original zoological cutout for a fine celestial atlas. Use the attached rough silhouette sketch strictly as anatomical blocking, not as a style reference. Replace all cartoon shapes completely with lifelike realistically detailed and well-proportioned anatomy, high-end art direction, a crisp clear silhouette, and finely resolved texture. Strictly a SQUARE transparent canvas with true transparent alpha outside the creature, including all negative spaces. Entire subject in frame with breathing room around it. No ground, no cast shadow whatsoever, no reflection, light rays, haze, text, stars, diagram, constellation lines or background of any type. Keep the orientation, layout, scale and landmarks of the reference as they correspond to astronomical coordinates. Coordinates are given in percent from top-left. A magnificent blue-green swimming crab in true dorsal overhead view, looking straight to the TOP of the canvas. A clean bold almost symmetrical fan-shaped silhouette with TWO powerful lifted open pincers like opposing crescents framing the space above its head, and exactly EIGHT anatomically segmented walking legs, FOUR ON EACH SIDE, behind those claws, as in the guide. Keep narrow clean spaces between the legs. The legs reach down and outward from the shell and end with tapered points. Authentic natural proportions and joints, graceful silhouette, correct natural history crab anatomy, two small black eyes beneath the pincers. Distinct wide gently domed blue-teal carapace from x23 to 77 with natural branching ridges, small lateral serrations and subtle ivory speckles, sapphire and blue-green jointed legs edged in pale gold, oversize sculptural robust claws with striking burnt coral, russet orange and cream tips meeting inwards at the top, realistic serrated pincer edges. The left claw has its joint at (15,40), right claw at (85,45) with the base of its curved pincer at (80,22), the left rearmost leg bends at (24,81). Keep silhouette spacious and lobster-free. No glyph, no symbols or jewels on shell, no tail, no heart shape. An extraordinary hand-tinted 18th century natural history copperplate engraving. Sculptural modeling with VERY VISIBLE fine engraved crosshatching, luminous gilded contour lines, antique golden and champagne highlights traced in fine lines, deep teal and umber shadows. Jewel-like hand-colored copper etching on transparent alpha suitable for a midnight navy sky. Classical engraved celestial atlas quality, richly detailed, no paper, no flat shapes.",
-    "registrationNote": "The original texture is unchanged. With the pincers pointing up in the source image, HIP 40526 and 44066 mark the left and right pincers, HIP 40843 and 43103 the left and right rearmost legs, and HIP 42911 and 42806 the front and rear of the shell."
+    "prompt": "Create an original full-body natural history illustration of ONE true marine crab, an exquisite hand-tinted copperplate engraving with translucent gouache, for an antique celestial atlas. Square 1:1 transparent PNG cutout, real alpha background. The crab alone is seen absolutely straight down on its BACK in orthographic dorsal view. Its eyes and both raised open claws point to the TOP of the image and its hind legs point DOWN. Keep the entire silhouette and all ten limbs completely inside the canvas with a quiet clear margin on all four sides.\n\nComposition is important. A strong near-symmetrical silhouette, distinct even at thumbnail size. The broad, shield-shaped carapace is centered at (50%,49%) measured from the upper left. It spans approximately the middle half of the image and is wider than tall, domed, with a few scalloped and pointed natural side edges. Two small, bright, natural glossy black bead-like eyes peek from the front upper edge. The two stout jointed forearms sweep OUT to the left and right and then UP into two large, widely spread, vermilion-to-coral-orange claws, both fully open, each a powerful pincer with precisely TWO distinct opposing tapered fingers and clean negative space in its open grip. The highest finger of the left claw ends near (24%,10%), the highest finger of the right claw near (76%,13%). A subtle organic asymmetry. Behind the two pincers show EXACTLY FOUR PAIRS of separate articulated walking legs, four clearly countable on the left and four on the right, eight walking legs plus two claws in total. They emerge in sequence from the sides of the shell, fan outward then downward with slim curved pointed feet and elegant gaps of transparency between them. The very last pair reaches downward and bends IN toward the center line, ending near (34%,90%) and (65%,92%), distinctly closer together than the claws. All parts visibly connect in a believable living animal.\n\nA different color character for the broad deep peacock blue and luminous jade carapace and the rich blue-green jointed legs, with midnight blue shadows and fine pale old-gold and warm ivory highlights tracing their forms. The warm orange red claws are the chromatic focus. Clean broad smooth painted color planes with subtle modeled volume, a small amount of directional engraved hatching only where forms turn. Crisp elegant organic edges, restrained detail, like an exceptionally fine 19th-century zoological specimen plate. No speckling, dots, perforations, busy markings, jewelry, filigree, decorative patterns, hard synthetic gloss or cartoon styling. Only the animal, transparent everywhere outside the silhouette. No ground, paper, scenery, backdrop, shadow cast outside the animal, border, diagram, stars, constellation lines, markers, typography, letters, numbers, signatures or watermark."
   },
   {
     "id": "Col",

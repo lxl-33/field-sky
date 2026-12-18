@@ -21,7 +21,7 @@
   "Cet": [[14135, 30.0, 16.0, "sea monster head"], [12706, 37.0, 22.0, "jaw"], [5364, 53.0, 58.0, "curved body"], [1562, 88.0, 66.0, "tail fin"], [3419, 67.0, 86.0, "tail coil"]],
   "Cha": [[40702, 82.0, 15.0, "head"], [51839, 38.0, 45.0, "body"], [60000, 17.0, 84.0, "spiral tail"]],
   "Cir": [[71908, 79.0, 81.0, "hinge"], [74824, 24.0, 14.0, "long leg tip"], [75323, 19.0, 18.0, "other tip"]],
-  "Cnc": [[42911, 60.75, 43.279, "front carapace"], [43103, 72.18, 93.75, "right rear leg"], [42806, 59.65, 59.25, "rear carapace"], [40843, 25.3, 93.5, "left rear leg"], [40526, 25.2, 9.13, "left pincer"], [44066, 76.7, 12.32, "right pincer"]],
+  "Cnc": [[42911, 60.9, 43.8199, "front carapace"], [43103, 65.2, 91.4, "right rear leg"], [42806, 60.35, 59.2, "rear carapace"], [40843, 35.05, 91.2, "left rear leg"], [40526, 25.6, 10.35, "left pincer"], [44066, 76.1, 13.9, "right pincer"]],
   "Col": [[26634, 81.0, 68.0, "eye"], [27628, 65.0, 72.0, "breast"], [30277, 54.0, 8.0, "raised wing"], [28328, 12.0, 82.0, "tail"], [25859, 83.0, 88.0, "olive sprig"]],
   "Com": [[64394, 23.0, 22.0, "golden ribbon"], [64241, 17.0, 85.0, "long curl"], [60742, 86.0, 24.0, "upper curl"]],
   "CrA": [[94114, 15.0, 63.0, "left band"], [93542, 49.0, 83.0, "bottom gold leaf"], [90887, 86.0, 17.0, "right tip"], [91875, 58.0, 24.0, "top sprig"]],
