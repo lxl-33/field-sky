@@ -32,7 +32,8 @@
 <div class="editor-actions"><button id="speed-live" data-text="live">回到现在</button><button id="speed-pause" data-text="speedPause">暂停</button><button id="speed-normal">1×</button><button type="submit" id="speed-apply" data-text="speedApply">应用</button></div>
 </dialog>
 <dialog class="editor" id="chat-editor" aria-labelledby="chat-title">
-<header class="editor-head"><h2 id="chat-title" data-text="aiChat">AI 聊天</h2><button data-text="close">关闭</button></header>
+<h2 id="chat-title" hidden data-text="aiChat">AI 聊天</h2>
+<button id="chat-close" type="button"><span data-text="close">关闭</span></button>
 <div id="chat-log" role="log" aria-live="polite"><small data-text="chatInfo"></small></div>
 <form id="chat-form"><input id="chat-input" required maxlength="4000" autocomplete="off" enterkeyhint="send"><button data-text="chatSend">发送</button></form>
 </dialog>

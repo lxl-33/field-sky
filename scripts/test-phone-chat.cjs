@@ -20,7 +20,10 @@ async function test(){
                     chatStep(id,json){
                         const body=JSON.parse(json)
                         window.calls.push(body)
-                        const response=body.prompt==='offline'?{status:0}:body.prompt==='setup'?{status:503}:
+                        const markdown='## 冬夜的天狼星\n\n**天狼星** 位于大犬座，是夜空中最亮的恒星。\n\n- 视星等约 **−1.46**\n- 距离约 *8.6 光年*\n\n> 顺着猎户座腰带的三星向东南延伸。'
+                        const response=body.prompt==='怎么找到天狼星？'?{status:200,step:{text:markdown}}:
+                            body.prompt==='long'?{status:200,step:{text:markdown+'\n\n'+('1. 观测位置 `HIP 32349`\n').repeat(30)+'\n|名称|星等|\n|---|---|\n|天狼星|−1.46|\n\n![图](https://invalid.example/test)<img src=x>'}}:
+                            body.prompt==='offline'?{status:0}:body.prompt==='setup'?{status:503}:
                             {status:200,step:body.prompt?{name:'sky_search',args:{query:body.prompt},cursor:'1'}:
                             body.cursor==='1'?{name:'sky_center',args:{id:body.result.matches[0].id},cursor:'2'}:
                             {text:'<b>'+body.result.state.selected+'</b>'}}
@@ -46,11 +49,36 @@ async function test(){
                 for(const [query,result] of [['offline','USB'],['setup','模型和密钥'],['天狼星','<b>HIP 32349</b>']]){
                     await page.fill('#chat-input',query)
                     await page.press('#chat-input','Enter')
-                    await page.waitForFunction(text=>document.querySelector('#chat-log p:last-child')?.textContent.includes(text),result)
+                    await page.waitForFunction(text=>document.querySelector('#chat-log article:last-child .answer')?.textContent.includes(text),result)
                 }
                 assert.equal(await page.locator('#chat-log b').count(),0)
                 assert.equal(await page.evaluate(()=>window.calls.length),5)
-                await page.click('#chat-editor header button')
+                const submit=async text=>{
+                    await page.fill('#chat-input',text)
+                    await page.press('#chat-input','Enter')
+                    await page.waitForFunction(()=>!document.querySelector('#chat-form button').disabled)
+                }
+                await page.evaluate(()=>window.dispatchEvent(new CustomEvent('keyboardTop',{detail:410})))
+                assert.ok((await page.locator('#chat-form').boundingBox()).y+44<=410)
+                await page.evaluate(()=>window.dispatchEvent(new CustomEvent('keyboardTop',{detail:0})))
+                await submit('怎么找到天狼星？')
+                assert.equal(await page.locator('#chat-log h2').textContent(),'冬夜的天狼星')
+                assert.equal(await page.locator('#chat-log li').count(),2)
+                assert.equal(await page.locator('#chat-log strong').first().textContent(),'天狼星')
+                assert.equal(await page.locator('#chat-log em').textContent(),'8.6 光年')
+                for(const selector of ['#chat-editor','#chat-log .question','#chat-input']){
+                    assert.equal(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)')
+                }
+                assert.ok(await page.locator('#chat-log').evaluate(log=>log.lastElementChild.getBoundingClientRect().top<=log.getBoundingClientRect().top+1))
+                if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/chat-preview.png'})
+                await submit('long')
+                assert.equal(await page.locator('#chat-log code').count(),30)
+                assert.equal(await page.locator('#chat-log td').count(),2)
+                assert.equal(await page.locator('#chat-log img').count(),0)
+                const log=await page.locator('#chat-log').boundingBox()
+                const heading=await page.locator('#chat-log h2').last().boundingBox()
+                assert.ok(heading.y>=log.y&&heading.y<log.y+log.height)
+                await page.click('#chat-close')
                 assert.match(await page.locator('#target-name').textContent(),/天狼星/)
             }else assert.equal(await page.locator('#ai-chat').isVisible(),false)
             assert.deepEqual(errors,[])

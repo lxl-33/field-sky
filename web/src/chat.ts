@@ -1,3 +1,4 @@
+import {renderReply} from './chat-markdown.js'
 import type {language} from './i18n.js'
 import type {skyController} from './sky-tools.js'
 
@@ -44,22 +45,39 @@ export function setupChat(msg:ReturnType<typeof language>['messages']){
         }
         return msg.chatFailed
     }
+    // Fit the latest turn to the sky, retaining earlier turns above the scroll position.
+    function revealLatest(){
+        const latest=log.lastElementChild
+        if(!latest||!log.clientHeight)return
+        log.style.height=Math.ceil(latest.getBoundingClientRect().height)+'px'
+        log.scrollTop+=latest.getBoundingClientRect().top-log.getBoundingClientRect().top
+    }
+    const resize=new ResizeObserver(revealLatest)
     form.onsubmit=async event=>{
         event.preventDefault()
         const prompt=input.value.trim()
         if(!prompt||button.disabled)return
         button.disabled=true
         input.value=''
+        input.placeholder=msg.chatNext
         input.blur()
-        const question=document.createElement('p'),answer=document.createElement('p')
+        const question=document.createElement('p'),answer=document.createElement('div')
         question.className='question'
         question.textContent=prompt
+        answer.className='answer'
         answer.textContent=msg.chatThinking
-        log.append(question,answer)
-        while(log.children.length>41)log.children[1].remove()
-        log.scrollTop=log.scrollHeight
-        try{answer.textContent=await ask(prompt)}
+        const turn=document.createElement('article')
+        turn.append(question,answer)
+        log.append(turn)
+        while(log.children.length>21)log.children[1].remove()
+        resize.disconnect()
+        resize.observe(turn)
+        revealLatest()
+        try{renderReply(answer,await ask(prompt))}
         catch{answer.textContent=msg.chatFailed}
-        finally{button.disabled=false;log.scrollTop=log.scrollHeight}
+        finally{
+            button.disabled=false
+            revealLatest()
+        }
     }
 }
