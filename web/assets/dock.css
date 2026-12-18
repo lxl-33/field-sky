@@ -14,7 +14,7 @@ main .home-action::after{content:attr(data-caption);font:500 11px/14px system-ui
 main #ai-chat.home-action svg{fill:currentColor;stroke:none}
 main #ai-chat.home-action::after{letter-spacing:0}
 :lang(en) #ai-chat.home-action::after{font-size:9px}
-main #speed.shortcut::before,main #follow.shortcut::before,main #search.shortcut::before{display:none}
+main #speed.shortcut::before,main #follow.shortcut::before{display:none}
 main.icon-row .corner summary.home-action,main.icon-row button.shortcut.home-action,main.icon-row #ai-chat.shortcut.home-action{
     border:0;box-shadow:none;background:none;backdrop-filter:none
 }

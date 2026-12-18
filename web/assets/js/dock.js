@@ -1,7 +1,6 @@
 import { language } from './i18n.js';
-const order = ['search', 'follow', 'speed', 'graphics', 'tools', 'aiChat'];
+const order = ['follow', 'speed', 'graphics', 'tools', 'aiChat'];
 const symbols = {
-    search: 'M17 10.5a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0ZM15.1 15.3l5.5 5.5',
     follow: 'M19.5 12a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM12 2v4m0 12v4M2 12h4m12 0h4',
     speed: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6.8V12l3.8 2.2',
     graphics: 'M2.5 7.5 12 3l9.5 4.5L12 12 2.5 7.5ZM2.5 12l9.5 4.5 9.5-4.5M2.5 16.5 12 21l9.5-4.5',
@@ -17,7 +16,7 @@ export function homeDock(items, layout, bounds, save) {
     const toggle = document.getElementById('dock-toggle');
     const { tag, messages } = language([document.documentElement.lang]);
     const zh = tag.startsWith('zh');
-    const labels = zh ? ['搜索', '跟随', '时间', '图层', '工具', messages.chatName] : ['Search', 'Follow', 'Time', 'Layers', 'Tools', messages.chatName];
+    const labels = zh ? ['跟随', '时间', '图层', '工具', messages.chatName] : ['Follow', 'Time', 'Layers', 'Tools', messages.chatName];
     const keys = [...new Set([...(layout.iconOrder ?? []), ...order])].filter((key) => order.includes(key));
     const original = new Map();
     for (const item of items) {

@@ -32,7 +32,7 @@ async function test(){
         assert.equal((await call('sky_time',{localTime:'2027-02-29T22:00'})).error,'invalid_local_time')
         assert.equal((await call('sky_time',{localTime:'2028-02-29T22:00'})).localTime,'2028-02-29T22:00')
         assert.equal((await call('sky_layer',{layer:'lines',mode:'all'})).layers.lines,'all')
-        assert.equal((await call('sky_home',{icon:'all',show:false})).hiddenControls.length,6)
+        assert.equal((await call('sky_home',{icon:'all',show:false})).hiddenControls.length,5)
         assert.deepEqual((await call('sky_home',{icon:'all',show:true})).hiddenControls,[])
         assert.equal((await call('sky_theme',{theme:'line'})).theme,'line')
         assert.equal((await call('sky_theme',{theme:'classical'})).theme,'classical')
@@ -40,9 +40,11 @@ async function test(){
         assert.equal((await call('sky_adjust',{setting:'artOpacity',value:.4})).artOpacity,.4)
         assert.equal((await call('sky_accent',{color:'#ffcc77'})).accent,'#ffcc77')
         assert.equal((await call('sky_adjust',{setting:'brightness',value:56})).brightness,56)
-        assert.equal((await call('sky_move',{icon:'search',x:50,y:30})).x,50)
+        assert.equal((await call('sky_move',{icon:'search',x:50,y:30})).error,'invalid_arguments')
+        assert.equal((await call('sky_move',{icon:'speed',x:50,y:30})).x,50)
         assert.equal((await call('sky_switch',{feature:'ground',on:false})).ground,false)
         assert.equal((await call('sky_switch',{feature:'__proto__',on:true})).error,'invalid_arguments')
+        assert.equal((await call('sky_panel',{panel:'search'})).opened,'search')
         console.log(tools.length+' MCP tools, location, time, display and validation passed')
     }finally{child.stdin.end()}
 }

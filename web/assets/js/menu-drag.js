@@ -13,7 +13,7 @@ export function configureMenuIcons(menus, settings, draggable, save) {
         const panel = menu.querySelector('.menu-frame');
         const id = iconKey(menu);
         const icon = icons[id] ?? (icons[id] = { visible: true });
-        icon.bottomOffsetPx ?? (icon.bottomOffsetPx = { tools: 52, graphics: 0, follow: 104, search: 156, speed: 208, aiChat: 72 }[id]);
+        icon.bottomOffsetPx ?? (icon.bottomOffsetPx = { tools: 52, graphics: 0, follow: 104, speed: 208, aiChat: 72 }[id]);
         let drag;
         let suppressClick = false;
         function layout() {

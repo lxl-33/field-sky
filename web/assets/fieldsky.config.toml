@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+searchMenu = "手动搜索天体放在工具菜单的第一项（layout.top 中的 search），也可以直接让北落师门查找天体。features.search 同时控制手动和 AI 搜索。"
 timeline = "时间尺向左拖快进，向右拖后退。time.hoursEachSide 控制半条时间尺对应的小时数，默认 1。拖动时暂停走时，停下后按 time.stepMinutes 对齐并恢复原倍速。time.glideMs 设置松手后的减速时间（默认 850 毫秒，0–1600，0 关闭），再按即停，系统开启减少动态效果时不滑行。"
 speedSwipe = "在时间尺上向左快划持续快进，向右快划持续后退，划得越快倍速越高。features.speed.swipePxPerMs 控制触发速度（默认 1.1 CSS 像素/毫秒，0 关闭），至少横划 40 像素。点暂停停止，回到现在恢复实时。"
 dock = "layout.iconRow 默认开启，首页底栏从左到右按 iconOrder 排列，横拖换位。工具菜单关闭底栏自动对齐后恢复各图标的自由位置，重新开启会保留当前底栏顺序。"
@@ -31,7 +32,7 @@ opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是�
 preferences = "fieldsky.config.toml 同时保存配置和观测状态。rememberPreferences=true 时，界面操作写回本文件；false 时只读取配置。view、brightness.value、magnitude.value、observer、features 中的 initial 及 state 可直接编辑。./dev config get 导出，./dev config put 从标准输入导入并重启。"
 ai = "features.skyTools.enabled 开启当前页面的 fieldSkyTool(name, args)，支持星图、图层、外观、主题、面板、观测地、GPS 和天气。各动作遵守对应功能开关。sky_home 临时隐藏普通控件，轻触星空恢复。天气向 Open-Meteo 发送两位小数坐标。运行 node scripts/sky-mcp.cjs --android 提供 MCP 工具。电脑端运行 node scripts/fieldsky-gpt.cjs，可用 SKY_SERVER 连接自托管服务。服务端用 SKY_PROVIDER 切换模型，详见 web/GPT.md。密钥和令牌禁止写入本文件。"
 projection = "view.projection 选 fixed 时使用方位等距投影，天顶可居中，距画面中心的角距离与像素距离成正比；perspective 为透视模式。"
-icons = "layout.icons 下的 tools、graphics、search、follow 分别控制工具、图形设置、搜索和举机跟随。搜索和跟随已有独立图标，无需再放入 top。visible 控制显示；bottomOffsetPx 指定相对左下角留白向上的像素数。也可同时设置 xPercent 和 yPercent（0–100），表示图标在安全区内可移动距离的百分比。拖动自动写入这两个字段，删除两者恢复左下定位。"
+icons = "layout.icons 下的 tools、graphics、follow、speed、aiChat 分别控制工具、图形设置、举机跟随、时间和北落师门。visible 控制显示；bottomOffsetPx 指定相对左下角留白向上的像素数。也可同时设置 xPercent 和 yPercent（0–100），表示图标在安全区内可移动距离的百分比。拖动自动写入这两个字段，删除两者恢复左下定位。"
 
 
 [interface]
@@ -104,7 +105,7 @@ volume = 0.25
 
 [features.menuDrag]
 enabled = true
-description = "工具、图形设置、搜索和举机跟随可独立拖动，轻点执行对应操作。rememberPreferences 开启时会恢复上次的位置。"
+description = "工具、图形设置、举机跟随、时间和北落师门可独立拖动，轻点执行对应操作。rememberPreferences 开启时会恢复上次的位置。"
 
 [features.starVerse]
 library = "verses.json"
@@ -151,7 +152,7 @@ description = "仅提供页面内受限动作，不监听网络端口。关闭�
 [features.search]
 enabled = true
 durationMs = 1200
-description = "点击搜索天体后显示输入框，点选结果定位或回车定位首项。durationMs 为转向时长（毫秒），0 为立即居中。"
+description = "在工具菜单点击搜索天体后显示输入框，点选结果定位或回车定位首项。durationMs 为转向时长（毫秒），0 为立即居中。"
 
 [features.speed]
 enabled = true
@@ -295,9 +296,9 @@ description = "天体名称标签"
 
 [layout]
 iconRow = true
-iconOrder = ["search", "follow", "speed", "graphics", "tools", "aiChat"]
+iconOrder = ["follow", "speed", "graphics", "tools", "aiChat"]
 edgeInsetPx = 28
-top = [ "weather", "time", "location", "starVerse", "music" ]
+top = [ "search", "weather", "time", "location", "starVerse", "music" ]
 readout = [ "target" ]
 bottom = [ "magnitude", "brightness", "night", "constellations", "terrain" ]
 floating = []
@@ -309,10 +310,6 @@ bottomOffsetPx = 72
 [layout.icons.speed]
 visible = true
 bottomOffsetPx = 208
-
-[layout.icons.search]
-visible = true
-bottomOffsetPx = 156
 
 [layout.icons.follow]
 visible = true

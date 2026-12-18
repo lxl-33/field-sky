@@ -189,7 +189,7 @@ const fs=require('node:fs')
         assert.ok(Math.abs((await page.locator('#speed').boundingBox()).x-258)<1)
         config=config.replace('hoursEachSide = 20','hoursEachSide = 3')+'\n[features.speed]\nenabled = false\n'
         await page.reload()
-        await page.waitForSelector('#search.shortcut')
+        await page.waitForSelector('#follow.shortcut')
         assert.equal(await page.isVisible('#speed'),false)
         await page.click('#tools-menu summary')
         await page.click('#time-toggle')

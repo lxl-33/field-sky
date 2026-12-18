@@ -41,13 +41,24 @@ export async function loadConfig() {
     }
     if (c.features.music && c.features.music.catalog === undefined)
         c.features.music.catalog = 'music/tracks.json';
-    if (!c.features.weather && c.layout.top.includes('search') && !c.layout.top.includes('weather')) {
+    if (!c.guide?.searchMenu && !c.features.weather && c.layout.top.includes('search') && !c.layout.top.includes('weather')) {
         c.features.weather = { enabled: true, maxCloud: 40, maxRain: 20, sunBelow: 12 };
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
     }
-    // Move legacy menu entries to independent buttons without resetting
-    // placements chosen by users of the floating layout.
+    // Retire the old home shortcut without losing custom menu placements.
     const icons = (_b = c.layout).icons ?? (_b.icons = {});
+    if (icons.search) {
+        if (icons.search.visible !== false && !c.layout.top.includes('search') && !c.layout.bottom.includes('search'))
+            c.layout.top.unshift('search');
+        delete icons.search;
+    }
+    if (c.layout.iconOrder)
+        c.layout.iconOrder = c.layout.iconOrder.filter(key => key !== 'search');
+    if (!c.guide?.searchMenu) {
+        const guide = c.guide ?? (c.guide = {});
+        guide.searchMenu = '工具菜单中的 search 打开天体搜索，features.search 同时控制手动和 AI 搜索。';
+        guide.icons = 'layout.icons 支持 tools、graphics、follow、speed 和 aiChat。visible 控制显示，xPercent 和 yPercent 设置自由布局位置。';
+    }
     if (c.features.aiChat && c.layout.top.includes('aiChat')) {
         icons.aiChat ?? (icons.aiChat = { visible: true, bottomOffsetPx: 72 });
         c.layout.top = c.layout.top.filter(key => key !== 'aiChat');
@@ -78,11 +89,9 @@ export async function loadConfig() {
         if (!Number.isFinite(threshold) || threshold < 0)
             throw Error('features.speed.swipePxPerMs');
     }
-    for (const id of ['search', 'follow']) {
-        if (!icons[id] && c.layout.top.includes(id)) {
-            icons[id] = { visible: true, bottomOffsetPx: id === 'search' ? 156 : 104 };
-            c.layout.top = c.layout.top.filter(key => key !== id);
-        }
+    if (!icons.follow && c.layout.top.includes('follow')) {
+        icons.follow = { visible: true, bottomOffsetPx: 104 };
+        c.layout.top = c.layout.top.filter(key => key !== 'follow');
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
@@ -157,7 +166,7 @@ export function applyLayout(c, activate) {
         controls.set(key, button);
     }
     const used = new Set();
-    for (const id of ['speed', 'search', 'follow', 'aiChat']) {
+    for (const id of ['speed', 'follow', 'aiChat']) {
         const icon = c.layout.icons?.[id];
         const button = controls.get(id);
         if (!icon || !button)
@@ -190,6 +199,8 @@ export function applyLayout(c, activate) {
                 used.add(key);
             }
         }
+        if (slot === 'top')
+            host.append(document.getElementById('dock-toggle'));
     }
     for (const item of c.layout.floating ?? []) {
         const node = controls.get(item.id);

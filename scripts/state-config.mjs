@@ -14,7 +14,7 @@ if(update!==undefined){
         boundaries:c.features.boundaries?.initial,centerBoundaries:c.features.centerBoundaries?.initial,
         constellationNames:c.features.constellationNames?.initial,centerNames:c.features.centerNames?.initial,
         lines:c.features.lines?.initial,centerLines:c.features.centerLines?.initial,night:c.features.night?.initial,constellationArt:c.features.art?.initial}
-    for(const id of ['tools','graphics','search','follow','speed']){
+    for(const id of ['tools','graphics','follow','speed']){
         const icon=c.layout.icons?.[id]
         if(Number.isFinite(icon?.xPercent)&&Number.isFinite(icon?.yPercent))
             s[id+'-menu-position']={x:icon.xPercent/100,y:icon.yPercent/100}

@@ -47,7 +47,7 @@ export function skyActions(c:Actions){
         const site=c.site()
         return cities.find(([,,lat,lon])=>lat===site?.lat&&lon===site.lon)?.[0]??null
     }
-    const home={speed:'speed',search:'search',follow:'follow',tools:'tools-menu',graphics:'graphics-menu',readout:'readout'}
+    const home={speed:'speed',follow:'follow',tools:'tools-menu',graphics:'graphics-menu',readout:'readout'}
     function restoreHome(){
         const changed=Object.values(home).filter(id=>node(id).hasAttribute('data-ai-hidden'))
         for(const id of changed)node(id).removeAttribute('data-ai-hidden')
