@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+ground = "图形设置中点地景名称选场景，右侧开关可单独隐藏或显示地景，关闭后向下滑动可看地平线下的星空。开关仅在本次使用中有效，features.ground.initial 决定启动时是否显示，默认开启。选择场景后自动显示，rememberPreferences 开启时会记住选中的场景。"
 searchMenu = "手动搜索天体放在工具菜单的第一项（layout.top 中的 search），也可以直接让北落师门查找天体。features.search 同时控制手动和 AI 搜索。"
 timeline = "时间尺向左拖快进，向右拖后退。time.hoursEachSide 控制半条时间尺对应的小时数，默认 1。拖动时暂停走时，停下后按 time.stepMinutes 对齐并恢复原倍速。time.glideMs 设置松手后的减速时间（默认 850 毫秒，0–1600，0 关闭），再按即停，系统开启减少动态效果时不滑行。"
 speedSwipe = "在时间尺上向左快划持续快进，向右快划持续后退，划得越快倍速越高。features.speed.swipePxPerMs 控制触发速度（默认 1.1 CSS 像素/毫秒，0 关闭），至少横划 40 像素。点暂停停止，回到现在恢复实时。"
@@ -279,6 +280,7 @@ description = "点击地景预览切换场景，布局 ID 为 terrain。加载�
 
 [features.ground]
 enabled = true
+initial = true
 terrain = "yangtze"
 # 向下滑动或举机俯看时保留完整地面，主动定位地平线下的天体时才渐隐。
 keepGroundOnPan = true

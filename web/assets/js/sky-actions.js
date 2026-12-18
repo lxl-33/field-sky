@@ -26,6 +26,18 @@ export function skyActions(c) {
     const { config, enabled } = c;
     const hidden = new Set();
     const visible = (key) => enabled(key) && !hidden.has(key);
+    function setVisible(key, on) {
+        if (on)
+            hidden.delete(key);
+        else
+            hidden.add(key);
+        if (key === 'ground')
+            node('ground').setAttribute('aria-pressed', String(visible(key)));
+        c.redraw();
+    }
+    const showGround = (on) => setVisible('ground', on);
+    showGround(config.features.ground?.initial !== false);
+    node('ground').onclick = () => showGround(!visible('ground'));
     const cityName = () => {
         const site = c.site();
         return cities.find(([, , lat, lon]) => lat === site?.lat && lon === site.lon)?.[0] ?? null;
@@ -214,13 +226,8 @@ export function skyActions(c) {
                     if (appearance().music !== on)
                         node('music').click();
                 }
-                else {
-                    if (on)
-                        hidden.delete(key);
-                    else
-                        hidden.add(key);
-                    c.redraw();
-                }
+                else
+                    setVisible(key, on);
                 break;
             }
             case 'sky_terrain': {
@@ -229,6 +236,7 @@ export function skyActions(c) {
                 const error = await c.setTerrain(a.terrain);
                 if (error)
                     return { error };
+                showGround(true);
                 break;
             }
             case 'sky_details':
@@ -261,5 +269,5 @@ export function skyActions(c) {
         c.save();
         return appearance();
     }
-    return { visible, appearance, extra, restoreHome };
+    return { visible, appearance, extra, restoreHome, showGround };
 }

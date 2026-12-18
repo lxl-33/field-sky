@@ -40,7 +40,10 @@ export async function loadConfig():Promise<Config>{
         ;(c.guide??={}).readout='Add coordinates to layout.readout to show azimuth and altitude.'
     }
     if(c.features.target)c.features.target.trackOnTap??=true
-    if(c.features.ground&&c.features.ground.keepGroundOnPan===undefined)c.features.ground.keepGroundOnPan=true
+    if(c.features.ground){
+        c.features.ground.keepGroundOnPan??=true
+        c.features.ground.initial??=true
+    }
     if(!c.guide?.objectDetails&&!c.features.objectDetails){
         c.features.objectDetails={enabled:true,catalog:'encyclopedia/index.json'}
         ;(c.guide??={}).objectDetails='features.objectDetails: catalog (assets), openOnSearch, showIllustration, showObservation, showRelated'
@@ -122,7 +125,7 @@ export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
 }
 export function applyLayout(c:Config,activate:(preset:Preset)=>void){
     const ids:Record<string,string>={aiChat:'ai-chat',speed:'speed',search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',night:'night',music:'music-control',
-        constellations:'constellations',terrain:'terrain-control',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
+        constellations:'constellations',terrain:'terrain-row',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
     if(!c.features.constellations&&[...c.layout.top,...c.layout.bottom,...c.layout.readout,...(c.layout.floating??[]).map(item=>item.id)].some(id=>id==='lines'||id==='art')){
         c.features.constellations={enabled:true}
         c.features.centerArt??={enabled:true,initial:false}

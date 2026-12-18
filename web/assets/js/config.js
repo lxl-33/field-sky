@@ -2,7 +2,7 @@ import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d, _e, _f, _g;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -28,8 +28,10 @@ export async function loadConfig() {
     }
     if (c.features.target)
         (_a = c.features.target).trackOnTap ?? (_a.trackOnTap = true);
-    if (c.features.ground && c.features.ground.keepGroundOnPan === undefined)
-        c.features.ground.keepGroundOnPan = true;
+    if (c.features.ground) {
+        (_b = c.features.ground).keepGroundOnPan ?? (_b.keepGroundOnPan = true);
+        (_c = c.features.ground).initial ?? (_c.initial = true);
+    }
     if (!c.guide?.objectDetails && !c.features.objectDetails) {
         c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
         (c.guide ?? (c.guide = {})).objectDetails = 'features.objectDetails: catalog (assets), openOnSearch, showIllustration, showObservation, showRelated';
@@ -48,7 +50,7 @@ export async function loadConfig() {
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
     }
     // Retire the old home shortcut without losing custom menu placements.
-    const icons = (_b = c.layout).icons ?? (_b.icons = {});
+    const icons = (_d = c.layout).icons ?? (_d.icons = {});
     if (icons.search) {
         if (icons.search.visible !== false && !c.layout.top.includes('search') && !c.layout.bottom.includes('search'))
             c.layout.top.unshift('search');
@@ -85,9 +87,9 @@ export async function loadConfig() {
         guide.speedSwipe = '向左快划快进，向右快划后退。features.speed.swipePxPerMs 为快划速度门槛（CSS 像素/毫秒，0 关闭）。';
         guide.speed = 'features.speed.defaultRate 设置启动倍速（−1101 至 2003），负数后退，0 暂停，1 正常走时。';
     }
-    (_c = c.time).glideMs ?? (_c.glideMs = 850);
+    (_e = c.time).glideMs ?? (_e.glideMs = 850);
     if (c.features.speed) {
-        const threshold = (_d = c.features.speed).swipePxPerMs ?? (_d.swipePxPerMs = 1.1);
+        const threshold = (_f = c.features.speed).swipePxPerMs ?? (_f.swipePxPerMs = 1.1);
         if (!Number.isFinite(threshold) || threshold < 0)
             throw Error('features.speed.swipePxPerMs');
     }
@@ -97,7 +99,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_e = c.features).centerLines ?? (_e.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_g = c.features).centerLines ?? (_g.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);
@@ -129,7 +131,7 @@ export function rangeInput(input, r, saved) {
 export function applyLayout(c, activate) {
     var _a, _b, _c, _d;
     const ids = { aiChat: 'ai-chat', speed: 'speed', search: 'search', weather: 'weather', starVerse: 'verse-control', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night', music: 'music-control',
-        constellations: 'constellations', terrain: 'terrain-control', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
+        constellations: 'constellations', terrain: 'terrain-row', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
     if (!c.features.constellations && [...c.layout.top, ...c.layout.bottom, ...c.layout.readout, ...(c.layout.floating ?? []).map(item => item.id)].some(id => id === 'lines' || id === 'art')) {
         c.features.constellations = { enabled: true };
         (_a = c.features).centerArt ?? (_a.centerArt = { enabled: true, initial: false });

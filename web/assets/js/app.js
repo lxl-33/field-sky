@@ -410,8 +410,10 @@ async function start() {
         bindEditor('terrain-control', terrainPicker, 'terrain-title', () => { terrainStatus.textContent = ''; });
         for (const item of terrainChoices)
             item.onclick = async () => {
-                if (!await setTerrain(item.dataset.terrain))
+                if (!await setTerrain(item.dataset.terrain)) {
+                    actions.showGround(true);
                     terrainPicker.close();
+                }
             };
     }
     let centerArt = initial('centerArt');
@@ -747,13 +749,14 @@ async function start() {
         // explicit target below the horizon needs a view through it.
         groundFade.begin(now);
         const t = fadeDegrees > 0 ? clamp(-view.alt / fadeDegrees, 0, 1) : 0;
-        const fade = ground?.keepGroundOnPan === false ? t * t * (3 - 2 * t)
+        const showGround = actions.visible('ground');
+        const fade = !showGround || ground?.keepGroundOnPan === false ? t * t * (3 - 2 * t)
             : groundFade.opacity('target', aimingAtTarget && t > 0 && d.alt < 0);
         if (groundFade.active())
             dirty = true;
-        const darken = actions.visible('ground') && ground?.blackBelowHorizon !== false;
+        const darken = ground?.enabled && ground.blackBelowHorizon !== false;
         const skyOpacity = darken ? 1 - fade : 1;
-        const groundOpacity = actions.visible('ground') ? 1 - (darken ? 1 : maxTransparency) * fade : 0;
+        const groundOpacity = showGround ? 1 - (darken ? 1 : maxTransparency) * fade : 0;
         const sunlight = actions.visible('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
         const daylight = sunlight * skyOpacity;
         const colorful = actions.visible('colorStars');

@@ -43,6 +43,15 @@ export function skyActions(c:Actions){
     const {config,enabled}=c
     const hidden=new Set<string>()
     const visible=(key:string)=>enabled(key)&&!hidden.has(key)
+    function setVisible(key:string,on:boolean){
+        if(on)hidden.delete(key)
+        else hidden.add(key)
+        if(key==='ground')node('ground').setAttribute('aria-pressed',String(visible(key)))
+        c.redraw()
+    }
+    const showGround=(on:boolean)=>setVisible('ground',on)
+    showGround(config.features.ground?.initial!==false)
+    node('ground').onclick=()=>showGround(!visible('ground'))
     const cityName=()=>{
         const site=c.site()
         return cities.find(([,,lat,lon])=>lat===site?.lat&&lon===site.lon)?.[0]??null
@@ -187,17 +196,14 @@ export function skyActions(c:Actions){
                 }
                 if(key==='music'){
                     if(appearance().music!==on)node('music').click()
-                }else{
-                    if(on)hidden.delete(key)
-                    else hidden.add(key)
-                    c.redraw()
-                }
+                }else setVisible(key,on)
                 break
             }
             case 'sky_terrain':{
                 if(!enabled('ground')||!enabled('terrain'))return disabled('terrain')
                 const error=await c.setTerrain(a.terrain as Terrain)
                 if(error)return {error}
+                showGround(true)
                 break
             }
             case 'sky_details':
@@ -224,5 +230,5 @@ export function skyActions(c:Actions){
         c.save()
         return appearance()
     }
-    return {visible,appearance,extra,restoreHome}
+    return {visible,appearance,extra,restoreHome,showGround}
 }

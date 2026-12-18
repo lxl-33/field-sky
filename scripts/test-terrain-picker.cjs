@@ -12,10 +12,18 @@ const fs=require('node:fs')
         const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
         const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
         config.features.location.promptOnStart=false
+        config.features.speed.defaultRate=0
+        config.observer={lat:30,lon:0}
+        // At this instant Sirius lies at azimuth 321.65°, altitude −73.62°.
+        await page.clock.setFixedTime(new Date('2026-12-22T12:00Z'))
+        Object.assign(config.view,{azimuth:321.65,altitude:0,fov:64})
+        Object.assign(config.features.pan,{startPx:0,jitterPx:0})
+        for(const key of ['centerNames','centerLines','centerArt'])config.features[key].initial=false
         config.features.ground.terrain='yangtze'
         const defaults=stringify(config)
         // Simulate a saved preference from before the standalone prairie was retired.
         config.features.ground.terrain='prairie'
+        delete config.features.ground.initial
         await page.addInitScript(({defaults,saved})=>{
             if(localStorage.getItem('fieldsky.config.toml'))return
             localStorage.setItem('fieldsky.config.source',defaults)
@@ -33,12 +41,22 @@ const fs=require('node:fs')
         })
         const picker=page.locator('dialog#terrain-picker')
         const options=picker.locator('button[data-terrain]')
-        async function open(){
+        const ground=page.locator('#ground')
+        async function menu(){
             await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
             if(!await page.isVisible('#terrain-control'))await page.click('#graphics-menu summary')
+            await ground.waitFor()
+        }
+        async function open(){
+            await menu()
             await page.click('button#terrain-control')
             await picker.waitFor()
         }
+        async function visible(on){
+            assert.equal(await ground.getAttribute('aria-pressed'),String(on))
+            assert.equal(await page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state.display.ground),on)
+        }
+        const switchGround=on=>page.evaluate(on=>window.fieldSkyTool('sky_switch',{feature:'ground',on}),on)
         const tool=terrain=>page.evaluate(terrain=>window.fieldSkyTool('sky_terrain',{terrain}),terrain)
         async function selected(id){
             const current=picker.locator('[aria-pressed=true]')
@@ -52,7 +70,45 @@ const fs=require('node:fs')
             assert.ok(textures.has('/terrain/'+id+'.webp'))
         }
         await page.goto('http://localhost/')
+        await menu()
+        await visible(true)
+        assert.equal(await page.getByRole('button',{name:'地景',exact:true}).count(),1)
+        await ground.click()
+        await visible(false)
+        assert.equal(await picker.isVisible(),false)
+        await selected('cabin')
+        await page.keyboard.press('Escape')
+        // Pan to Sirius without targeting it. Only the independent switch can
+        // reveal the star, since keepGroundOnPan is still on.
+        await page.mouse.move(180,610)
+        await page.mouse.down()
+        await page.mouse.move(180,196,{steps:4})
+        await page.mouse.up()
+        await page.waitForFunction(()=>window.fieldSkyTool('sky_state',{}).state.altitude< -73)
+        async function checkGround(on){
+            const pixels=await page.evaluate(async()=>{
+                await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+                const ctx=document.querySelector('#overlay').getContext('2d')
+                const center=ctx.getImageData(176,366,8,8).data
+                const patch=ctx.getImageData(110,300,140,140).data
+                const sky=document.querySelector('#sky').getContext('2d').getImageData(180,370,1,1).data
+                return {sky:[...sky],star:center.some((v,i)=>i%4===2&&v>180&&center[i+1]>100),
+                    clear:patch.filter((v,i)=>i%4===3&&v===0).length/(140*140)}
+            })
+            if(on)assert.equal(pixels.clear,0)
+            else{
+                assert.deepEqual(pixels.sky,[0,0,0,255])
+                assert.ok(pixels.clear>.9&&pixels.star,'transparent ground should expose Sirius')
+            }
+        }
+        await checkGround(false)
+        for(const on of [true,false]){
+            assert.equal((await switchGround(on)).ground,on)
+            await visible(on)
+            await checkGround(on)
+        }
         await open()
+        await visible(false)
         await selected('cabin')
         assert.deepEqual(await options.evaluateAll(items=>items.map(item=>item.dataset.terrain).sort()),['cabin','yangtze'])
         for(const id of ['cabin','yangtze']){
@@ -67,14 +123,20 @@ const fs=require('node:fs')
         await river.click()
         await picker.locator('#terrain-status').filter({hasText:/失败/}).waitFor()
         await selected('cabin')
+        await visible(false)
         failRiver=false
         await river.click()
         await picker.waitFor({state:'hidden'})
         await selected('yangtze')
+        await visible(true)
+        await switchGround(false)
         await page.reload()
         await open()
+        await visible(true)
         await selected('yangtze')
+        await switchGround(false)
         assert.equal((await tool('cabin')).terrain,'cabin')
+        await visible(true)
         await selected('cabin')
         await page.keyboard.press('Escape')
         await picker.waitFor({state:'hidden'})
@@ -84,7 +146,22 @@ const fs=require('node:fs')
         await picker.locator('[data-terrain=cabin]').click()
         await picker.waitFor({state:'hidden'})
         await selected('cabin')
+        const saved=parse(await page.evaluate(()=>localStorage.getItem('fieldsky.config.toml')))
+        saved.features.ground.initial=false
+        saved.language='en'
+        await page.evaluate(toml=>localStorage.setItem('fieldsky.config.toml',toml),stringify(saved))
+        await page.reload()
+        await menu()
+        await visible(false)
+        assert.equal(await page.getByRole('button',{name:'Landscape',exact:true}).count(),1)
+        await open()
+        await picker.locator('[data-terrain=cabin]').click()
+        await picker.waitFor({state:'hidden'})
+        await visible(true)
+        await page.reload()
+        await menu()
+        await visible(false)
         assert.deepEqual(errors,[])
-        console.log('Landscape migration, both previews, persistence, retry, sky tool and dismissal passed')
+        console.log('Landscape migration, previews, retry, session toggle, below-horizon view and sky tools passed')
     }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})
