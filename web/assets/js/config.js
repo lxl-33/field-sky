@@ -107,6 +107,11 @@ export async function loadConfig() {
             c.layout.top.unshift('search');
         delete icons.search;
     }
+    if (!c.layout.iconLayout || !['free', 'bottom', 'top', 'left', 'right'].includes(c.layout.iconLayout)) {
+        c.layout.iconLayout = c.layout.iconRow === false ? 'free' : 'bottom';
+        (c.guide ?? (c.guide = {})).dock = 'layout.iconLayout 选择 bottom、top、left、right 或 free。从自由排版切换时，横排从左到右排序，竖排从上到下排序。';
+    }
+    delete c.layout.iconRow;
     if (c.layout.iconOrder)
         c.layout.iconOrder = c.layout.iconOrder.filter(key => key !== 'search' && key !== 'aiChat');
     if (!c.guide?.searchMenu) {
@@ -262,7 +267,7 @@ export function applyLayout(c, activate) {
             }
         }
         if (slot === 'top')
-            host.append(document.getElementById('dock-toggle'));
+            host.append(document.getElementById('dock-settings'));
     }
     for (const item of c.layout.floating ?? []) {
         const node = controls.get(item.id);

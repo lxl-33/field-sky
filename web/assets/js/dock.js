@@ -13,6 +13,12 @@ export function homeDock(items, layout, bounds, save) {
     dock.id = 'home-dock';
     main.append(dock);
     const toggle = document.getElementById('dock-toggle');
+    const options = document.getElementById('dock-options');
+    const tools = toggle.closest('details');
+    const modeLabel = document.getElementById('dock-mode');
+    const choices = Array.from(options.querySelectorAll('[data-icon-layout]'));
+    const mode = () => layout.iconLayout ?? 'bottom';
+    const isVertical = (value) => value === 'left' || value === 'right';
     const { tag } = language([document.documentElement.lang]);
     const zh = tag.startsWith('zh');
     const labels = zh ? ['跟随', '时间', '图层', '工具'] : ['Follow', 'Time', 'Layers', 'Tools'];
@@ -45,22 +51,34 @@ export function homeDock(items, layout, bounds, save) {
     }
     const members = () => items.filter(item => !item.hidden && !item.hasAttribute('data-ai-hidden')).sort((a, b) => keys.indexOf(iconKey(a)) - keys.indexOf(iconKey(b)));
     function arrange() {
-        const row = layout.iconRow !== false;
+        const current = mode(), vertical = isVertical(current);
         const active = members();
-        main.classList.toggle('icon-row', row && active.length > 0);
-        toggle.setAttribute('aria-pressed', String(row));
-        dock.hidden = !row || !active.length;
-        if (!row)
+        main.dataset.iconLayout = current;
+        dock.hidden = current === 'free' || !active.length;
+        for (const choice of choices) {
+            const selected = choice.dataset.iconLayout === current;
+            choice.setAttribute('aria-pressed', String(selected));
+            if (selected)
+                modeLabel.textContent = choice.textContent;
+        }
+        if (dock.hidden)
             return;
-        const area = bounds.getBoundingClientRect();
-        const width = Math.min(70 * active.length + 12, area.width - 24);
-        const left = area.left - main.getBoundingClientRect().left + (area.width - width) / 2;
-        dock.style.width = width + 'px';
-        dock.style.left = left + 'px';
-        active.forEach((item, i) => {
-            item.style.left = (left + 6 + (width - 12) * (i + .5) / active.length - 22) + 'px';
-            item.style.top = 'auto';
-            item.style.bottom = 'calc(env(safe-area-inset-bottom) + 17px)';
+        const area = bounds.getBoundingClientRect(), surface = main.getBoundingClientRect();
+        const span = vertical ? area.height : area.width;
+        const length = Math.min((vertical ? 62 : 70) * active.length + 12, Math.max(0, span - 24));
+        const along = (span - length) / 2;
+        const left = area.left - surface.left;
+        const top = area.top - surface.top;
+        const x = left + (vertical ? (current === 'left' ? 10 : area.width - 76) : along);
+        const y = top + (vertical ? along : current === 'top' ? 10 : area.height - 76);
+        Object.assign(dock.style, {
+            left: x + 'px', top: y + 'px', width: (vertical ? 66 : length) + 'px', height: (vertical ? length : 66) + 'px'
+        });
+        active.forEach((item, index) => {
+            const center = 6 + (length - 12) * (index + .5) / active.length;
+            item.style.left = x + (vertical ? 33 : center) - 22 + 'px';
+            item.style.top = y + (vertical ? center : 33) - 26 + 'px';
+            item.style.bottom = 'auto';
         });
     }
     function refresh() {
@@ -68,27 +86,66 @@ export function homeDock(items, layout, bounds, save) {
         for (const item of items)
             item.dispatchEvent(new Event('skyLayout'));
     }
-    function reorder(item, x) {
-        const active = members();
+    function reorder(item, x, y) {
+        const active = members(), vertical = isVertical(mode());
         const rect = dock.getBoundingClientRect();
-        const dest = active[Math.min(active.length - 1, Math.max(0, Math.floor((x - rect.left - 6) / (rect.width - 12) * active.length)))];
+        const position = vertical ? y - rect.top : x - rect.left;
+        const length = vertical ? rect.height : rect.width;
+        const dest = active[Math.min(active.length - 1, Math.max(0, Math.floor((position - 6) / Math.max(1, length - 12) * active.length)))];
         if (!dest || dest === item)
             return;
         const from = keys.indexOf(iconKey(item)), to = keys.indexOf(iconKey(dest));
         keys.splice(from, 1);
         keys.splice(to, 0, iconKey(item));
-        layout.iconOrder = keys;
+        layout.iconOrder = [...keys];
         refresh();
     }
-    toggle.onclick = () => {
-        layout.iconRow = layout.iconRow === false;
-        for (const item of items)
-            item.style.cssText = original.get(item);
-        refresh();
-        save();
-    };
+    function orderFromPositions(next) {
+        const vertical = isVertical(next);
+        const centers = members().map(item => {
+            const rect = (item.querySelector('summary') ?? item).getBoundingClientRect();
+            return { key: iconKey(item), x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        });
+        centers.sort((a, b) => vertical ? a.y - b.y || a.x - b.x : a.x - b.x || a.y - b.y);
+        const visible = new Set(centers.map(item => item.key));
+        let index = 0;
+        keys.forEach((key, slot) => {
+            if (visible.has(key))
+                keys[slot] = centers[index++].key;
+        });
+        layout.iconOrder = [...keys];
+    }
+    function showChoices(open) {
+        options.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+    }
+    toggle.onclick = () => showChoices(options.hasAttribute('hidden'));
+    tools?.addEventListener('toggle', () => {
+        if (!tools.open)
+            showChoices(false);
+    });
+    for (const choice of choices)
+        choice.onclick = () => {
+            const next = choice.dataset.iconLayout;
+            const changed = next !== mode();
+            if (changed) {
+                if (mode() === 'free')
+                    orderFromPositions(next);
+                layout.iconLayout = next;
+                for (const item of items)
+                    item.style.cssText = original.get(item);
+                refresh();
+            }
+            showChoices(false);
+            if (tools?.open) {
+                tools.open = false;
+                tools.querySelector('summary')?.focus();
+            }
+            if (changed)
+                save();
+        };
     new ResizeObserver(refresh).observe(bounds);
     main.addEventListener('skyDock', refresh);
     arrange();
-    return { row: () => layout.iconRow !== false, reorder, width: () => dock.getBoundingClientRect().width };
+    return { mode, reorder, width: () => dock.getBoundingClientRect().width };
 }

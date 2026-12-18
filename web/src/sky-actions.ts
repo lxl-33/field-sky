@@ -67,7 +67,7 @@ export function skyActions(c:Actions){
         return changed.length>0
     }
     function appearance(){
-        return {iconRow:config.layout.iconRow!==false,city:cityName(),theme:config.theme.active,themes:Object.keys(config.theme.entries),artOpacity:config.artOpacity,
+        return {iconRow:config.layout.iconLayout!=='free',iconLayout:config.layout.iconLayout,city:cityName(),theme:config.theme.active,themes:Object.keys(config.theme.entries),artOpacity:config.artOpacity,
             hiddenControls:Object.entries(home).filter(([,id])=>node(id).hasAttribute('data-ai-hidden')).map(([key])=>key),
             accent:config.interface?.accent,opacity:config.glassOpacity,blur:config.glassBlurPx,
             brightness:Number((node('brightness') as HTMLInputElement).value),magnitude:Number((node('magnitude') as HTMLInputElement).value),
@@ -127,7 +127,7 @@ export function skyActions(c:Actions){
                 return appearance()
             }
             case 'sky_dock':
-                if((config.layout.iconRow!==false)!==args.on)node('dock-toggle').click()
+                if((config.layout.iconLayout!=='free')!==args.on)node(args.on?'dock-bottom':'dock-free').click()
                 return appearance()
             case 'sky_theme':
                 if(!enabled('art'))return disabled('art')
@@ -175,7 +175,7 @@ export function skyActions(c:Actions){
                 const key=a.icon as keyof Icons, icon=config.layout.icons?.[key]
                 const el=node(['tools','graphics'].includes(key)?key+'-menu':key)
                 if(!icon||el.hidden)return disabled(key)
-                if(config.layout.iconRow!==false)node('dock-toggle').click()
+                if(config.layout.iconLayout!=='free')node('dock-free').click()
                 const previous={...icon},before=el.style.cssText
                 icon.xPercent=Number(a.x)
                 icon.yPercent=Number(a.y)

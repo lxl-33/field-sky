@@ -10,6 +10,7 @@ type Range={value:number,min:number,max:number,step:number}
 export type TimeOptions={hoursEachSide:number,glideMs?:number,stepMinutes:number,firstYear:number,lastYear:number}
 type Preset={label:string,azimuth?:number,altitude?:number,fov?:number,offsetMinutes?:number}
 type Slot='top'|'readout'|'bottom'
+export type IconLayout='free'|'bottom'|'top'|'left'|'right'
 type Placement={id:string,xPercent:number,yPercent:number}
 export type Config={
     guide?:Record<string,string>,interface?:{accent?:string,keyboardGapPx?:number},
@@ -17,7 +18,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{startFov?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{startFov?:number,maxDiameter?:number,growthGain?:number,tapToMax?:boolean,rotationGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconLayout?:IconLayout,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
@@ -111,6 +112,11 @@ export async function loadConfig():Promise<Config>{
             c.layout.top.unshift('search')
         delete icons.search
     }
+    if(!c.layout.iconLayout||!['free','bottom','top','left','right'].includes(c.layout.iconLayout)){
+        c.layout.iconLayout=c.layout.iconRow===false?'free':'bottom'
+        ;(c.guide??={}).dock='layout.iconLayout 选择 bottom、top、left、right 或 free。从自由排版切换时，横排从左到右排序，竖排从上到下排序。'
+    }
+    delete c.layout.iconRow
     if(c.layout.iconOrder)c.layout.iconOrder=c.layout.iconOrder.filter(key=>key!=='search'&&key!=='aiChat')
     if(!c.guide?.searchMenu){
         const guide=c.guide??={}
@@ -237,7 +243,7 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
             const node=controls.get(key)
             if(node && !used.has(key)){host.append(node);node.hidden=false;used.add(key)}
         }
-        if(slot==='top')host.append(document.getElementById('dock-toggle')!)
+        if(slot==='top')host.append(document.getElementById('dock-settings')!)
     }
     for(const item of c.layout.floating??[]){
         const node=controls.get(item.id)

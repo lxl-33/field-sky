@@ -1,21 +1,18 @@
 #home-dock{
-    position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);height:66px;border-radius:19px;
+    position:absolute;border-radius:19px;
     border:1px solid var(--rim);pointer-events:none;
     background:var(--surface);
     box-shadow:var(--shadow);backdrop-filter:blur(var(--glass-blur))
 }
-main.icon-row .controls{bottom:calc(env(safe-area-inset-bottom) + 88px)}
-main .corner summary.home-action,main button.shortcut.home-action,main #ai-chat.shortcut.home-action{
+main[data-icon-layout=bottom] .controls{bottom:calc(env(safe-area-inset-bottom) + 88px)}
+main .corner summary.home-action,main button.shortcut.home-action{
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
     padding:0;width:44px;height:52px;border-radius:16px;font-size:0;line-height:0;color:#e0e3e8;
 }
 main .home-action svg{display:block;flex:none;width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 main .home-action::after{content:attr(data-caption);font:500 11px/14px system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
-main #ai-chat.home-action svg{fill:currentColor;stroke:none}
-main #ai-chat.home-action::after{letter-spacing:0}
-:lang(en) #ai-chat.home-action::after{font-size:9px}
 main #speed.shortcut::before,main #follow.shortcut::before{display:none}
-main.icon-row .corner summary.home-action,main.icon-row button.shortcut.home-action,main.icon-row #ai-chat.shortcut.home-action{
+main[data-icon-layout]:not([data-icon-layout=free]) .corner summary.home-action,main[data-icon-layout]:not([data-icon-layout=free]) button.shortcut.home-action{
     border:0;box-shadow:none;background:none;backdrop-filter:none
 }
 main .corner[open] summary.home-action{color:var(--accent)}
@@ -23,12 +20,23 @@ main .corner[open] summary.home-action{color:var(--accent)}
 #follow.home-action[aria-pressed=true]::after{content:attr(data-tracking)}
 :lang(en) #follow.home-action[aria-pressed=true]::after{font-size:10px;letter-spacing:0}
 main .home-action:active{opacity:.8}
-main.icon-row .corner[open] summary.home-action::before{
+main:is([data-icon-layout=bottom],[data-icon-layout=top]) .corner[open] summary.home-action::before{
     content:'';display:block;position:absolute;top:-7px;width:23px;height:2px;
     background:var(--accent);mask:none;border-radius:3px;pointer-events:none
 }
 main:has(dialog[open],#object-details:not([hidden])) #home-dock{visibility:hidden}
-main.icon-row #speed::after{content:attr(data-caption) " " attr(data-rate);font-size:11px;letter-spacing:0}
-main.icon-row #speed[data-long]::after{font-size:9px}
-@media(max-width:350px){main.icon-row #speed::after{content:attr(data-caption);font-size:11px}}
+main[data-icon-layout]:not([data-icon-layout=free]) #speed::after{content:attr(data-caption) " " attr(data-rate);font-size:11px;letter-spacing:0}
+main[data-icon-layout]:not([data-icon-layout=free]) #speed[data-long]::after{font-size:9px}
+@media(max-width:350px){main:is([data-icon-layout=bottom],[data-icon-layout=top]) #speed::after{content:attr(data-caption);font-size:11px}}
 #dock-toggle::before{content:"";width:20px;height:20px;background:var(--muted);mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'><rect x='2' y='6' width='20' height='12' rx='4'/><path d='M7 10v4m5-4v4m5-4v4'/></svg>") center/contain no-repeat}
+#dock-mode{margin-inline-start:auto;color:var(--muted);font-size:13px}
+#dock-options:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0 0 8px}
+#dock-options button{min-height:44px;padding:7px 8px;background:var(--tint);border-radius:9px;font-size:14px}
+#dock-options button[aria-pressed]::after{content:none}
+#dock-options button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+main[data-icon-layout=right] .controls{right:max(var(--ui-right),calc(env(safe-area-inset-right) + 82px))}
+main[data-icon-layout=left] .controls{left:max(var(--ui-left),calc(env(safe-area-inset-left) + 82px))}
+main:is([data-icon-layout=left],[data-icon-layout=right]) #speed::after{font-size:9px}
+main[data-icon-layout]:not([data-icon-layout=free]) > #home-dock{z-index:6}
+main[data-icon-layout]:not([data-icon-layout=free]) > :is(.corner,.shortcut){z-index:7}
+main[data-icon-layout]:not([data-icon-layout=free]) > .corner[open]{z-index:8}

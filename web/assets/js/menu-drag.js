@@ -23,7 +23,8 @@ export function configureMenuIcons(menus, settings, draggable, save) {
                 menu.style.setProperty('--icon-offset', icon.bottomOffsetPx + 'px');
             const area = bounds.getBoundingClientRect();
             const { xPercent, yPercent } = icon;
-            if (!dock.row() && typeof xPercent === 'number' && Number.isFinite(xPercent) && typeof yPercent === 'number' && Number.isFinite(yPercent)) {
+            const mode = dock.mode();
+            if (mode === 'free' && typeof xPercent === 'number' && Number.isFinite(xPercent) && typeof yPercent === 'number' && Number.isFinite(yPercent)) {
                 menu.style.left = area.left - bounds.parentElement.getBoundingClientRect().left + clamp(xPercent, 0, 100) / 100 * Math.max(0, area.width - handle.offsetWidth) + 'px';
                 menu.style.top = area.top - bounds.parentElement.getBoundingClientRect().top + clamp(yPercent, 0, 100) / 100 * Math.max(0, area.height - handle.offsetHeight) + 'px';
                 menu.style.bottom = 'auto';
@@ -31,7 +32,22 @@ export function configureMenuIcons(menus, settings, draggable, save) {
             if (!panel)
                 return;
             const rect = handle.getBoundingClientRect();
-            const row = dock.row(), gap = row ? 17 : 8;
+            const gap = mode === 'free' ? 8 : 17;
+            const side = mode === 'left' || mode === 'right';
+            if (side) {
+                const inside = mode === 'left' ? area.right - rect.right : rect.left - area.left;
+                const width = Math.min(340, inside - gap - 12);
+                if (width >= 180) {
+                    const top = clamp(rect.top, area.top + 12, Math.max(area.top + 12, area.bottom - 244));
+                    panel.style.width = width + 'px';
+                    panel.style.left = (mode === 'left' ? rect.width + gap : -width - gap) + 'px';
+                    panel.style.top = top - rect.top + 'px';
+                    panel.style.bottom = 'auto';
+                    panel.style.maxHeight = Math.max(0, area.bottom - top - 12) + 'px';
+                    return;
+                }
+            }
+            const row = mode === 'bottom' || mode === 'top';
             const width = Math.min(row ? Math.max(320, dock.width()) : 340, area.width - 24);
             const left = row ? area.left + (area.width - width) / 2 : clamp(rect.left, area.left + 12, area.right - width - 12);
             panel.style.width = width + 'px';
@@ -62,8 +78,8 @@ export function configureMenuIcons(menus, settings, draggable, save) {
             if (!drag.moved && Math.hypot(dx, dy) < 6)
                 return;
             drag.moved = true;
-            if (dock.row()) {
-                dock.reorder(menu, event.clientX);
+            if (dock.mode() !== 'free') {
+                dock.reorder(menu, event.clientX, event.clientY);
                 return;
             }
             const area = bounds.getBoundingClientRect();
