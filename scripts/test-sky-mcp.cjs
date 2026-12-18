@@ -22,7 +22,7 @@ async function test(){
         child.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
         const tools=(await rpc('tools/list')).result.tools
         assert.ok(tools.some(t=>t.name==='sky_weather'))
-        for(const name of ['sky_position','sky_visible','sky_separation','sky_plan','sky_track','sky_zoom','sky_shift']){
+        for(const name of ['sky_position','sky_visible','sky_separation','sky_plan','sky_read','sky_guides','sky_guide','sky_track','sky_zoom','sky_shift']){
             const tool=tools.find(t=>t.name===name)
             assert.ok(tool,name)
             assert.equal(tool.inputSchema.additionalProperties,false)
@@ -67,6 +67,11 @@ async function test(){
         assert.equal(plan.start,before.time)
         assert.equal(plan.horizon,'crosses')
         assert.equal(plan.sunBelow,12)
+        const belt=await call('sky_guides',{query:'腰带'})
+        assert.equal(belt.matches[0].id,'Ori')
+        assert.equal((await call('sky_read',{id:'Ori'})).guide.ids.length,3)
+        assert.equal((await call('sky_read',{id:'constructor'})).error,'no_entry')
+        assert.equal((await call('sky_guide',{id:'unknown'})).error,'no_guide')
         assert.deepEqual((await call('sky_state')).state,before)
         const picked=sky.stars[0].id
         const centered=(await call('sky_center',{id:picked})).state
@@ -100,6 +105,7 @@ async function test(){
         assert.equal((await call('sky_switch',{feature:'ground',on:false})).ground,false)
         assert.equal((await call('sky_switch',{feature:'__proto__',on:true})).error,'invalid_arguments')
         assert.equal((await call('sky_panel',{panel:'search'})).opened,'search')
+        assert.equal((await call('sky_guide',{id:'Ori'})).opened,'Ori')
         console.log(tools.length+' MCP tools, location, time, display and validation passed')
     }finally{child.stdin.end()}
 }

@@ -26,6 +26,9 @@ export const skyTools = [
     tool('sky_switch', '切换音乐、举机跟随、方位标记、恒星名称、大气、地景、银河和彩色星点。', { feature: choice('music', 'follow', 'directions', 'starNames', 'atmosphere', 'ground', 'milkyWay', 'colorStars'), on: { type: 'boolean' } }),
     tool('sky_terrain', '更换地景为长江暮色或草原木屋。', { terrain: choice('yangtze', 'cabin') }),
     tool('sky_details', '用搜索返回的精确 id 选中天体并展开百科。', { id: { type: 'string' } }),
+    tool('sky_read', '按精确 id 读取本地百科简介、事实、关联目标和辨星提示。只读，不打开面板。', { id: { type: 'string' } }),
+    tool('sky_guides', '按中英文名称查辨星图形，例如腰带三星、冬季大三角。传 * 列出最多 12 个可点亮图形。不改变视角。', { query: { type: 'string' } }),
+    tool('sky_guide', '按 sky_guides 返回的条目 id 展开百科并点亮星群。只在用户要求展示或标记时调用。', { id: { type: 'string' } }),
     tool('sky_panel', '打开应用面板。只有用户要求打开时使用。', { panel: choice('time', 'location', 'weather', 'starVerse', 'search', 'constellations', 'graphics', 'tools') }),
     tool('sky_search', '按中文、英文或 HIP 编号搜索本地星表。', { query: { type: 'string' } }),
     tool('sky_position', '按搜索得到的 id 查星图时刻的方位角（北0东90）、高度角、星座和是否在视野中。地平线上不代表肉眼可见。不会移动星图。', { id: { type: 'string' } }),
@@ -60,7 +63,7 @@ export function skyController(c) {
             return { error: 'invalid_arguments' };
         const feature = { sky_search: 'search', sky_center: 'search', sky_speed: 'speed', sky_live: 'time', sky_night: 'night',
             sky_position: 'search', sky_visible: 'search', sky_separation: 'search', sky_plan: 'search',
-            sky_track: 'target', sky_shift: 'time' }[name];
+            sky_track: 'target', sky_shift: 'time', sky_guides: 'search' }[name];
         if (feature && !c.enabled(feature))
             return { error: 'feature_disabled', feature };
         switch (name) {

@@ -28,6 +28,35 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         if(entry.guide&&entry.guide.ids.length<2)throw Error('Invalid guide '+id)
         if(!copy?.intro||!Array.isArray(copy.sections)||!Array.isArray(copy.facts))throw Error('Invalid entry '+id)
     }
+    const has=(id:string)=>Object.hasOwn(entries,id)
+    function relatedIds(entry:Entry){
+        if(options.showRelated===false)return []
+        const ids:string[]=Array.isArray(entry.related)?entry.related:[entry.related]
+        return ids.filter(has)
+    }
+    function read(id:string){
+        if(!has(id))return null
+        const entry=entries[id],{subtitle,intro,facts}=entry[lang]
+        const guide=options.showGuide!==false&&entry.guide
+        return {id,title:name(id),subtitle,intro,facts:facts.map(pair=>pair.slice()),related:relatedIds(entry),
+            guide:guide?{name:guide[lang],ids:guide.ids.slice(),closed:!!guide.closed}:undefined}
+    }
+    function findGuides(query:string){
+        const normalize=(s:string)=>s.toLowerCase().replace(/[\s'’]/g,'')
+        const term=normalize(query),seen=new Set<string>()
+        const matches:{id:string,zh:string,en:string}[]=[]
+        if(options.showGuide===false||!term)return matches
+        // The same asterism can be reached from several different stars.
+        for(const [id,{guide}] of Object.entries(entries)){
+            if(!guide||term!=='*'&&![guide.zh,guide.en].some(text=>normalize(text).includes(term)))continue
+            const key=guide.ids.slice().sort().join(',')
+            if(seen.has(key))continue
+            seen.add(key)
+            matches.push({id,zh:guide.zh,en:guide.en})
+            if(matches.length===12)break
+        }
+        return matches
+    }
     const sheet=document.createElement('section')
     sheet.id='object-details'
     sheet.hidden=true
@@ -68,6 +97,11 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         redraw()
     }
     guide.onclick=()=>highlight(active?undefined:entries[current].guide)
+    function highlightGuide(id:string){
+        if(id!==current||sheet.hidden||guide.hidden||!has(id)||!entries[id].guide)return false
+        highlight(entries[id].guide)
+        return true
+    }
     const facts=add(overview,'div','','facts')
     const observation=add(overview,'div','','observation')
     const article=add(overview,'article')
@@ -157,8 +191,8 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     }
     handle.onclick=e=>{if(!e.detail)resize((level+1)%3)}
     function show(id:string){
+        if(!has(id)){resize(-1);return}
         const entry=entries[id]
-        if(!entry){resize(-1);return}
         const copy=entry[lang]
         current=id
         lastMonth=-1
@@ -212,9 +246,9 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
             add(article,'h3',heading)
             add(article,'p',text)
         }
-        if(options.showRelated!==false&&entries[entry.related]){
-            const link=add(related,'button',(zh?'继续寻星  ·  ':'Explore  ·  ')+name(entry.related)+'  →')
-            link.onclick=()=>go(entry.related)
+        for(const target of relatedIds(entry)){
+            const link=add(related,'button',(zh?'继续寻星  ·  ':'Explore  ·  ')+name(target)+'  →')
+            link.onclick=()=>go(target)
         }
         sheet.hidden=false
         resize(1)
@@ -247,7 +281,8 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         }
         ctx.restore()
     }
-    return {show,drawGuide,has:(id:string)=>!!entries[id],get current(){return current},
+    return {show,drawGuide,has,get current(){return current},
+        read,findGuides,highlightGuide,
         get inset(){return !sheet.hidden&&level===1?sheet.offsetHeight:0},
         update(d:Direction,located:boolean,ms:number){
             updateJourney(ms)

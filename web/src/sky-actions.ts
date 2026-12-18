@@ -4,6 +4,7 @@ import {skyWeather} from './weather.js'
 import {validSite,type Site} from './sky.js'
 import type {Config} from './config.js'
 import type {Icons} from './preferences.js'
+import type {objectDetails} from './details.js'
 
 const layers={names:['constellationNames','centerNames'],lines:['lines','centerLines'],art:['art','centerArt'],boundaries:['boundaries','centerBoundaries']}
 const node=(id:string)=>document.getElementById(id)!
@@ -37,6 +38,7 @@ type Actions={
     track:(on:boolean)=>void
     theme:(id:string)=>Promise<void>
     details:(id:string)=>boolean
+    reference:Pick<Awaited<ReturnType<typeof objectDetails>>,'read'|'findGuides'|'highlightGuide'>|null
     redraw:()=>void
     save:()=>void
 }
@@ -213,6 +215,17 @@ export function skyActions(c:Actions){
                 if(error)return {error}
                 showGround(true)
                 break
+            }
+            case 'sky_read':case 'sky_guides':case 'sky_guide':{
+                if(!enabled('objectDetails'))return disabled('objectDetails')
+                if(!c.reference)return {error:'catalog_unavailable'}
+                if(name==='sky_read')return c.reference.read(a.id)??{error:'no_entry'}
+                if(config.features.objectDetails.showGuide===false)return disabled('objectDetails.showGuide')
+                if(name==='sky_guides')return {matches:c.reference.findGuides(a.query)}
+                const guide=c.reference.read(a.id)?.guide
+                if(!guide)return {error:'no_guide'}
+                if(!c.details(a.id)||!c.reference.highlightGuide(a.id))return {error:'guide_unavailable'}
+                return {opened:a.id,guide}
             }
             case 'sky_details':
                 if(!enabled('objectDetails'))return disabled('objectDetails')

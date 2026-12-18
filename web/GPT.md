@@ -114,6 +114,7 @@ enabled = true
 | 查询目标 | `sky_position` 按 `id` 查目标的星座、方位角、高度角、是否在地平线上和画面内。`sky_separation` 传 `id` 和 `otherId`，返回两者在天球上的角距（度）。星座以名称锚点代表。 |
 | 找亮星 | `sky_visible` 的 `scope` 取 `view`（画面内，遵守星图当前星等筛选）或 `sky`（全天），`limit` 填 1–20。只取地平线以上，按视星等从亮到暗列出恒星，另列日月行星。 |
 | 规划观测 | `sky_plan` 按 `id` 估算从星图时刻开始 24 小时内的升落、最高点和夜间窗口。每个窗口有自己的最高点。时间戳使用 UTC，`timezone` 是设备时区。 |
+| 读百科与辨星 | `sky_read` 传条目 `id`，读取当前语言的简介、事实、关联条目和辨星图形，未收录时返回 `no_entry`。`sky_guides` 按中英文名称搜索图形，`query` 填 `*` 最多列出 12 个。只有 `sky_guide` 会按返回的 `id` 展开百科、居中并点亮星群。 |
 | 跟踪与缩放 | `sky_track` 的 `on` 设置是否持续跟踪已选天体。尚未选择时先用 `sky_center`。开启时退出举机跟随，关闭时保留选中目标。`sky_zoom` 的 `fov` 直接指定视场角，越小越放大，保留跟踪和朝向。 |
 | 相对调时 | `sky_shift` 的 `minutes` 填整数，正值快进，负值后退。保留暂停或当前倍速，越过配置的年份范围时返回 `time_out_of_range`。 |
 | 改观测地 | sky_cities 列出离线城市。sky_city 按城市设置，sky_coordinates 按用户给定经纬度设置，sky_gps 请求手机系统定位。无法定位时保留原值。 |
@@ -140,9 +141,12 @@ sky_state 的 display 可查询当前外观。恢复默认面板样式可要求�
 
 `sky_plan` 以 5 分钟为间隔采样，再细化升落和极值。仅当目标高于几何地平线、太阳低于地平线的角度超过 `features.skyTools.sunBelow`（默认 12°）时才列入 `windows`。窗口可能为空或跨日。结果未计入天气、地形、光污染或大气折射，不能保证肉眼可见。
 
-要在星图上演示，按需调用以下操作。
+要在星图上演示，按需调用以下操作。查看百科或检索图形不会自动点亮。
 
 ```jsonl
+["sky_read",{"id":"Ori"}]
+["sky_guides",{"query":"腰带三星"}]
+["sky_guide",{"id":"Ori"}]
 ["sky_center",{"id":"HIP 113368"}]
 ["sky_track",{"on":true}]
 ["sky_zoom",{"fov":25}]

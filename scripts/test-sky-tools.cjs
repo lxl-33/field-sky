@@ -6,6 +6,7 @@ async function test(){
         const errors=[]
         page.on('pageerror',e=>errors.push(e))
         const run=await connect(page)
+        const config=require('node:fs').readFileSync('web/assets/fieldsky.config.toml','utf8')
         const reverse=(await run('sky_speed',{rate:-1101})).state
         assert.equal(reverse.rate,-1101)
         await page.waitForFunction(t=>Date.parse(window.fieldSkyTool('sky_state',{}).state.time)<t,Date.parse(reverse.time))
@@ -83,7 +84,43 @@ async function test(){
             assert.equal(await send('居中月球',run),'已居中月球')
             assert.equal((await run('sky_state',{})).state.selected,'Moon')
         }finally{server.close()}
-        const config=require('node:fs').readFileSync('web/assets/fieldsky.config.toml','utf8')
+        const id='HIP 113368'
+        await run('sky_speed',{rate:0})
+        await run('sky_center',{id})
+        await run('sky_track',{on:true})
+        await run('sky_shift',{minutes:60})
+        const shifted=await run('sky_position',{id})
+        await page.waitForFunction(p=>{
+            const {state}=window.fieldSkyTool('sky_state',{})
+            return state.trackingTarget&&Math.abs(state.altitude-p.altitude)<.01&&Math.abs(state.azimuth-p.azimuth)<.01
+        },shifted)
+        await run('sky_track',{on:false})
+        assert.equal((await run('sky_guide',{id:'Ori'})).guide.ids.length,3)
+        assert.equal(await page.locator('#object-details .guide-toggle').getAttribute('aria-pressed'),'true')
+        let fixture=config.replace('[features.skyTools]\nenabled = true\nsunBelow = 12','[features.skyTools]\nenabled = true\nsunBelow = 6')
+            .replace('showGuide = true','showGuide = false')
+            .replace('[features.target]\nenabled = true','[features.target]\nenabled = false')
+            .replace('[features.time]\nenabled = true','[features.time]\nenabled = false')
+        await page.route('**/fieldsky.config.toml',route=>route.fulfill({body:fixture}))
+        const reload=async()=>{
+            await page.reload()
+            await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+        }
+        await reload()
+        await run('sky_city',{city:'成都'})
+        await run('sky_speed',{rate:0})
+        assert.equal((await run('sky_plan',{id})).sunBelow,6)
+        assert.equal((await run('sky_read',{id:'Ori'})).guide,undefined)
+        for(const [name,args] of [['sky_guide',{id:'Ori'}],['sky_guides',{query:'*'}],['sky_track',{on:true}],['sky_shift',{minutes:1}]]){
+            assert.equal((await run(name,args)).error,'feature_disabled',name)
+        }
+        fixture=config.replace('[features.search]\nenabled = true','[features.search]\nenabled = false')
+            .replace('[features.objectDetails]\nenabled = true','[features.objectDetails]\nenabled = false')
+        await reload()
+        for(const [name,args] of [['sky_position',{id}],['sky_plan',{id}],['sky_visible',{scope:'sky',limit:1}],
+            ['sky_separation',{id,otherId:'Moon'}],['sky_read',{id:'Ori'}],['sky_guide',{id:'Ori'}]]){
+            assert.equal((await run(name,args)).error,'feature_disabled',name)
+        }
         await page.route('**/fieldsky.config.toml',route=>route.fulfill({
             body:config.replace('[features.skyTools]\nenabled = true','[features.skyTools]\nenabled = false')
         }))

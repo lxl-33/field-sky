@@ -884,7 +884,7 @@ async function start() {
             artIds=new Set([...plates.ids,...figures.map(f=>f.id)])
             dirty=true
         },
-        redraw:()=>{dirty=true},time:ms=>clock.setOffset((ms-Date.now())/60000),now:clock.now,
+        redraw:()=>{dirty=true},time:ms=>clock.setOffset((ms-Date.now())/60000),now:clock.now,reference:details,
         details:id=>{
             const target=targets.get(id)
             if(!target||!details?.has(id))return false
