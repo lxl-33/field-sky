@@ -1,6 +1,7 @@
 import { setupChat } from './chat.js';
 import { sitePicker } from './site-picker.js';
 import { skyActions } from './sky-actions.js';
+import { traditionalNames } from './star-names.js';
 import { starFade, zoomLimit, zoomStars } from './zoom-stars.js';
 import { skyController } from './sky-tools.js';
 import { objectDetails } from './details.js';
@@ -538,7 +539,8 @@ async function start() {
     });
     // Every constellation has a position, even when it has no encyclopedia entry.
     const patterns = regions.labels.map(({ id, point, cn, en }) => [id, point[0], point[1], 0, cn, en]);
-    const targets = new Map([...patterns, ...objects].map(s => [s[0], s]));
+    const namedFaint = await traditionalNames(catalog.stars, config.features.starNames?.catalog ?? 'sky/chinese.json');
+    const targets = new Map([...patterns, ...objects, ...(faint ? namedFaint : [])].map(s => [s[0], s]));
     const detailOptions = config.features.objectDetails;
     const details = enabled('objectDetails') && detailOptions.catalog
         ? await objectDetails(detailOptions, locale.tag.startsWith('zh'), id => title(targets.get(id)), id => {

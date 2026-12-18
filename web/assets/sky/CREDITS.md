@@ -30,3 +30,9 @@ node scripts/test-milky-way.mjs
 运行 `python3 scripts/zoom-stars.py /path/to/stellarium/stars/hip_gaia3` 重建。脚本核对两份原表的校验值。FSZ2 后按赤纬、赤经排列 648 个 10° 分区，每区先写小端 uint16 星数，再按星等从亮到暗写两项 uint16 区内坐标、一项 uint8 星等偏移和一项 uint8 色指数。坐标单位为 10° / 65535，星等单位为 3 / 255。色码 0–254 线性对应 B−V 的 −0.5 到 3.5，255 表示未知或超出显示区间。旧版 FSZ1 不含色码，按白色绘制。
 
 亮星使用同一套 [Star1 记录格式](https://github.com/Stellarium/stellarium/blob/master/src/core/modules/Star.hpp) 的 stars_0_0v0_21.cat。运行 `python3 scripts/catalog.py /path/to/stellarium` 时，第七列保留 B−V（单位为星等），超出上述区间记作 null。色彩是屏幕近似值，缩放和亮度会影响饱和度。
+
+## 传统星名
+
+`chinese.json` 改编自 [Stellarium 中国星官](https://github.com/Stellarium/stellarium/tree/master/skycultures/chinese) 的 common_names，原作者 Karrie Berglund、孙树伟（Sun Shuwei）等，主要据伊世同《中西对照恒星图表》。原数据和本派生文件均按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。仅选取本星表覆盖的中文名，按 HIP 最亮分量或明确指定的 Gaia DR3 编号匹配，去重并附暗星定位信息。应用优先保留原有惯用名。
+
+运行 `python3 scripts/star-names.py /path/to/stellarium/stars/hip_gaia3 /path/to/stellarium/skycultures/chinese/index.json` 重建。暗星行末尾的序号由与 faint.bin 相同的分区和排序生成。

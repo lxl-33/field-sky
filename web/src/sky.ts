@@ -1,4 +1,4 @@
-export type Star = [id:string, ra:number, dec:number, magnitude:number, chinese:string, english:string, bv?:number|null]
+export type Star = [id:string, ra:number, dec:number, magnitude:number, chinese:string, english:string, bv?:number|null, aliases?:string[], faintIndex?:number]
 export type Catalog = {stars:Star[], lines:[number,number][], groups:Record<string,[start:number,count:number]>}
 export type Site = {lat:number, lon:number}
 export type Direction = {az:number, alt:number}
@@ -14,7 +14,7 @@ export function search(stars:Iterable<Star>, query:string) {
     if (!q) return []
     const exact:Star[]=[], partial:Star[]=[]
     for (const star of stars) {
-        const names=[star[0],star[4],star[5]].map(normalize)
+        const names=[star[0],star[4],star[5],...star[7]??[]].map(normalize)
         if (names.includes(q)) exact.push(star)
         else if (partial.length<12 && names.some(n=>n.includes(q))) partial.push(star)
     }

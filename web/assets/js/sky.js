@@ -11,7 +11,7 @@ export function search(stars, query) {
         return [];
     const exact = [], partial = [];
     for (const star of stars) {
-        const names = [star[0], star[4], star[5]].map(normalize);
+        const names = [star[0], star[4], star[5], ...star[7] ?? []].map(normalize);
         if (names.includes(q))
             exact.push(star);
         else if (partial.length < 12 && names.some(n => n.includes(q)))
