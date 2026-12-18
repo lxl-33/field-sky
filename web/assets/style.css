@@ -392,3 +392,9 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
 #verse-reader h3{margin:22px 0 5px;color:var(--accent);font-size:14px}
 #verse-reader p{font-size:15px;margin:0}
 #verse-reader small{color:var(--muted)}
+
+#star-count{
+    position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 18px);transform:translateX(-50%);
+    max-width:90%;white-space:nowrap;pointer-events:none;font-size:13px;font-variant-numeric:tabular-nums;
+    color:#dbebf7;background:#09111dd9;border:1px solid var(--rim);border-radius:20px;padding:6px 14px
+}

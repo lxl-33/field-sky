@@ -236,9 +236,12 @@ async function start() {
         dirty = true;
     }
     let motion;
-    let zoomTarget, zoomTime = 0;
+    const lens = starLens();
+    let zoomTarget, zoomTime = 0, holdField = false;
     function stopMotion() {
         zoomTarget = undefined;
+        holdField = false;
+        lens.reset();
         motion = undefined;
         if (aimingAtTarget) {
             aimingAtTarget = false;
@@ -249,6 +252,8 @@ async function start() {
     }
     function centerOn(star, tracking = false) {
         zoomTarget = undefined;
+        holdField = false;
+        lens.reset();
         if (following)
             track(false);
         aimingAtTarget = true;
@@ -555,9 +560,12 @@ async function start() {
             const id = regions.at(frameAt(s[1], s[2]), frameAt);
             return regions.labels.find(l => l.id === id)?.name ?? '';
         }, () => hasSite ? site : null, locale.tag.startsWith('zh'), detailOptions.parameters ?? 'sky/physics.bin') : undefined;
-    const lens = starLens();
     const model = config.features.starModel;
-    const lensEnabled = enabled('starModel');
+    const lensEnabled = enabled('zoom') && enabled('starModel') && (model.maxDiameter ?? .42) > 0;
+    const counter = document.createElement('output');
+    counter.id = 'star-count';
+    counter.hidden = true;
+    document.querySelector('main').append(counter);
     const details = enabled('objectDetails') && (detailOptions.catalog || cards)
         ? await objectDetails(detailOptions, locale.tag.startsWith('zh'), id => title(targets.get(id)), id => {
             if (details?.current === id)
@@ -634,6 +642,12 @@ async function start() {
     const pinchGain = setting(config.features.zoom?.pinchGain, .5, .1, 1);
     const wheelGain = setting(config.features.zoom?.wheelGain, .0008, .0001, .003);
     function zoomSky(factor) {
+        holdField = lensEnabled;
+        if (lens.adjust(factor, performance.now())) {
+            zoomTarget = undefined;
+            dirty = true;
+            return;
+        }
         const target = clamp((zoomTarget ?? fov) * factor, config.view.minFov, config.view.maxFov);
         if (zoomTarget === undefined)
             zoomTime = performance.now();
@@ -889,6 +903,15 @@ async function start() {
             const ms = clock.now(), frame = localFrame(site, ms);
             clock.refresh(false, ms);
             picker.update();
+            // At 300× time a narrow field can cross the phone in less than
+            // the confirmation delay. Keep its J2000 centre while zooming
+            // without choosing a star. Dragging or changing views releases it.
+            if (holdField && fov <= 2 && !motion && !trackingTarget && !following) {
+                const dot = (axis) => Math.cos((view.az - axis.az) * rad) * Math.cos(view.alt * rad) * Math.cos(axis.alt * rad)
+                    + Math.sin(view.alt * rad) * Math.sin(axis.alt * rad);
+                const x = dot(frameAt(0, 0)), y = dot(frameAt(90, 0)), z = dot(frameAt(0, 90));
+                view = frame(Math.atan2(y, x) / rad, Math.atan2(z, Math.hypot(x, y)) / rad);
+            }
             frameAt = frame;
             engine?.time(site, ms);
             directions.clear();
@@ -1111,13 +1134,15 @@ async function start() {
         const visibility = starVisibility(daylight, skyLight, colorful);
         faintSelectable = !!(cards && details && depth > 6);
         opaqueGround = !!drawGround && groundOpacity === 1;
-        const enlarge = lens.begin(w, h, fov, config.view.minFov, model?.startFov ?? 8, lensEnabled ? model.maxDiameter ?? .42 : 0);
-        const near = enlarge ? (s, x, y) => {
-            if (Math.abs(x - w / 2) < w * .065 && Math.abs(y - h / 2) < h * .065 && (!opaqueGround || directionFor(s).alt >= 0))
-                lens.add(s, x, y);
+        const inspect = lensEnabled && fov < (model.startFov ?? 8) && !motion && !following;
+        lens.begin(w, h, model?.maxDiameter ?? .42);
+        const countStar = inspect ? (s, x, y, margin = 1) => {
+            if (!opaqueGround || directionFor(s).alt >= 0)
+                lens.add(s, x, y, margin);
         } : undefined;
         if (depth > 6)
-            faint?.(pen, projectStar, w, h, fov, equidistant, depth, visibility, contrast, gain, colourGain, faintSelectable, near, lens.gain);
+            faint?.(pen, projectStar, w, h, fov, equidistant, depth, visibility, contrast, gain, colourGain, faintSelectable, countStar);
+        const complete = inspect && (depth <= 6 || !!faint?.ready());
         const showNames = actions.visible('starNames');
         for (const { star: s, style: baseStyle } of onScreen) {
             const p = points.get(s[0]);
@@ -1160,12 +1185,12 @@ async function start() {
                 pen.globalAlpha = opacity * core;
                 pen.fillStyle = style ? 'rgb(' + rgb + ')' : colorful ? '#ffe1a6' : '#cabd9e';
                 pen.beginPath();
-                pen.arc(p.x, p.y, style ? style.radius * (1 + lens.gain) + .32 * gain : Math.max(.65, 2.7 - s[3] * .33), 0, 2 * Math.PI);
+                pen.arc(p.x, p.y, style ? style.radius + .32 * gain : Math.max(.65, 2.7 - s[3] * .33), 0, 2 * Math.PI);
                 pen.fill();
                 pen.globalAlpha = opacity;
             }
-            if (baseStyle && near && pen.globalAlpha > 0)
-                near(s, p.x, p.y);
+            if (baseStyle && countStar && pen.globalAlpha > 0)
+                countStar(s, p.x, p.y, baseStyle.radius + .32 * gain);
             if (showNames && (s[4] || s[5]) && s[3] < 1.5) {
                 pen.fillStyle = colorful && daylight > .25 ? '#e2efff' : '#82969b';
                 pen.font = '12px sans-serif';
@@ -1199,8 +1224,25 @@ async function start() {
         for (const [id, box] of regions.boxes)
             if (details?.has(id) && (!drawGround || groundOpacity < 1 || directionFor(targets.get(id)).alt >= 0))
                 hits.set(id, [box]);
-        if (enlarge)
+        lens.finish(now, complete, reducedMotion.matches);
+        if (lens.single) {
+            // Stop narrowing the chart as soon as isolation is possible.
+            // A reverse gesture must always be able to reopen the field.
+            if (zoomTarget !== undefined && zoomTarget < fov)
+                zoomTarget = undefined;
             lens.draw(pen, colourGain);
+            if (lens.animating(now))
+                dirty = true;
+        }
+        const showCount = inspect && fov <= 2 && !details?.current;
+        if (counter.hidden === showCount)
+            counter.hidden = !showCount;
+        if (showCount) {
+            const zh = locale.tag.startsWith('zh');
+            const text = complete ? lens.status(zh, now) : (zh ? '星表未就绪' : 'Star data unavailable');
+            if (counter.textContent !== text)
+                counter.textContent = text;
+        }
         if (layers.active())
             dirty = true;
         if (environment && groundOpacity > 0) {
@@ -1286,6 +1328,8 @@ async function start() {
                 }),
                 stopTracking: stopMotion,
                 zoom: zoom => {
+                    holdField = false;
+                    lens.reset();
                     zoomTarget = undefined;
                     if (motion && 'toFov' in motion)
                         motion.toFov = undefined;
@@ -1305,6 +1349,8 @@ async function start() {
                     dirty = true;
                 },
                 view: (az, alt, zoom) => {
+                    holdField = false;
+                    lens.reset();
                     zoomTarget = undefined;
                     track(false);
                     details?.show('');

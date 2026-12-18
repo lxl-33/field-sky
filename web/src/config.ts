@@ -25,15 +25,16 @@ export async function loadConfig():Promise<Config>{
     const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
     if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
-    // Upgrade the former deep-zoom defaults without overwriting a custom stop.
-    if(!c.guide?.boundedZoom){
-        if(c.view.minFov===.25||(!c.guide?.deepZoom&&c.view.minFov===8))c.view.minFov=4
+    // Only replace zoom stops shipped by earlier builds.
+    if(!c.guide?.singleStar){
         const guide=c.guide??={}
+        if(c.view.minFov===4||(!guide.boundedZoom&&(c.view.minFov===.25||(!guide.deepZoom&&c.view.minFov===8))))c.view.minFov=.001
         delete guide.deepZoom
         delete guide.starModel
-        guide.boundedZoom='双指和滚轮直接缩放，默认视场 64 度，view.minFov 为 4 度（16 倍上限）。features.zoom 的 pinchGain 控制双指增益，默认 0.5，即间距翻倍时放大约 1.41 倍。wheelGain 默认 0.0008。features.starModel.startFov 为星点开始变大的视场角，默认小于 8 度才放大中央的星点。maxDiameter 为最大直径占屏幕短边比例，默认 0.42。颜色按 B−V 近似，圆面大小仅用于辨星。'
         const old=c.features.starModel
         if(!old||'fitFov' in old)c.features.starModel={enabled:old?.enabled??true,startFov:8,maxDiameter:.42}
+        guide.boundedZoom='双指和滚轮直接缩放。features.zoom.pinchGain 默认 0.5，指距翻倍时画面放大约 1.41 倍。wheelGain 默认 0.0008，限制单次滚轮幅度。圆面按 B−V 近似着色，大小只用于辨星。'
+        guide.singleStar='星图视场小于 features.starModel.startFov 后按整屏实际绘制的恒星计数，包含边缘星点。暗星表未就绪或同时看到多颗时不放大星点。只剩同一颗 180 毫秒后，继续放大才增大该星，直径上限为屏幕短边的 maxDiameter（默认 0.42）。缩小、移开或出现第二颗时恢复。视场不大于 2 度时显示计数并在手动缩放时保持天区，拖动可解除。view.minFov 是分开紧密星对的视场下限。'
     }
     if(c.features.starModel){
         const start=c.features.starModel.startFov??=8

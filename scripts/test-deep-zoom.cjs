@@ -14,7 +14,7 @@ async function test(){
         await page.reload()
         const run=await connect(page)
         const state=async()=>(await run('sky_state',{})).state
-        assert.equal((await state()).minFov,4)
+        assert.equal((await state()).minFov,.001)
         await run('sky_city',{city:'成都'})
         await run('sky_speed',{rate:0})
         await run('sky_time',{localTime:'2026-12-19T00:15'})
@@ -40,9 +40,7 @@ async function test(){
             assert.ok(await page.locator('#object-details').isHidden())
             if([2,4,6,7,8].includes(i))await page.screenshot({path:'build/zoom-level-'+i+'.png'})
         }
-        await pinch(1)
-        await settle(4)
-        assert.equal((await run('sky_zoom',{fov:3.99})).error,'invalid_fov')
+        assert.equal((await run('sky_zoom',{fov:.0009})).error,'invalid_fov')
         await pinch(-1)
         await settle(4*Math.sqrt(2))
         await page.mouse.move(195,400)
@@ -55,15 +53,15 @@ async function test(){
         await page.mouse.move(80,400,{steps:4})
         await page.mouse.up()
         assert.ok(Math.abs((await state()).azimuth-before.azimuth)>1)
-        for(const [legacy,limit,expected] of [[true,.25,4],[true,8,4],[true,3,3],[false,8,8]]){
-            fixture=config.replace('minFov = 4','minFov = '+limit)
-            if(legacy)fixture=fixture.replace(/^boundedZoom = .*$/m,'')
+        for(const [legacy,limit,expected] of [[true,.25,.001],[true,8,.001],[true,4,.001],[true,3,3],[false,8,8]]){
+            fixture=config.replace('minFov = 0.001','minFov = '+limit)
+            if(legacy)fixture=fixture.replace(/^(boundedZoom|singleStar) = .*$/gm,'')
             await page.reload()
             await connect(page)
             assert.equal((await state()).minFov,expected)
         }
         assert.deepEqual(errors,[])
-        console.log('No selection: 1.41× per pinch, 16× ceiling, reverse pinch, wheel limit, pan and upgrades passed')
+        console.log('No selection: 1.41× per pinch, sky limit, reverse pinch, wheel limit, pan and upgrades passed')
     }finally{await close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
