@@ -37,6 +37,8 @@ export async function loadConfig() {
         if (!c.layout.top.includes('music'))
             c.layout.top.push('music');
     }
+    if (c.features.music && c.features.music.catalog === undefined)
+        c.features.music.catalog = 'music/tracks.json';
     if (!c.features.weather && c.layout.top.includes('search') && !c.layout.top.includes('weather')) {
         c.features.weather = { enabled: true, maxCloud: 40, maxRain: 20, sunBelow: 12 };
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
@@ -103,7 +105,7 @@ export function rangeInput(input, r, saved) {
 }
 export function applyLayout(c, activate) {
     var _a, _b, _c, _d;
-    const ids = { aiChat: 'ai-chat', speed: 'speed', search: 'search', weather: 'weather', starVerse: 'verse-control', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night', music: 'music',
+    const ids = { aiChat: 'ai-chat', speed: 'speed', search: 'search', weather: 'weather', starVerse: 'verse-control', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night', music: 'music-control',
         constellations: 'constellations', terrain: 'terrain-control', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
     if (!c.features.constellations && [...c.layout.top, ...c.layout.bottom, ...c.layout.readout, ...(c.layout.floating ?? []).map(item => item.id)].some(id => id === 'lines' || id === 'art')) {
         c.features.constellations = { enabled: true };

@@ -3,7 +3,7 @@ import { sitePicker } from './site-picker.js';
 import { skyActions } from './sky-actions.js';
 import { skyController } from './sky-tools.js';
 import { objectDetails } from './details.js';
-import { musicControl } from './music.js';
+import { musicPicker } from './music.js';
 import { galaxyLayer } from "./galaxy.js";
 import { starVerse } from './star-verse.js';
 import { weatherTool } from './weather.js';
@@ -304,8 +304,11 @@ async function start() {
         window.FieldSky?.setNightMode?.(on);
         dirty = true;
     }
-    if (enabled('music'))
-        musicControl(el('music'), config.features.music, () => report(msg.musicError));
+    if (enabled('music')) {
+        const dialog = el('music-picker');
+        bindEditor('music-choose', dialog, 'music-title');
+        void musicPicker(config.features.music, locale.tag.startsWith('zh'), msg.musicError, report);
+    }
     night(initial('night'));
     el('night').onclick = () => night(!document.body.classList.contains('night'));
     applyLayout(config, p => {
@@ -608,7 +611,7 @@ async function start() {
             selected: selected?.[0] ?? '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const signature = JSON.stringify([snapshot, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconRow, config.layout.iconOrder, ground?.terrain, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
+        const signature = JSON.stringify([snapshot, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconRow, config.layout.iconOrder, ground?.terrain, config.features.music?.file, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
         if (signature === lastSnapshot)
             return;
         if (config.rememberPreferences)

@@ -1,0 +1,22 @@
+[
+  {
+    "file": "music/cygnus.mp3", "zh": "从天鹅座出发", "en": "Leaving Cygnus",
+    "styleZh": "星空序曲", "styleEn": "Overture", "duration": "1:30"
+  },
+  {
+    "file": "music/moonriver.mp3", "zh": "月渡长河", "en": "Moon over the River",
+    "styleZh": "琴箫小品", "styleEn": "Guqin & flute", "duration": "1:30"
+  },
+  {
+    "file": "music/crux.mp3", "zh": "南十字咖啡馆", "en": "Southern Cross Café",
+    "styleZh": "巴萨诺瓦", "styleEn": "Bossa nova", "duration": "1:30"
+  },
+  {
+    "file": "music/radio.mp3", "zh": "荒原上的电台", "en": "Wilderness Radio",
+    "styleZh": "氛围后摇", "styleEn": "Ambient post-rock", "duration": "1:30"
+  },
+  {
+    "file": "music/aurora.mp3", "zh": "极光的背面", "en": "The Far Side of the Aurora",
+    "styleZh": "氛围电子", "styleEn": "Ambient electronic", "duration": "1:36"
+  }
+]

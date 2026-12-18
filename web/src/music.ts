@@ -1,23 +1,96 @@
-export function musicControl(button:HTMLElement,options:{file?:string,volume?:number},failed:()=>void){
+type MusicOptions={file?:string,volume?:number,catalog?:string}
+type Track={file:string,zh:string,en:string,styleZh?:string,styleEn?:string,duration?:string}
+
+export function musicControl(button:HTMLElement,options:MusicOptions,failed:()=>void,changed?:(on:boolean)=>void){
     const audio=new Audio()
     audio.loop=true
     audio.volume=Number.isFinite(options.volume)?Math.max(0,Math.min(1,options.volume!)):0.25
     let enabled=false, revision=0
+    let loaded:string|undefined
+    function sync(){
+        button.setAttribute('aria-pressed',String(enabled))
+        changed?.(enabled)
+    }
     async function update(){
         const request=++revision
-        button.setAttribute('aria-pressed',String(enabled))
+        sync()
         if(!enabled||document.hidden){audio.pause();return}
         try{
             if(!options.file)throw Error('music.file')
-            if(!audio.src||audio.error)audio.src=options.file
+            if(loaded!==options.file||audio.error){
+                audio.src=options.file
+                loaded=options.file
+            }
             await audio.play()
         }catch{
             if(request!==revision)return
             enabled=false
-            button.setAttribute('aria-pressed','false')
+            sync()
             failed()
         }
     }
     button.onclick=()=>{enabled=!enabled;void update()}
     document.addEventListener('visibilitychange',update)
+    return (file:string)=>{
+        enabled=file!==options.file||!enabled
+        options.file=file
+        void update()
+    }
+}
+
+async function tracks(options:MusicOptions){
+    const entries=new Map<string,Track>()
+    if(options.catalog)try{
+        const response=await fetch(options.catalog)
+        if(!response.ok)throw Error(options.catalog)
+        const rows=await response.json()
+        if(!Array.isArray(rows))throw Error(options.catalog)
+        for(const row of rows){
+            if(typeof row?.file==='string'&&row.file.trim()&&typeof row.zh==='string'&&typeof row.en==='string')
+                entries.set(row.file,row)
+        }
+    }catch(error){console.warn('Music catalog unavailable',error)}
+    // Keep a custom file selectable even after switching to a bundled track.
+    if(options.file&&!entries.has(options.file)){
+        const name=options.file.split('/').pop()||options.file
+        entries.set(options.file,{file:options.file,zh:name,en:name})
+    }
+    return entries
+}
+
+export async function musicPicker(options:MusicOptions,zh:boolean,errorText:string,report:(text:string)=>void){
+    const button=document.getElementById('music')!
+    const list=document.getElementById('music-list')!
+    const summary=document.getElementById('music-name')!
+    const error=document.getElementById('music-error')!
+    const dialog=document.getElementById('music-picker') as HTMLDialogElement
+    function sync(on:boolean){
+        if(on)error.textContent=''
+        for(const row of Array.from(list.querySelectorAll('button'))){
+            const current=row.dataset.file===options.file
+            row.setAttribute('aria-current',String(current))
+            row.setAttribute('aria-pressed',String(current&&on))
+            if(current)summary.textContent=row.querySelector('span')!.textContent
+        }
+    }
+    const select=musicControl(button,options,()=>{
+        if(dialog.open)error.textContent=errorText
+        else report(errorText)
+    },sync)
+    const entries=await tracks(options)
+    if(!entries.size)error.textContent=errorText
+    for(const track of entries.values()){
+        const row=document.createElement('button')
+        row.dataset.file=track.file
+        const title=document.createElement('span')
+        title.textContent=zh?track.zh:track.en
+        const style=document.createElement('small')
+        style.textContent=(zh?track.styleZh:track.styleEn)??''
+        const duration=document.createElement('small')
+        duration.textContent=track.duration??''
+        row.append(title,style,duration)
+        row.onclick=()=>select(track.file)
+        list.append(row)
+    }
+    sync(button.getAttribute('aria-pressed')==='true')
 }
