@@ -894,6 +894,9 @@ async function start() {
     })
     if(enabled('skyTools'))Object.assign(window,{fieldSkyTool:skyController({
         enabled,targets,night,extra:actions.extra,speed:clock.setRate,live:clock.live,
+        scene:()=>({site:hasSite?site:null,ms:clock.now(),view,fov,width:sky.clientWidth,height:sky.clientHeight,
+            equidistant,stars:catalog.stars,planets,regions,visible,firstYear:config.time.firstYear,lastYear:config.time.lastYear,
+            sunBelow:config.features.skyTools.sunBelow??config.features.weather?.sunBelow??12}),
         state:()=>({
             azimuth:view.az,altitude:view.alt,fov,minFov:config.view.minFov,maxFov:config.view.maxFov,
             selected:selected?.[0]??null,following,trackingTarget,night:document.body.classList.contains('night'),

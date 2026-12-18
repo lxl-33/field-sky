@@ -1,5 +1,6 @@
 import { search } from './sky.js';
 import { minRate, maxRate } from './clock.js';
+import { observe } from './sky-observations.js';
 function tool(name, description, properties = {}) {
     return { type: 'function', name, description, strict: true, parameters: {
             type: 'object', properties, required: Object.keys(properties), additionalProperties: false
@@ -26,6 +27,10 @@ export const skyTools = [
     tool('sky_details', '用搜索返回的精确 id 选中天体并展开百科。', { id: { type: 'string' } }),
     tool('sky_panel', '打开应用面板。只有用户要求打开时使用。', { panel: choice('time', 'location', 'weather', 'starVerse', 'search', 'constellations', 'graphics', 'tools') }),
     tool('sky_search', '按中文、英文或 HIP 编号搜索本地星表。', { query: { type: 'string' } }),
+    tool('sky_position', '按搜索得到的 id 查星图时刻的方位角（北0东90）、高度角、星座和是否在视野中。地平线上不代表肉眼可见。不会移动星图。', { id: { type: 'string' } }),
+    tool('sky_visible', '列出地平线上的最亮恒星，按视星等排序，日月行星单列。view 限当前画面及星等筛选，sky 查全天。未考虑天气或天光遮蔽。', { scope: choice('view', 'sky'), limit: { type: 'integer', minimum: 1, maximum: 20 } }),
+    tool('sky_separation', '测量星图时刻两个目标的球面角距（度），用搜索结果 id。星座取名称锚点。', { id: { type: 'string' }, otherId: { type: 'string' } }),
+    tool('sky_plan', '从星图时刻往后 24 小时，离线估算目标升落、最高点及夜间地平线上时段。时间为 UTC，timezone 是设备时区。未计天气、地形和折射。', { id: { type: 'string' } }),
     tool('sky_center', '居中搜索结果，必须使用返回的准确 id。会退出跟随。', { id: { type: 'string' } }),
     tool('sky_view', '设置方位角（北0东90）、高度角和视场角，单位为度。先读取状态以保留未指定的值。', {
         azimuth: { type: 'number', minimum: 0, maximum: 360 }, altitude: { type: 'number', minimum: -90, maximum: 90 }, fov: { type: 'number' }
@@ -50,12 +55,18 @@ export function skyController(c) {
         if (!args || typeof args !== 'object' || Array.isArray(args) || Object.keys(args).length !== schema.required.length ||
             !schema.required.every(k => Object.hasOwn(args, k) && valid(schema.properties[k], args[k])))
             return { error: 'invalid_arguments' };
-        const feature = { sky_search: 'search', sky_center: 'search', sky_speed: 'speed', sky_live: 'time', sky_night: 'night' }[name];
+        const feature = { sky_search: 'search', sky_center: 'search', sky_speed: 'speed', sky_live: 'time', sky_night: 'night',
+            sky_position: 'search', sky_visible: 'search', sky_separation: 'search', sky_plan: 'search' }[name];
         if (feature && !c.enabled(feature))
             return { error: 'feature_disabled', feature };
         switch (name) {
             case 'sky_search':
                 return { matches: search([...c.targets.values()], args.query).map(([id, , , , zh, en]) => ({ id, zh, en })) };
+            case 'sky_position':
+            case 'sky_visible':
+            case 'sky_separation':
+            case 'sky_plan':
+                return observe(name, args, c.targets, c.scene());
             case 'sky_center': {
                 const star = c.targets.get(args.id);
                 if (!star)

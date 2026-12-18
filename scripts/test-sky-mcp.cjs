@@ -13,13 +13,24 @@ async function test(){
     }
     async function call(name,args={}){
         const {result}=await rpc('tools/call',{name,arguments:args})
-        return JSON.parse(result.content[0].text)
+        const data=JSON.parse(result.content[0].text)
+        assert.equal(result.isError,!!data.error,name)
+        return data
     }
     try{
         assert.ok((await rpc('initialize',{protocolVersion:'2025-11-25'})).result.capabilities.tools)
         child.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
         const tools=(await rpc('tools/list')).result.tools
         assert.ok(tools.some(t=>t.name==='sky_weather'))
+        for(const name of ['sky_position','sky_visible','sky_separation','sky_plan']){
+            const tool=tools.find(t=>t.name===name)
+            assert.ok(tool,name)
+            assert.equal(tool.inputSchema.additionalProperties,false)
+            assert.deepEqual(tool.inputSchema.required,Object.keys(tool.inputSchema.properties))
+        }
+        const id='HIP 113368'
+        assert.equal((await call('sky_position',{id})).error,'location_required')
+        assert.equal((await call('sky_visible',{scope:'sky',limit:21})).error,'invalid_arguments')
         assert.equal(tools.find(t=>t.name==='sky_speed').inputSchema.properties.rate.minimum,-1101)
         assert.equal((await call('sky_speed',{rate:-1101})).state.rate,-1101)
         assert.equal((await call('sky_speed',{rate:-1102})).error,'invalid_arguments')
@@ -31,6 +42,29 @@ async function test(){
         assert.equal((await call('sky_state')).state.display.city,'北京')
         assert.equal((await call('sky_time',{localTime:'2027-02-29T22:00'})).error,'invalid_local_time')
         assert.equal((await call('sky_time',{localTime:'2028-02-29T22:00'})).localTime,'2028-02-29T22:00')
+        const before=(await call('sky_speed',{rate:0})).state
+        const pos=await call('sky_position',{id})
+        assert.equal(pos.zh,'北落师门')
+        assert.equal(pos.constellation,'PsA')
+        assert.equal(pos.time,before.time)
+        assert.equal((await call('sky_position',{id:'Moon'})).magnitude,null)
+        assert.equal((await call('sky_position',{id:'Ori'})).type,'constellationLabel')
+        assert.equal((await call('sky_position',{id:'x'})).error,'unknown_target')
+        const sky=await call('sky_visible',{scope:'sky',limit:4})
+        assert.equal(sky.stars.length,4)
+        assert.ok(sky.stars.every((s,i)=>s.aboveHorizon&&(!i||s.magnitude>=sky.stars[i-1].magnitude)))
+        assert.ok(sky.solarSystem.every(s=>s.magnitude===null&&s.aboveHorizon))
+        assert.ok(!JSON.stringify(sky).includes('"lat"'))
+        const pair={id:'HIP 25930',otherId:'HIP 26311'}
+        const sep=await call('sky_separation',pair)
+        assert.ok(sep.degrees>1&&sep.degrees<2)
+        assert.equal((await call('sky_separation',{id,otherId:id})).degrees,0)
+        assert.equal((await call('sky_separation',{id,otherId:'no'})).error,'unknown_target')
+        const plan=await call('sky_plan',{id})
+        assert.equal(plan.start,before.time)
+        assert.equal(plan.horizon,'crosses')
+        assert.equal(plan.sunBelow,12)
+        assert.deepEqual((await call('sky_state')).state,before)
         assert.equal((await call('sky_layer',{layer:'lines',mode:'all'})).layers.lines,'all')
         assert.equal((await call('sky_home',{icon:'all',show:false})).hiddenControls.length,5)
         assert.deepEqual((await call('sky_home',{icon:'all',show:true})).hiddenControls,[])

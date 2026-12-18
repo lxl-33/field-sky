@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+skyObservations = "开启 features.skyTools 和 features.search 并设置观测地后，sky_position 查方位，sky_visible 列亮星，sky_separation 测角距，sky_plan 从星图时刻起算未来 24 小时的升落和夜间窗口。features.skyTools.sunBelow 指夜间要求太阳在地平线下的度数（0–18），省略时沿用天气设置，默认 12。均为离线几何估算，不保证肉眼可见。"
 ground = "图形设置中点地景名称选场景，右侧开关可单独隐藏或显示地景，关闭后向下滑动可看地平线下的星空。开关仅在本次使用中有效，features.ground.initial 决定启动时是否显示，默认开启。选择场景后自动显示，rememberPreferences 开启时会记住选中的场景。"
 searchMenu = "手动搜索天体放在工具菜单的第一项（layout.top 中的 search），也可以直接让北落师门查找天体。features.search 同时控制手动和 AI 搜索。"
 timeline = "时间尺向左拖快进，向右拖后退。time.hoursEachSide 控制半条时间尺对应的小时数，默认 1。拖动时暂停走时，停下后按 time.stepMinutes 对齐并恢复原倍速。time.glideMs 设置松手后的减速时间（默认 850 毫秒，0–1600，0 关闭），再按即停，系统开启减少动态效果时不滑行。"
@@ -149,6 +150,7 @@ description = "与北落师门对话，通过电脑本地服务操作星图。�
 
 [features.skyTools]
 enabled = true
+sunBelow = 12
 description = "仅提供页面内受限动作，不监听网络端口。关闭或删除后不注册。旧配置需手动添加。"
 
 [features.search]

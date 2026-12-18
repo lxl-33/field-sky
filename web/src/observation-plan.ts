@@ -1,0 +1,69 @@
+import {localFrame,rad,type Site,type Star} from './sky.js'
+import {solarDirections} from './solar.js'
+
+const sampleMinutes=5, step=sampleMinutes*60000
+const iso=(ms:number)=>new Date(ms).toISOString()
+const degrees=(n:number)=>Math.round(n*100)/100
+
+// A geometric estimate for the next 24 hours of simulation time. No refraction,
+// terrain, weather or sky brightness model is applied to these windows.
+export function observationPlan(star:Star,site:Site,startMs:number,sunBelow:number){
+    const [id,ra,dec]=star, endMs=startMs+86400000
+    function sample(ms:number){
+        const solar=solarDirections(site,ms)
+        const {alt,az}=solar.get(id)??localFrame(site,ms)(ra,dec)
+        return {ms,alt,az,sun:solar.get('Sun')!.alt}
+    }
+    const grid=Array.from({length:86400000/step+1},(_,i)=>sample(startMs+i*step))
+    const points=grid.slice()
+    // Include daily extrema between samples, even when the target just grazes
+    // the horizon. Fit sin(altitude) so a zenith crossing stays smooth.
+    for(let i=1;i<grid.length-1;i++){
+        for(const key of ['alt','sun'] as const){
+            const a=grid[i-1][key], b=grid[i][key], c=grid[i+1][key]
+            // At either end the peak may lie closer to the endpoint than to b.
+            if(i>1&&i<grid.length-2&&(b-a)*(c-b)>0)continue
+            const x=Math.sin(a*rad), y=Math.sin(b*rad), z=Math.sin(c*rad)
+            const offset=(x-z)/(2*(x-2*y+z))
+            if(Math.abs(offset)<=1&&offset!==0)points.push(sample(grid[i].ms+Math.round(offset*step)))
+        }
+    }
+    points.sort((a,b)=>a.ms-b.ms)
+    const rises:string[]=[], sets:string[]=[], cuts=[startMs,endMs]
+    // Find horizon and twilight crossings independently. Both can occur in the
+    // same sample interval, leaving only a short overlap.
+    for(let i=1;i<points.length;i++){
+        for(const key of ['alt','sun'] as const){
+            const threshold=key==='alt'?0:-sunBelow
+            const above=points[i-1][key]>threshold
+            if(above===(points[i][key]>threshold))continue
+            let lo=points[i-1].ms, hi=points[i].ms
+            while(hi-lo>1000){
+                const mid=Math.floor((lo+hi)/2)
+                if((sample(mid)[key]>threshold)===above)lo=mid
+                else hi=mid
+            }
+            const crossing=Math.round((lo+hi)/2)
+            cuts.push(crossing)
+            if(key==='alt')(above?sets:rises).push(iso(crossing))
+        }
+    }
+    function highest(start:number,end:number){
+        let peak=sample(start)
+        for(const p of points)if(p.ms>start&&p.ms<end&&p.alt>peak.alt)peak=p
+        const last=sample(end)
+        if(last.alt>peak.alt)peak=last
+        return {time:iso(peak.ms),altitude:degrees(peak.alt),azimuth:degrees(peak.az)%360}
+    }
+    cuts.sort((a,b)=>a-b)
+    const windows=[]
+    for(let i=1;i<cuts.length;i++){
+        const start=cuts[i-1],end=cuts[i]
+        if(start===end)continue
+        const mid=sample((start+end)/2)
+        if(mid.alt>0&&mid.sun< -sunBelow)windows.push({start:iso(start),end:iso(end),highest:highest(start,end)})
+    }
+    const horizon=rises.length||sets.length?'crosses':grid[0].alt>0?'always_above':'always_below'
+    return {id,start:iso(startMs),end:iso(endMs),sunBelow,estimated:true,sampleMinutes,
+        horizon,rises,sets,highest:highest(startMs,endMs),windows}
+}
