@@ -2,7 +2,7 @@
 <body><main><canvas id="sky" aria-label="实时星图"></canvas><div id="plates" aria-hidden="true" hidden></div><canvas id="overlay" aria-hidden="true"></canvas>
 <details class="corner tools" name="corner-menu" id="tools-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a6 6 0 0 1-7.7 5.7l-8 8a2.1 2.1 0 0 1-3-3l8-8A6 6 0 0 1 18 2l-4 4 3 3 4-4z"/></svg><span class="sr-only" data-text="tools">工具</span></summary><div class="menu-frame" id="slot-top"><button id="speed" data-text="speed" aria-haspopup="dialog" hidden>时间倍速</button><button id="search" data-text="search" aria-haspopup="dialog">搜索天体</button><button id="weather" data-text="weather" aria-haspopup="dialog">天气</button>
 <button id="dock-toggle" data-text="dockToggle" aria-pressed="true">底栏自动对齐</button>
-<button id="ai-chat" data-text="aiChat" aria-haspopup="dialog" hidden>AI 聊天</button>
+<button id="ai-chat" data-text="aiChat" aria-haspopup="dialog" hidden>与北落师门对话（AI）</button>
 <div id="music-control" hidden>
 <button id="music-choose" aria-haspopup="dialog" aria-controls="music-picker"><span><span data-text="music">背景音乐</span><small id="music-name"></small></span></button>
 <button id="music" aria-pressed="false" aria-labelledby="music-title"></button>
@@ -55,9 +55,14 @@
 <button id="speed-live" data-text="live">回到现在</button>
 </dialog>
 <dialog class="editor" id="chat-editor" aria-labelledby="chat-title">
-<h2 id="chat-title" hidden data-text="aiChat">AI 聊天</h2>
 <button id="chat-close" type="button"><span data-text="close">关闭</span></button>
-<div id="chat-log" role="log" aria-live="polite"><small data-text="chatInfo"></small></div>
+<div id="chat-log" role="log" aria-live="polite">
+<div id="chat-intro">
+<h2 id="chat-title" data-text="chatName">北落师门</h2>
+<p data-text="chatMotto">孤悬南天，独自明亮。</p>
+<small data-text="chatInfo"></small>
+</div>
+</div>
 <form id="chat-form"><input id="chat-input" required maxlength="4000" autocomplete="off" enterkeyhint="send"><button data-text="chatSend">发送</button><button id="chat-reset" type="button" data-text="chatReset" hidden>新对话</button></form>
 </dialog>
 <dialog class="editor" id="search-editor" aria-labelledby="search-title">

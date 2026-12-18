@@ -7,15 +7,15 @@ async function test(){
     try{
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
-        for(const mode of ['legacy','disabled','release']){
-            const page=await browser.newPage({viewport:{width:360,height:740}})
+        for(const mode of ['legacy','english','disabled','release']){
+            const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740}})
             page.setDefaultTimeout(10000)
             const errors=[]
             page.on('pageerror',error=>errors.push(error.message))
             await page.addInitScript(mode=>{
                 window.calls=[]
                 window.FieldSky={
-                    configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return 'zh-CN'},
+                    configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return mode==='english'?'en-US':'zh-CN'},
                     supportsChat(){return mode!=='release'},
                     chatStep(id,json){
                         const body=JSON.parse(json)
@@ -44,17 +44,38 @@ async function test(){
             await page.goto('http://localhost/index.html')
             await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
 
-            if(mode==='legacy'){
+            if(mode==='english'){
                 const ai=page.locator('#ai-chat.shortcut')
-                assert.equal(await ai.getAttribute('aria-label'),'AI 聊天')
+                assert.equal(await ai.getAttribute('data-caption'),'Fomalhaut')
+                assert.equal(await ai.getAttribute('aria-label'),'Chat with Fomalhaut (AI)')
+                await ai.click()
+                assert.equal(await page.locator('#chat-title').innerText(),'Fomalhaut')
+                assert.match(await page.locator('#chat-intro').innerText(),/southern sky/)
+                assert.equal(await page.evaluate(()=>window.calls.length),0)
+            }else if(mode==='legacy'){
+                const ai=page.locator('#ai-chat.shortcut')
+                assert.equal(await ai.getAttribute('aria-label'),'与北落师门对话（AI）')
+                assert.equal(await ai.getAttribute('data-caption'),'北落师门')
+                assert.notEqual(await ai.locator('svg').evaluate(svg=>getComputedStyle(svg).fill),'none')
                 assert.ok((await ai.boundingBox()).x>250)
                 await page.click('#ai-chat')
+                assert.equal(await page.locator('#chat-title').innerText(),'北落师门')
+                assert.equal(await page.locator('#chat-intro p').innerText(),'孤悬南天，独自明亮。')
+                assert.match(await page.locator('#chat-intro small').innerText(),/模型/)
+                assert.equal(await page.locator('#chat-input').getAttribute('placeholder'),'带我找你')
+                assert.equal(await page.evaluate(()=>window.calls.length),0)
+                if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/fomalhaut-intro.png'})
+                await page.click('#chat-close')
+                if(process.env.CHAT_PREVIEW)await page.screenshot({path:'build/fomalhaut-dock.png'})
+                await ai.click()
+                assert.equal(await page.locator('#chat-intro').isVisible(),true)
                 for(const [query,result] of [['offline','USB'],['setup','模型和密钥'],['天狼星','<b>HIP 32349</b>']]){
                     await page.fill('#chat-input',query)
                     await page.press('#chat-input','Enter')
                     await page.waitForFunction(text=>document.querySelector('#chat-log article:last-child .answer')?.textContent.includes(text),result)
                 }
                 assert.equal(await page.locator('#chat-log b').count(),0)
+                assert.equal(await page.locator('#chat-intro').isVisible(),false)
                 assert.equal(await page.evaluate(()=>window.calls.length),5)
                 const submit=async text=>{
                     await page.fill('#chat-input',text)
@@ -73,7 +94,7 @@ async function test(){
                 assert.equal(history[0].question,'天狼星')
                 assert.match(history[0].answer,/sky_center/)
                 assert.match(history[0].answer,/HIP 32349/)
-                assert.equal(await page.locator('#chat-log h2').textContent(),'冬夜的天狼星')
+                assert.equal(await page.locator('#chat-log article h2').textContent(),'冬夜的天狼星')
                 assert.equal(await page.locator('#chat-log li').count(),2)
                 assert.equal(await page.locator('#chat-log strong').first().textContent(),'天狼星')
                 assert.equal(await page.locator('#chat-log em').textContent(),'8.6 光年')
@@ -91,15 +112,20 @@ async function test(){
                 assert.ok(heading.y>=log.y&&heading.y<log.y+log.height)
                 await page.click('#chat-reset')
                 assert.equal(await page.locator('#chat-log article').count(),0)
+                assert.equal(await page.locator('#chat-intro').isVisible(),true)
+                assert.equal(await page.locator('#chat-input').getAttribute('placeholder'),'带我找你')
                 await submit('怎么找到天狼星？')
                 assert.equal(await page.evaluate(()=>window.calls.at(-1).history),undefined)
                 await page.click('#chat-close')
                 assert.match(await page.locator('#target-name').textContent(),/天狼星/)
+                await ai.click()
+                await submit('北落师门')
+                assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/HIP 113368/)
             }else assert.equal(await page.locator('#ai-chat').isVisible(),false)
             assert.deepEqual(errors,[])
             await page.close()
         }
-        console.log('Android chat migration, tool loop, errors and disabled states passed')
+        console.log('Fomalhaut intro, localization, Android chat migration, tool loop, errors and disabled states passed')
     }finally{await browser.close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

@@ -12,7 +12,7 @@ function showSky(info){
     el('model').value=info.model
     el('base').value=info.base
     fields()
-    el('current').textContent='寻星　/　'+info.model
+    el('current').textContent='北落师门　/　'+info.model
     el('workspace').hidden=false
     el('settings').hidden=true
     el('back').hidden=false

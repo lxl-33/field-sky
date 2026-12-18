@@ -2,10 +2,6 @@
     left:auto;right:var(--ui-right);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);
     background:radial-gradient(ellipse at 30% 20%,var(--tint),transparent),var(--surface)
 }
-#ai-chat::before{
-    content:"";width:25px;height:25px;background:currentColor;
-    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M10 3Q11 11 19 12Q11 13 10 22Q9 13 1 12Q9 11 10 3M19 1Q19.5 5 23 5.5Q19.5 6 19 10Q18.5 6 15 5.5Q18.5 5 19 1M19 15Q19 18 22 18.5Q19 19 19 22Q18.5 19 16 18.5Q18.5 18 19 15'/></svg>") center/contain no-repeat
-}
 main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-floating){visibility:hidden}
 #chat-editor,#chat-editor::backdrop,body.night #chat-editor{
     background:transparent;border:0;box-shadow:none;backdrop-filter:none
@@ -20,8 +16,10 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
     padding:0 5px;overflow-wrap:anywhere;font-size:16px;line-height:1.7;user-select:text;
     scrollbar-width:thin;scrollbar-color:var(--accent) transparent;overflow-anchor:none
 }
-#chat-log small{display:block;font-size:13px;line-height:1.6;color:#d3e0ea}
-#chat-log:has(.question) small{display:none}
+#chat-intro{font:16px/1.7 var(--serif);letter-spacing:.04em;padding-top:4px}
+#chat-intro #chat-title{font:500 23px/1.5 var(--serif);letter-spacing:.12em;color:var(--accent);margin-bottom:3px}
+#chat-intro small{display:block;margin-top:15px;font:12px/1.6 system-ui,sans-serif;letter-spacing:0;color:#c1cbd7}
+#chat-log:has(.question) #chat-intro{display:none}
 #chat-log .question{color:var(--accent);font-size:14px;text-align:right;margin:0 0 9px}
 #chat-log article{padding:7px 0}
 #chat-log article+article{margin-top:10px}

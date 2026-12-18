@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>寻星 · 本地 AI</title>
+<title>寻星 · 北落师门</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e4eff4;background:radial-gradient(ellipse at 50% 0,#16394a,#07121f 70%);font:15px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh}
 [hidden]{display:none!important}main{width:min(440px,92vw);padding:32px 0}small{color:#8edccf;letter-spacing:2px}h1{font-size:29px;margin:10px 0}p{color:#a9c2ce;margin:0 0 20px}label{display:block;margin:17px 0}
@@ -24,6 +24,6 @@ section{width:100vw;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;
 <section id="workspace" hidden>
 <header><span id="current"></span><button id="reset">新对话</button><button id="edit">更换配置</button></header>
 <iframe title="寻星" id="sky"></iframe>
-<footer><div id="reply" aria-live="polite"></div><form id="ask"><input id="prompt" required maxlength="4000" placeholder="试试「找到天狼星并居中」" aria-label="星图指令"><button>发送</button></form></footer>
+<footer><div id="reply" aria-live="polite"></div><form id="ask"><input id="prompt" required maxlength="4000" placeholder="带我找你" aria-label="与北落师门对话（AI）"><button>发送</button></form></footer>
 </section>
 <script type="module" src="/local.js"></script></html>

@@ -11,7 +11,10 @@ main .corner summary.home-action,main button.shortcut.home-action,main #ai-chat.
 }
 main .home-action svg{display:block;flex:none;width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 main .home-action::after{content:attr(data-caption);font:500 11px/14px system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
-main #speed.shortcut::before,main #ai-chat.shortcut::before,main #follow.shortcut::before,main #search.shortcut::before{display:none}
+main #ai-chat.home-action svg{fill:currentColor;stroke:none}
+main #ai-chat.home-action::after{letter-spacing:0}
+:lang(en) #ai-chat.home-action::after{font-size:9px}
+main #speed.shortcut::before,main #follow.shortcut::before,main #search.shortcut::before{display:none}
 main.icon-row .corner summary.home-action,main.icon-row button.shortcut.home-action,main.icon-row #ai-chat.shortcut.home-action{
     border:0;box-shadow:none;background:none;backdrop-filter:none
 }

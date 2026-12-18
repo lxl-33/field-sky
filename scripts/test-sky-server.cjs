@@ -36,7 +36,9 @@ async function test(){
     })
     const base=await listen(mock)
     try{
+        let instructions
         for(const type of ['deepseek','chat','openai']){
+            const start=requests.length
             const config=provider({SKY_PROVIDER:type,SKY_BASE_URL:base,SKY_MODEL:'mock',SKY_API_KEY:'upstream-secret'})
             const server=createServer(token,config)
             const url=await listen(server)
@@ -82,6 +84,17 @@ async function test(){
                 const next={cursor:step.cursor,result}
                 assert.equal((await post(next)).status,200)
                 assert.equal((await post(next)).status,410)
+                for(const {body} of requests.slice(start)){
+                    if(type!=='openai')assert.equal(body.messages[0].role,'system')
+                    const prompt=type==='openai'?body.instructions:body.messages[0].content
+                    assert.match(prompt,/北落师门/)
+                    assert.match(prompt,/孤悬南天，独自明亮。/)
+                    assert.match(prompt,/冷嘲热讽/)
+                    assert.match(prompt,/带我找你.*北落师门/)
+                    assert.match(prompt,/区分星图居中和当地实际可见/)
+                    instructions??=prompt
+                    assert.equal(prompt,instructions)
+                }
             }finally{server.close()}
         }
         assert.throws(()=>client({SKY_SERVER:'http://example.org',SKY_TOKEN:token}))

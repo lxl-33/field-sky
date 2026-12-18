@@ -1,7 +1,8 @@
 import type { Star } from './sky.js'
 
 const english = {
-    dockToggle:'Align home buttons',aiChat:'AI chat',chatSend:'Send',chatThinking:'Thinking…',chatNext:'Ask about the sky…',chatHint:'Find and center Sirius',
+    dockToggle:'Align home buttons',aiChat:'Chat with Fomalhaut (AI)',chatName:'Fomalhaut',chatMotto:'Alone in the southern sky, I shine.',
+    chatSend:'Send',chatThinking:'Thinking…',chatNext:'What else?',chatHint:'Show me where you are',
     chatReset:'New chat',chatInfo:'Your computer sends recent messages and sky results to the model. Start a new chat to clear them.',
     chatOffline:'Check USB and run ./dev ai on your computer.',chatSetup:'Configure the model on your computer first.',
     chatFailed:'Request failed. Check the model and key.',chatPaused:'Sky control stopped while the app was hidden.',
@@ -24,7 +25,8 @@ const english = {
 type Messages = typeof english
 export type MessageKey = keyof Messages
 const chinese: Messages = {
-    dockToggle:'底栏自动对齐',aiChat:'AI 聊天',chatSend:'发送',chatThinking:'正在思考…',chatNext:'问问星空…',chatHint:'找到天狼星并居中',
+    dockToggle:'底栏自动对齐',aiChat:'与北落师门对话（AI）',chatName:'北落师门',chatMotto:'孤悬南天，独自明亮。',
+    chatSend:'发送',chatThinking:'正在思考…',chatNext:'还有呢？',chatHint:'带我找你',
     chatReset:'新对话',chatInfo:'电脑会把近期对话和星图操作结果发给模型。点击「新对话」可清空记录。',
     chatOffline:'请检查 USB 连接，在电脑上运行 ./dev ai。',chatSetup:'请先在电脑的本地配置页填写模型和密钥。',
     chatFailed:'请求失败，请检查模型和密钥。',chatPaused:'应用已切到后台，星图操作已停止。',

@@ -43,6 +43,8 @@ async function test(){
         await page.fill('#key','dummy-secret')
         await page.click('#save button')
         await page.waitForSelector('#workspace')
+        assert.match(await page.locator('#current').innerText(),/北落师门.*test-model/)
+        assert.equal(await page.locator('#prompt').getAttribute('placeholder'),'带我找你')
         assert.equal(fs.statSync(path.join(dir,'fieldsky/local-ai.json')).mode&0o777,0o600)
         assert.ok(!(await (await fetch(url+'/status')).text()).includes('dummy-secret'))
         child.kill()
