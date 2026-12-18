@@ -1,11 +1,12 @@
+import type {starCards} from './star-cards.js'
 import type {Direction} from './sky.js'
 type Story={title:string,body:string,credit:string,quote?:string}
 type Copy={stories?:Story[],poem?:Story,highlights?:string[],subtitle:string,intro:string,facts:string[][],sections:string[][]}
 type Guide={ids:string[],closed?:boolean,zh:string,en:string}
 type EventText=[title:string,lead:string]
 type EarthEvent={date:string,credit:string,source:string,references?:string[],zh:EventText,en:EventText}
-type Entry={lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,related:string,source:string,zh:Copy,en:Copy}
-export type DetailsOptions={showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
+export type Entry={lightMonths?:number,events?:EarthEvent[],accent?:string,guide?:Guide,image?:string,related:string,source:string,zh:Copy,en:Copy}
+export type DetailsOptions={basicStars?:boolean,showLightTravel?:boolean,showStories?:boolean,showGuide?:boolean,catalog?:string,openOnSearch?:boolean,showIllustration?:boolean,showObservation?:boolean,showRelated?:boolean}
 
 // Distances are approximate. Use calendar months and avoid day-of-month rollover.
 export function lightJourney(ms:number,months:number,events:EarthEvent[]){
@@ -18,17 +19,25 @@ export function lightJourney(ms:number,months:number,events:EarthEvent[]){
     return {departure:new Date(Math.floor(month/12),month%12,1),nearby}
 }
 
-export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void){
-    const response=await fetch(options.catalog!)
-    if(!response.ok)throw Error('Object details unavailable')
-    const entries:Record<string,Entry>=await response.json()
+export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void,cards?:ReturnType<typeof starCards>){
+    let entries:Record<string,Entry>={}
+    try{
+        if(!options.catalog)throw Error('No encyclopedia configured')
+        const response=await fetch(options.catalog)
+        if(!response.ok)throw Error('Object details unavailable')
+        entries=await response.json()
+    }catch(error){
+        if(!cards)throw error
+        console.warn('Encyclopedia unavailable',error)
+    }
     const lang=zh?'zh':'en'
     for(const [id,entry] of Object.entries(entries)){
         const copy=entry[lang]
         if(entry.guide&&entry.guide.ids.length<2)throw Error('Invalid guide '+id)
         if(!copy?.intro||!Array.isArray(copy.sections)||!Array.isArray(copy.facts))throw Error('Invalid entry '+id)
     }
-    const has=(id:string)=>Object.hasOwn(entries,id)
+    const has=(id:string)=>Object.hasOwn(entries,id)||!!cards?.has(id)
+    const lookup=(id:string)=>Object.hasOwn(entries,id)?entries[id]:cards!.entry(id)
     function relatedIds(entry:Entry){
         if(options.showRelated===false)return []
         const ids:string[]=Array.isArray(entry.related)?entry.related:[entry.related]
@@ -36,7 +45,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     }
     function read(id:string){
         if(!has(id))return null
-        const entry=entries[id],{subtitle,intro,facts}=entry[lang]
+        const entry=lookup(id),{subtitle,intro,facts}=entry[lang]
         const guide=options.showGuide!==false&&entry.guide
         return {id,title:name(id),subtitle,intro,facts:facts.map(pair=>pair.slice()),related:relatedIds(entry),
             guide:guide?{name:guide[lang],ids:guide.ids.slice(),closed:!!guide.closed}:undefined}
@@ -98,7 +107,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     }
     guide.onclick=()=>highlight(active?undefined:entries[current].guide)
     function highlightGuide(id:string){
-        if(id!==current||sheet.hidden||guide.hidden||!has(id)||!entries[id].guide)return false
+        if(id!==current||sheet.hidden||guide.hidden||!has(id)||!entries[id]?.guide)return false
         highlight(entries[id].guide)
         return true
     }
@@ -155,6 +164,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
                 add(storyPanel,'cite',item.credit)
             }
         }
+        if(index===0&&level===2)updateHorizon()
         body.scrollTop=0
     }
     const actions=add(sheet,'footer')
@@ -192,14 +202,17 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     handle.onclick=e=>{if(!e.detail)resize((level+1)%3)}
     function show(id:string){
         if(!has(id)){resize(-1);return}
-        const entry=entries[id]
+        const entry=lookup(id)
         const copy=entry[lang]
         current=id
         lastMonth=-1
         journey=undefined
         earth.hidden=true
-        title.textContent=name(id)
-        subtitle.textContent=copy.subtitle
+        sheet.classList.toggle('basic-star',!Object.hasOwn(entries,id))
+        const label=name(id)
+        const longId=label===id&&id.startsWith('Gaia ')
+        title.textContent=longId?(copy.subtitle|| (zh?'恒星':'Star')):label
+        subtitle.textContent=longId?id:copy.subtitle
         sheet.style.setProperty('--guide-color',entry.accent??'var(--accent)')
         intro.replaceChildren()
         let rest=copy.intro
@@ -246,6 +259,13 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
             add(article,'h3',heading)
             add(article,'p',text)
         }
+        if(cards?.has(id)){
+            if(options.showObservation!==false){
+                add(article,'h3',zh?'未来 24 小时 · 几何估算':'Next 24 hours · geometric estimate')
+                add(article,'p','','star-horizon')
+            }
+            add(article,'small',entry.source)
+        }
         for(const target of relatedIds(entry)){
             const link=add(related,'button',(zh?'继续寻星  ·  ':'Explore  ·  ')+name(target)+'  →')
             link.onclick=()=>go(target)
@@ -281,12 +301,23 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         }
         ctx.restore()
     }
+    let lastObservation:{ms:number,located:boolean}|undefined
+    function updateHorizon(){
+        if(!cards||!lastObservation)return
+        const line=article.querySelector('.star-horizon')
+        if(!line)return
+        const {located,ms}=lastObservation
+        const value=located?cards.horizon(current,ms):(zh?'设置观测地点后可查看升落时间':'Set a location to see rise and set times')
+        if(line.textContent!==value)line.textContent=value
+    }
     return {show,drawGuide,has,get current(){return current},
         read,findGuides,highlightGuide,
         get inset(){return !sheet.hidden&&level===1?sheet.offsetHeight:0},
         update(d:Direction,located:boolean,ms:number){
             updateJourney(ms)
             if(observation.hidden)return
+            lastObservation={ms,located}
+            if(level===2&&chapter===0)updateHorizon()
             observation.textContent=!located?(zh?'设置观测地点后可查看方位':'Set location for local coordinates'):
                 (d.alt<0?(zh?'地平线下':'Below horizon'):(zh?'地平线上':'Above horizon'))+
                 (zh?'   ·   高度 ':'   ·   Alt ')+d.alt.toFixed(1)+'°'+(zh?'   方位 ':'   Az ')+d.az.toFixed(1)+'°'

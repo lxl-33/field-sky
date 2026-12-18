@@ -27,7 +27,7 @@ node scripts/test-milky-way.mjs
 
 `faint.bin` 来自 [Stellarium 的 hip_gaia3 星表](https://github.com/Stellarium/stellarium/tree/master/stars/hip_gaia3)（ESA Hipparcos、ESA/Gaia、DPAC）。使用 stars_1_0v0_16.cat 和 stars_2_0v0_17.cat，和原有亮星表采用相同坐标约定。仅收录 6 等以暗、9 等及以上亮度的有效位置，不作为测光或精密天体测量数据。
 
-运行 `python3 scripts/zoom-stars.py /path/to/stellarium/stars/hip_gaia3` 重建。脚本核对两份原表的校验值。FSZ2 后按赤纬、赤经排列 648 个 10° 分区，每区先写小端 uint16 星数，再按星等从亮到暗写两项 uint16 区内坐标、一项 uint8 星等偏移和一项 uint8 色指数。坐标单位为 10° / 65535，星等单位为 3 / 255。色码 0–254 线性对应 B−V 的 −0.5 到 3.5，255 表示未知或超出显示区间。旧版 FSZ1 不含色码，按白色绘制。
+运行 `python3 scripts/zoom-stars.py /path/to/stellarium/stars/hip_gaia3` 重建。脚本核对两份原表的校验值。FSZ3 后按赤纬、赤经排列 648 个 10° 分区，每区先写小端 uint16 星数，再按星等从亮到暗写两项 uint16 区内坐标、一项 uint8 星等偏移、一项 uint8 色指数和一项小端 uint64 Gaia DR3 编号。坐标单位为 10° / 65535，星等单位为 3 / 255。色码 0–254 线性对应 B−V 的 −0.5 到 3.5，255 表示未知或超出显示区间。旧版 FSZ1 不含色码，按白色绘制。FSZ1 和 FSZ2 使用本地 FS 行号代替缺失的 Gaia 编号。
 
 亮星使用同一套 [Star1 记录格式](https://github.com/Stellarium/stellarium/blob/master/src/core/modules/Star.hpp) 的 stars_0_0v0_21.cat。运行 `python3 scripts/catalog.py /path/to/stellarium` 时，第七列保留 B−V（单位为星等），超出上述区间记作 null。色彩是屏幕近似值，缩放和亮度会影响饱和度。
 

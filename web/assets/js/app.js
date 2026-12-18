@@ -1,6 +1,7 @@
 import { setupChat } from './chat.js';
 import { sitePicker } from './site-picker.js';
 import { skyActions } from './sky-actions.js';
+import { starCards } from './star-cards.js';
 import { traditionalNames } from './star-names.js';
 import { starFade, zoomLimit, zoomStars } from './zoom-stars.js';
 import { skyController } from './sky-tools.js';
@@ -542,13 +543,19 @@ async function start() {
     const namedFaint = await traditionalNames(catalog.stars, config.features.starNames?.catalog ?? 'sky/chinese.json');
     const targets = new Map([...patterns, ...objects, ...(faint ? namedFaint : [])].map(s => [s[0], s]));
     const detailOptions = config.features.objectDetails;
-    const details = enabled('objectDetails') && detailOptions.catalog
+    const cards = enabled('objectDetails') && detailOptions.basicStars !== false
+        ? starCards(targets, s => {
+            const id = regions.at(frameAt(s[1], s[2]), frameAt);
+            return regions.labels.find(l => l.id === id)?.name ?? '';
+        }, () => hasSite ? site : null, locale.tag.startsWith('zh')) : undefined;
+    const details = enabled('objectDetails') && (detailOptions.catalog || cards)
         ? await objectDetails(detailOptions, locale.tag.startsWith('zh'), id => title(targets.get(id)), id => {
             if (details?.current === id)
                 centerOn(targets.get(id));
             else
                 selectTarget(targets.get(id), true);
-        }, () => { dirty = true; }).catch(error => { console.warn(error); return null; }) : null;
+        }, () => { dirty = true; }, cards).catch(error => { console.warn(error); return null; }) : null;
+    let faintSelectable = false, opaqueGround = false;
     const hits = new Map();
     function selectTarget(s, open) {
         selected = s;
@@ -607,11 +614,31 @@ async function start() {
         tap = undefined;
         if (actions.restoreHome())
             return;
+        // Choose the closest point, independently of catalogue draw order.
+        let nearest, label, best = 15;
         for (const [id, boxes] of hits) {
-            if (boxes.some(b => Math.abs(e.clientX - b.x) <= b.width / 2 + 9 && Math.abs(e.clientY - b.y) <= 16)) {
-                selectTarget(targets.get(id), true);
-                return;
+            const star = targets.get(id);
+            for (const b of boxes) {
+                const dx = Math.abs(e.clientX - b.x), dy = Math.abs(e.clientY - b.y);
+                if (b === boxes[0] && !patterns.includes(star)) {
+                    const distance = Math.hypot(dx, dy);
+                    if (distance < best) {
+                        best = distance;
+                        nearest = star;
+                    }
+                }
+                else if (dx <= b.width / 2 + 5 && dy <= 12)
+                    label = star;
             }
+        }
+        const dim = faintSelectable ? faint?.pick(e.clientX, e.clientY, Math.min(best, 10), s => !opaqueGround || frameAt(s[1], s[2]).alt >= 0) : undefined;
+        if (dim)
+            nearest = targets.get(dim[0]) ?? dim;
+        const target = dim || best <= 5 ? nearest : label ?? nearest;
+        if (target) {
+            if (!targets.has(target[0]))
+                targets.set(target[0], target);
+            selectTarget(target, true);
         }
     };
     function moveGesture(e) {
@@ -1025,12 +1052,14 @@ async function start() {
             pen.restore();
         }
         const visibility = starVisibility(daylight, skyLight, colorful);
+        faintSelectable = !!(cards && details && depth > 6);
+        opaqueGround = !!drawGround && groundOpacity === 1;
         if (depth > 6)
-            faint?.(pen, projectStar, w, h, fov, equidistant, depth, visibility, contrast, gain, colourGain);
+            faint?.(pen, projectStar, w, h, fov, equidistant, depth, visibility, contrast, gain, colourGain, faintSelectable);
         const showNames = actions.visible('starNames');
         for (const { star: s, style: baseStyle } of onScreen) {
             const p = points.get(s[0]);
-            if (details?.has(s[0]) && (!drawGround || groundOpacity < 1 || directionFor(s).alt >= 0))
+            if (details?.has(s[0]) && (!opaqueGround || directionFor(s).alt >= 0))
                 hits.set(s[0], [{ x: p.x, y: p.y, width: 16 }]);
             let strength = 0;
             if (emphasis && constellationStars.has(s[0])) {

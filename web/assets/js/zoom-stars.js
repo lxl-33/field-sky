@@ -19,15 +19,16 @@ function vector(ra, dec) {
 export function faintLayer(buffer) {
     const data = new DataView(buffer);
     const version = data.getUint32(0);
-    const stride = version === 0x46535a32 ? 6 : 5;
+    const stride = version === 0x46535a33 ? 14 : version === 0x46535a32 ? 6 : 5;
     if (stride === 5 && version !== 0x46535a31)
         throw Error('Invalid faint star catalogue');
-    let offset = 4;
+    let offset = 4, total = 0;
     const tiles = Array.from({ length: 648 }, (_, index) => {
-        const count = data.getUint16(offset, true), start = offset + 2;
+        const count = data.getUint16(offset, true), start = offset + 2, first = total;
+        total += count;
         offset = start + count * stride;
         const ra = index % 36 * 10, dec = Math.floor(index / 36) * 10 - 90;
-        return { center: vector(ra + 5, dec + 5), ra, dec, start, count, stars: null };
+        return { first, index, center: vector(ra + 5, dec + 5), ra, dec, start, count, stars: null };
     });
     if (offset !== buffer.byteLength)
         throw Error('Incomplete faint star catalogue');
@@ -41,7 +42,30 @@ export function faintLayer(buffer) {
         }
         return stars;
     }
-    return (ctx, project, w, h, fov, fixed, limit, visibility, contrast, gain, colourGain = 0) => {
+    // Retain only projected positions and record offsets. Decode a 64-bit
+    // identifier and allocate a Star tuple only when the user taps nearby.
+    let visible = new Float32Array(4096), used = 0;
+    function pick(x, y, radius, allowed) {
+        let best;
+        for (let i = 0; i < used; i += 4) {
+            const distance = Math.hypot(x - visible[i], y - visible[i + 1]);
+            if (distance >= radius)
+                continue;
+            const tile = tiles[visible[i + 2]], j = visible[i + 3], index = tile.first + j;
+            const p = tile.start + j * stride, code = stride > 5 ? data.getUint8(p + 5) : 255;
+            const id = stride === 14 ? 'Gaia ' + data.getBigUint64(p + 6, true) : 'FS ' + (index + 1);
+            const star = [id, tile.ra + data.getUint16(p, true) * 10 / 65535,
+                tile.dec + data.getUint16(p + 2, true) * 10 / 65535, 6 + data.getUint8(p + 4) * 3 / 255,
+                '', '', code === 255 ? null : code * 4 / 254 - .5, [], index];
+            if (allowed(star)) {
+                best = star;
+                radius = distance;
+            }
+        }
+        return best;
+    }
+    const draw = (ctx, project, w, h, fov, fixed, limit, visibility, contrast, gain, colourGain = 0, selectable = false) => {
+        used = 0;
         if (limit <= 6 || visibility <= 0)
             return;
         const side = Math.min(w, h), diagonal = (Math.hypot(w, h) + 4) / side;
@@ -63,11 +87,22 @@ export function faintLayer(buffer) {
                 const p = project(stars[i], stars[i + 1], stars[i + 2]);
                 if (p.depth <= 0 || p.x < -1 || p.y < -1 || p.x > w + 1 || p.y > h + 1)
                     continue;
-                if (colourGain && stride === 6) {
+                if (colourGain && stride > 5) {
                     const code = data.getUint8(tile.start + i / 4 * stride + 5);
                     ctx.fillStyle = 'rgb(' + starColor(code === 255 ? null : code * 4 / 254 - .5, mag, fov, colourGain) + ')';
                 }
                 ctx.globalAlpha = visibility * alpha * starFade(mag, 6, limit) * (1 - .12 * (mag - 6));
+                if (selectable && ctx.globalAlpha > 0) {
+                    if (used === visible.length) {
+                        const larger = new Float32Array(used * 2);
+                        larger.set(visible);
+                        visible = larger;
+                    }
+                    visible[used++] = p.x;
+                    visible[used++] = p.y;
+                    visible[used++] = tile.index;
+                    visible[used++] = i / 4;
+                }
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, .8 + .32 * gain - .08 * (mag - 6), 0, 2 * Math.PI);
                 ctx.fill();
@@ -75,10 +110,11 @@ export function faintLayer(buffer) {
         }
         ctx.restore();
     };
+    return Object.assign(draw, { pick });
 }
 export function zoomStars(file, redraw) {
     let layer, requested = false;
-    return (...args) => {
+    const draw = (...args) => {
         if (layer)
             return layer(...args);
         if (requested)
@@ -89,4 +125,6 @@ export function zoomStars(file, redraw) {
             redraw();
         }).catch(error => console.warn('Faint stars unavailable', error));
     };
+    const pick = (...args) => layer?.pick(...args);
+    return Object.assign(draw, { pick });
 }

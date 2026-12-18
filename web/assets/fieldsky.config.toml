@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+starCards = "features.objectDetails.basicStars 开启普通恒星资料卡，点选可见星点或搜索查看。showObservation 控制方位与未来 24 小时几何升落，使用设备时区，不计折射和地形。已有百科优先。关闭 basicStars 只保留原有百科。"
 traditionalNames = "features.starNames.catalog 指向中文星名和别名，留空字符串可停用扩展。标签开关不影响搜索，放大星表开启后也可搜索有中文名的暗星。加载失败仍保留内置名称。"
 starColors = "features.colorStars.intensity 控制恒星色彩浓度（0–1）。按 B−V 色指数近似显示，暗星较淡，放大时增强色差。缺少可靠色指数时使用中性白色。"
 zoomStars = "开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 64 度）时，每放大一倍多显示约 2.1 等，最深至 9 等。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。"
@@ -137,6 +138,7 @@ description = "打开或刷新时将观测坐标保留两位小数发送给 Open
 
 [features.objectDetails]
 enabled = true
+basicStars = true
 catalog = "encyclopedia/index.json"
 openOnSearch = true
 showIllustration = true
