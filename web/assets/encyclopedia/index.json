@@ -36,6 +36,107 @@
       "sections": [["The sword","Look south of the belt for a short string of stars. In dark skies the Orion Nebula, M42, appears as a misty patch in the middle. Try binoculars."],["Two traditions","In Greek myth Orion was a hunter. In Chinese astronomy the belt and four surrounding stars form the seven principal stars of Shen."],["Find Sirius","Extend the belt to the southeast to find Sirius in Canis Major."]]
     }
   },
+  "HIP 24436": {
+    "accent":"#a1d3ff",
+    "guide":{"ids":["HIP 27989","HIP 24436"],"zh":"猎户座冷暖对照","en":"Orion’s colour contrast","fitFov":42},
+    "related":"HIP 27989",
+    "source":"https://science.nasa.gov/image-article/apod-2023-april-7-rigel-wide/",
+    "references":[
+      "https://science.nasa.gov/universe/stories/quick-reads/discovering-the-universe-through-the-constellation-orion/",
+      "https://adsabs.harvard.edu/pdf/1942ApJ....95..421S",
+      "https://www.nasa.gov/image-article/witch-head-nebula/",
+      "https://topostext.org/work/7",
+      "https://zh.wikisource.org/zh-hans/晉書/卷011",
+      "https://zh.wikisource.org/zh-hans/詩經/小星"
+    ],
+    "zh":{
+      "subtitle":"Rigel   ·   猎户座 β",
+      "intro":"找到猎户的腰带三星。从橙红的参宿四斜穿过腰带，另一头那颗蓝白色亮星就是参宿七，正落在猎人的脚边。",
+      "highlights":["腰带三星","参宿四","蓝白色"],
+      "facts":[["视星等","0.13"],["距离","约 860 光年"],["主星","蓝超巨星"]],
+      "sections":[
+        ["隔着腰带比星色","北半球冬夜、南半球夏夜，等猎户座升高，把视线在两颗星之间来回移几次。参宿七看起来偏冷，表面却比橙红色的参宿四热。两星接近地平线时，大气会让颜色忽红忽蓝。"],
+        ["脚边还有一点光","用望远镜仔细看，离明亮主星约 9.5 角秒处有一颗暗伴星。分析伴星的光谱，还能发现它自身也有伴。对角线那头的参宿四是另一套独立的恒星。"],
+        ["八个多世纪以前","我们看到的光大约走了 860 年。距离估计的误差足以跨过许多年，很难把这束光的出发时间定在某个具体年份。"]
+      ],
+      "stories":[
+        {"title":"踏得过海，躲不过蝎尾","body":"传为赫西俄德所作的《天文学》残篇里，海神波塞冬的儿子俄里翁有一双奇妙的脚。他踏上起伏的波浪，走起来就像踩在陆地上。\n\n后来他在克里特岛和阿耳忒弥斯、勒托一同打猎，竟扬言要杀尽地上的野兽。大地动怒，送来一只巨蝎。猎人倒在了蝎刺之下。\n\n阿耳忒弥斯请求宙斯把猎人升上天空。如今沿着猎户的腿找到这颗亮星，还能想起那双曾经踏过海浪的脚。","credit":"伪埃拉托色尼《列星纪》32 所引赫西俄德《天文学》残篇 4"},
+        {"title":"脚下站着一位偏将军","body":"把猎户的三颗腰星暂且当作横排站定的三位将军。《晋书》的天文志这样安排了参宿中央的三颗星。\n\n还有四人站在哪里？记载从两肩数到两足，把西南的一角叫作右足，交给一位偏将军。\n\n从三星往天球西南方找，参宿七就守在这个角上。星图旋转以后，屏幕上的左右会变，七星的队形依旧。","credit":"《晋书》卷十一《天文志上》· 参"},
+        {"title":"借来一张蓝色侧脸","body":"长曝光照片里，参宿七附近浮出一个尖鼻子。顺着轮廓还能找到嘴唇和翘起的下巴。摄影者给这片尘埃起了个外号，叫女巫头星云。\n\n把照片里的亮星放到画面外，侧脸还是亮的。照到尘埃上的星光有一部分被散射到地球，主要的光源正是参宿七。\n\n尘埃更容易散射蓝光。回到肉眼的夜空，最容易找到的是照亮那张脸的灯。","credit":"NASA · Witch Head Nebula，IC 2118"}
+      ],
+      "poem":{"title":"赶夜路的人抱着被子","quote":"嘒彼小星，维参与昴。\n肃肃宵征，抱衾与裯。","body":"《小星》的第二章，赶夜路的人怀里多了铺盖。衾是被子，裯也是寝具。夜还没过去，已经得抱着它们出门了。\n\n第一章说早晚都要为公家奔忙，第二章末尾又叹各人的命不同。诗里没留下赶路人的姓名，倒留下了手上这点分量。\n\n抬头认一认参宿，再往金牛座找一小簇昴星。诗中并举的是两群星，参宿七只是其中一群的一个角。","credit":"《诗经·召南·小星》第二章"}
+    },
+    "en":{
+      "subtitle":"Rigel   ·   β Orionis",
+      "intro":"Start at orange Betelgeuse and look diagonally across Orion’s Belt. The blue-white star at the hunter’s foot is Rigel.",
+      "highlights":["Betelgeuse","Orion’s Belt","blue-white"],
+      "facts":[["Magnitude","0.13"],["Distance","~860 ly"],["Class","B8 Ia"]],
+      "sections":[
+        ["Two colours across the belt","In northern winter or southern summer, wait until Orion is high. Shift your gaze between the two corners. Cool-looking Rigel has the hotter surface. Close to the horizon, the air can make both stars flash different colours."],
+        ["A companion with company","A telescope can reveal a faint companion about 9.5 arcseconds away. Its spectrum shows that it too has company. Betelgeuse, across the belt, belongs to a separate system."],
+        ["Eight centuries in flight","The light took roughly 860 years to reach us. Uncertainty in the distance spans many years, so we cannot pin its departure to a particular year."]
+      ],
+      "stories":[
+        {"title":"Feet that could walk on waves","body":"In a fragment attributed to Hesiod, Orion, son of the sea god Poseidon, can step onto a rolling wave and walk as easily as he would on land.\n\nOn Crete he hunts with Artemis and Leto. When he threatens to kill every animal on Earth, Earth herself sends a giant scorpion. Its sting kills him.\n\nAt the request of Artemis, Zeus sets the hunter in the sky. Follow his leg to Rigel and picture those extraordinary feet crossing the sea.","credit":"Hesiod, Astronomy, fragment 4, preserved in Catasterisms 32"},
+        {"title":"A general at the foot","body":"In the celestial ranks recorded in the Book of Jin, three generals stand shoulder to shoulder where we see a belt.\n\nFour more take their places at the shoulders and feet. The Jin account assigns a deputy general to the southwestern corner, the right foot of the figure it describes.\n\nThat post belongs to Rigel. Turn the chart any way you like and the seven stars keep their formation.","credit":"Book of Jin, vol. 11, Treatise on Astronomy, Shen"},
+        {"title":"A face lit from outside the frame","body":"In a long exposure near Rigel, a pointed nose emerges from the dark. Trace the outline to a mouth and an upturned chin. This is the Witch Head Nebula.\n\nA photograph can leave the star outside the frame and still show the face. Dust scatters some of the light from Rigel towards us.\n\nThe grains scatter blue light particularly well. With the naked eye it is much easier to spot the lamp than the face it lights.","credit":"NASA · Witch Head Nebula, IC 2118"}
+      ],
+      "poem":{"title":"Bedding in their arms","quote":"Small stars glimmer, Shen and Mao.\nWe hurry through the night, carrying our bedding.","body":"In the second stanza, the travellers have their bedclothes in their arms. It is still dark, yet they have to go.\n\nThe first stanza speaks of public duties early and late. The second ends on the unequal lots people draw in life. We never learn the travellers’ names, but we know what they carry.\n\nFind Shen in Orion and then the little cluster of Mao, the Pleiades in Taurus. The poem names two groups. Rigel marks one corner of Shen.","credit":"Book of Songs, Airs of Shaonan, Little Stars, stanza 2 · free translation"}
+    }
+  },
+  "HIP 37279": {
+    "accent":"#ffedc4",
+    "related":"HIP 32349",
+    "guide":{"ids":["HIP 32349","HIP 37279","HIP 27989"],"closed":true,"zh":"冬季大三角","en":"Winter Triangle","searchable":true,"fitFov":52},
+    "source":"https://arxiv.org/abs/1510.00485",
+    "references":[
+      "https://arxiv.org/pdf/1510.00485",
+      "https://topostext.org/work/207",
+      "https://zh.wikisource.org/zh-hans/晉書/卷011",
+      "https://www.thelatinlibrary.com/horace/carm3.shtml"
+    ],
+    "lightMonths":138,
+    "events":[
+      {"date":"2015-05-23","credit":"Eurovision","source":"https://www.eurovision.com/eurovision-song-contest/vienna-2015/","zh":["维也纳歌唱大赛","瑞典歌手蒙斯凭《Heroes》赢得欧洲歌唱大赛。"],"en":["Eurovision in Vienna","Måns Zelmerlöw won for Sweden with Heroes."]},
+      {"date":"2015-06-06","credit":"UEFA","source":"https://www.uefa.com/uefachampionsleague/news/0252-0cd2c6a4864d-8c8d00efd1bd-1000--barcelona-see-off-juventus-to-claim-fifth-title/","zh":["巴萨捧起欧冠奖杯","柏林决赛，巴塞罗那以 3 比 1 战胜尤文图斯。"],"en":["Barcelona won in Berlin","Barça beat Juventus 3–1 in the Champions League final."]},
+      {"date":"2015-06-13","credit":"ESA","source":"https://blogs.esa.int/rosetta/2015/06/14/rosettas-lander-philae-wakes-up-from-hibernation/","zh":["彗星上传来信号","欧洲航天局收到「菲莱」着陆器休眠后发来的信号。"],"en":["Philae woke up","ESA received a signal from the silent comet lander."]},
+      {"date":"2015-07-14","credit":"NASA","source":"https://science.nasa.gov/mission/new-horizons/","zh":["飞过冥王星","「新视野」号完成人类首次冥王星近距离飞掠。"],"en":["Pluto up close","New Horizons made the first flyby of Pluto."]}
+    ],
+    "zh":{
+      "subtitle":"Procyon   ·   小犬座 α",
+      "intro":"把天狼星和参宿四连成一边，向东找第三个角。那里泛着淡黄白光的南河三，和它们围成了冬季大三角。",
+      "highlights":["天狼星","参宿四","冬季大三角"],
+      "facts":[["视星等","0.37"],["距离","约 11.5 光年"],["公转周期","40.84 年"]],
+      "sections":[
+        ["谁先升起","北半球冬夜、南半球夏夜都可以认这组三角。Procyon 的希腊语名字有“走在犬前”之意。在北纬 40°，它先于大犬座的天狼星升起。换到南纬 34°，先升起的就成了天狼星。"],
+        ["一明一暗","眼前的光几乎全来自略带暖色的主星。它和暗弱的白矮星南河三 B 围绕共同的质心公转，一圈要四十多年。天狼星有它自己的白矮伴星。"],
+        ["这束光何时出发","按依巴谷星表约 284.6 毫角秒的视差换算，光走了约 11.46 年。取整到月约为 138 个月，点开「那年」看看前后的地球。"]
+      ],
+      "stories":[
+        {"title":"咬住衣角的狗","body":"伊卡里俄斯很久没有回来。女儿厄里戈涅正要出门寻找，家里的狗迈拉先回来了。它一直在哀号。\n\n姑娘跟了上去。迈拉咬住她的衣服，把她带到父亲遇害后被埋葬的树下。姑娘悲痛而死，狗也没能活下来。\n\n许癸努斯收录的一种说法里，朱庇特把他们安置在星空，狗和小犬的形象联系在一起。书中还记下另一种说法，小犬跟随的是猎人俄里翁。","credit":"许癸努斯《天文学》II.4.4、II.36"},
+        {"title":"两道关口之间","body":"先找南河三，再向北看双子座的北河三。记住这两个名字，就能在天空中拉开一道宽阔的门。\n\n《晋书》记载，南河、北河各有三星，夹着东井。古人又把它们想成分守南北的戍所。\n\n谁会从两处岗哨之间经过？书中列的是太阳、月亮和五颗行星。隔些日子看月亮换了位置，就能体会这条路的意思。","credit":"《晋书》卷十一《天文志上》· 东井"},
+        {"title":"等了五十二年才看见的伴星","body":"1844 年，贝塞尔发现南河三在天上走得有些不规矩。他提出，有一颗还看不见的伴星在牵动它。\n\n困难在于把一粒微光从主星的光芒里分出来。直到 1896 年，舍伯勒用利克天文台的 36 英寸折射望远镜，才辨出了这颗伴星。\n\n后来，天文学家把地面观测和哈勃的照片放在一起，沿着一串位置量出这对星的轨道。贝塞尔当年看见的那点偏移，如今有了一条完整的曲线。","credit":"Bond 等，2015 年《南河三系统的哈勃空间望远镜天体测量》"}
+      ],
+      "poem":{"title":"罗马城外，酒已经备好","quote":"南河三已发起狂来。","body":"罗马诗人贺拉斯写信一般招呼朋友梅塞纳斯来喝酒。酒坛还没开封，玫瑰也备下了。他劝朋友暂且离开罗马的烟尘和喧闹。\n\n写到夏天，他让南河三“发狂”。牧人赶着倦怠的羊群去找树荫和溪水，风也停了。一个星名把整首诗带进酷暑。\n\n我们常在冬夜认它，诗里的热从哪里来？同一颗星会随季节换到不同钟点出现。冬天傍晚熟悉的星，到了夏末可以在黎明前找。","credit":"古罗马 · 贺拉斯《歌集》卷三第 29 首，第 17–20 行节译"}
+    },
+    "en":{
+      "subtitle":"Procyon   ·   α Canis Minoris",
+      "intro":"Draw a line from Sirius to Betelgeuse. Look east of it for pale Procyon, the third corner of the Winter Triangle.",
+      "highlights":["Sirius","Betelgeuse","Winter Triangle"],
+      "facts":[["Magnitude","0.37"],["Distance","~11.5 ly"],["Orbit","40.84 yr"]],
+      "sections":[
+        ["Which dog rises first?","Look on northern winter or southern summer evenings. Procyon means “before the dog” in Greek. At 40° north it rises before Sirius in the Great Dog. At 34° south Sirius wins the race."],
+        ["Two different pairs","The slightly warm white primary supplies almost all the light we see. It and a faint white dwarf, Procyon B, orbit a common centre of mass in just over forty years. Sirius has a white dwarf of its own."],
+        ["Light on the road","The Hipparcos parallax of about 284.6 milliarcseconds gives 11.46 light-years, or roughly 138 months in flight. Open Earth to see what was happening around the time the light left."]
+      ],
+      "stories":[
+        {"title":"A tug at her dress","body":"Icarius had been gone for a long time. His daughter Erigone was about to go looking for him when his dog Maera came home howling.\n\nErigone followed. The dog took her dress in its teeth and led her to the tree where her murdered father lay buried. Overcome by grief, Erigone died. The dog too lost its life.\n\nIn one account preserved by Hyginus, Jupiter gave them places in the sky. Maera is associated with the Little Dog. Hyginus also knew a version in which the dog followed Orion.","credit":"Hyginus, Astronomica II.4.4 and II.36"},
+        {"title":"The road between two sentries","body":"From Procyon look north to Pollux in Gemini. Chinese star names put one in the Southern River and the other in the Northern River.\n\nIn the Book of Jin, three stars on each side stand guard on either side of the Eastern Well. Imagine two outposts on a wide road.\n\nWho travelled that road? The text lists the Sun, the Moon and five planets. Watch the Moon change position over successive nights to see what such a path means.","credit":"Book of Jin, vol. 11, Treatise on Astronomy, Eastern Well"},
+        {"title":"A fifty-two-year wait","body":"In 1844 Friedrich Bessel noticed a kink in Procyon’s motion. He proposed that a companion too faint to see was pulling on the star.\n\nPicking out a spark beside that glare took until 1896. At Lick Observatory, John Schaeberle finally saw the companion through the 36-inch refractor.\n\nAstronomers later combined ground observations with Hubble images. A trail of measured positions now traces the orbit behind Bessel’s tiny discrepancy.","credit":"Bond et al. (2015), Hubble Space Telescope Astrometry of the Procyon System"}
+      ],
+      "poem":{"title":"An invitation out of Rome","quote":"Already Procyon rages.","body":"Horace has an unopened jar of wine and roses ready for his friend Maecenas. Come away, he urges, from the smoke and clamour of Rome.\n\nThen Procyon begins to rage. A shepherd steers his tired flock towards shade and water. The wind has dropped. A star has brought the heat of summer into the poem.\n\nHow did a winter favourite get into this scene? The hour at which a star appears changes with the seasons. Look before dawn in late northern summer for a familiar companion of winter evenings.","credit":"Horace, Odes III.29, lines 17–20 · free translation"}
+    }
+  },
   "HIP 27989": {
     "accent": "#ffac82",
     "guide": {"ids":["HIP 27989","HIP 24436"],"zh":"猎户座冷暖对照","en":"Orion’s colour contrast","fitFov":42,"searchable":true},

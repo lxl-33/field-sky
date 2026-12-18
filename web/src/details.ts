@@ -330,7 +330,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         const value=located?cards.horizon(current,ms):(zh?'设置观测地点后可查看升落时间':'Set a location to see rise and set times')
         if(line.textContent!==value)line.textContent=value
     }
-    return {show,drawGuide,has,get current(){return current},
+    return {show,drawGuide,has,get guiding(){return !!active},get current(){return current},
         read,findGuides,highlightGuide,
         get inset(){return !sheet.hidden&&level===1?sheet.offsetHeight:0},
         update(d:Direction,located:boolean,ms:number){

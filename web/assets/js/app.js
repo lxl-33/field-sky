@@ -1210,7 +1210,11 @@ async function start() {
         }
         pen.globalAlpha = 1;
         details?.drawGuide(pen, points);
-        regions.drawNames(pen, frameAt, project, w, h, occupied, constellationNames, layers.opacity, centerNames ? centers : undefined);
+        // Give star labels priority while the reader follows a named guide.
+        if (details?.guiding)
+            regions.boxes.clear();
+        else
+            regions.drawNames(pen, frameAt, project, w, h, occupied, constellationNames, layers.opacity, centerNames ? centers : undefined);
         for (const [id, box] of regions.boxes)
             if (details?.has(id) && (!drawGround || groundOpacity < 1 || directionFor(targets.get(id)).alt >= 0))
                 hits.set(id, [box]);
