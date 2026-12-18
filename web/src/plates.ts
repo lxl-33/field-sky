@@ -8,21 +8,29 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:stri
     const base=manifest?.slice(0,manifest.lastIndexOf('/')+1)??''
     const plates:Plate[]=manifest?(await (await fetch(manifest)).json()).plates:[]
     const stars=new Map(catalog.stars.map(star=>[star[0],star]))
-    // Keep the original stacking order and only load a texture on first sight.
+    // The source order remains the stacking order, even when images are
+    // created on demand or a previously evicted plate comes back into view.
+    let order=0
     function makeImage(url:string){
-        const image=document.createElement('img')
-        image.alt=''
-        image.hidden=true
-        layer.append(image)
-        return {image,url,opacity:0,transform:'',seen:0}
+        return {image:undefined as HTMLImageElement|undefined,url,order:++order,clip:'',opacity:0,transform:'',seen:0}
     }
     type Tile=ReturnType<typeof makeImage>
     const visible=new Set<Tile>()
+    const idle=new Map<string,Set<Tile>>()
     let generation=0
     function show(tile:Tile,opacity:number,transform:string){
-        const {image}=tile
+        let image=tile.image
+        if(!image){
+            image=tile.image=document.createElement('img')
+            image.alt=''
+            image.style.zIndex=String(tile.order)
+            if(tile.clip)image.style.clipPath=tile.clip
+            image.src=tile.url
+            layer.append(image)
+        }
         if(!tile.seen){
-            if(!image.hasAttribute('src'))image.src=tile.url
+            const group=idle.get(tile.url)
+            if(group?.delete(tile)&&!group.size)idle.delete(tile.url)
             image.hidden=false
             visible.add(tile)
         }
@@ -35,6 +43,29 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:stri
             tile.transform=transform
         }
         tile.seen=generation
+    }
+    function retire(limit:number){
+        for(const tile of visible)if(tile.seen!==generation){
+            tile.image!.hidden=true
+            tile.seen=0
+            visible.delete(tile)
+            const group=idle.get(tile.url)??new Set<Tile>()
+            idle.delete(tile.url)
+            idle.set(tile.url,group.add(tile))
+        }
+        // Keep a few recent pictures for pan reversals. A hidden image still
+        // holds its resource, including every frame of an animated plate.
+        while(idle.size>limit){
+            const [url,group]=idle.entries().next().value!
+            idle.delete(url)
+            for(const tile of group){
+                tile.image!.remove()
+                tile.image!.removeAttribute('src')
+                tile.image=undefined
+                tile.opacity=0
+                tile.transform=''
+            }
+        }
     }
     const pictures=plates.map(plate=>{
         // A fitted frame projects the transparent padding independently of the measured joints.
@@ -56,8 +87,8 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:stri
         draw(weights:ReadonlyMap<string,number>,frame:(ra:number,dec:number)=>Direction,project:ReturnType<typeof screenProject>,view:Direction,w:number,h:number,fov:number,equidistant:boolean){
             const hidden=weights.size===0
             if(layer.hidden!==hidden)layer.hidden=hidden
-            if(hidden)return
             generation++
+            if(hidden){retire(0);return}
             const scale=Math.min(w,h)/(2*Math.tan(fov*rad/2))
             for(const {id,center,corners,image} of pictures){
                 const weight=weights.get(id)
@@ -90,12 +121,7 @@ export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:stri
                 const column=(p:number[])=>[(p[0]-o[0])/side,(p[1]-o[1])/side,0,(p[2]-o[2])/side]
                 show(image,weight,'matrix3d('+[...column(u),...column(v),0,0,1,0,o[0],o[1],0,o[2]].join(',')+')')
             }
-            // Visit only the images that were on screen, even in a large theme.
-            for(const tile of visible)if(tile.seen!==generation){
-                tile.image.hidden=true
-                tile.seen=0
-                visible.delete(tile)
-            }
+            retire(3)
         }
     }
 }

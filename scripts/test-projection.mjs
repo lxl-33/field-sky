@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {loadPlates} from '../web/assets/js/plates.js'
 import {localFrame,screenProject} from '../web/assets/js/sky.js'
 import {landscape} from '../web/assets/js/landscape.js'
@@ -14,6 +15,21 @@ for(const fixed of [true,false])for(const alt of [-89,20,89]){
     }
 }
 
+// Compare the per-frame basis against the full spherical solution for every
+// catalogued star. Test both camera models around the north seam and poles.
+const catalog=JSON.parse(readFileSync(new URL('../web/assets/catalog.json',import.meta.url)))
+for(const fixed of [true,false])for(const lat of [-86,0,31,89]){
+    const sky=localFrame({lat,lon:120},Date.UTC(2026,5,21,15))
+    const project=screenProject({az:359.9,alt:lat},0,64,411,923,fixed)
+    const fast=project.fromAxes([sky(0,0),sky(90,0),sky(0,90)])
+    for(const [,ra,dec] of catalog.stars){
+        const a=ra*Math.PI/180,d=dec*Math.PI/180
+        const p=project(sky(ra,dec)),q=fast(Math.cos(a)*Math.cos(d),Math.sin(a)*Math.cos(d),Math.sin(d))
+        assert.equal(p.depth>0,q.depth>0)
+        if(p.x>=-50&&p.x<461&&p.y>=-50&&p.y<973)assert(Math.hypot(p.x-q.x,p.y-q.y)<1e-7)
+    }
+}
+
 // Count writes, including assigning the same value to an attribute twice.
 let writes=0
 const watch=obj=>new Proxy(obj,{set(target,key,value){
@@ -22,10 +38,11 @@ const watch=obj=>new Proxy(obj,{set(target,key,value){
 }})
 const images=[]
 const layer=watch({hidden:true,append(image){images.push(image)}})
-globalThis.document={createElement:()=>watch({style:watch({}),hasAttribute(key){return key in this}})}
+globalThis.document={createElement:()=>watch({style:watch({}),remove(){images.splice(images.indexOf(this),1)},removeAttribute(key){delete this[key]}})}
 const stars=[['HIP 1',0,0],['HIP 2',12,0],['HIP 3',0,12]]
 const anchors=[[1,0,0],[2,1,0],[3,0,1]]
 const plates=[{id:'A',image:'a.webp',anchors},{id:'B',image:'b.webp',anchors,triangles:[[0,1,2]]}]
+for(const id of ['C','D','E','F'])plates.push({id,image:id+'.webp',anchors})
 globalThis.fetch=async()=>({json:async()=>({plates})})
 const atlas=await loadPlates(layer,{stars},'test/theme.json')
 const frame=localFrame({lat:33,lon:116},Date.UTC(2026,11,19))
@@ -38,11 +55,10 @@ function draw(id,view=center,weight=1){
     atlas.draw(...args)
     assert.equal(writes,0,'a repeated draw must leave the DOM untouched')
 }
+assert.equal(images.length,0)
 draw('A')
 assert.equal(images[0].src,'test/a.webp')
-assert.equal(images[1].src,undefined)
-draw('')
-assert.ok(layer.hidden)
+assert.equal(images.length,1)
 draw('B',center,.5)
 assert.ok(images[0].hidden&&!images[1].hidden&&!layer.hidden)
 assert.equal(images[1].style.opacity,'0.5')
@@ -50,4 +66,13 @@ draw('B',{az:center.az+165,alt:-center.alt})
 assert.ok(images.every(image=>image.hidden))
 draw('A')
 assert.ok(!images[0].hidden&&images[1].hidden)
+for(const id of ['C','D','E','F'])draw(id)
+assert.equal(images.length,4)
+assert(!images.some(i=>i.src==='test/a.webp'))
+draw('A')
+assert.equal(images.length,4)
+assert.equal(images.find(i=>!i.hidden).style.zIndex,'1')
+draw('')
+assert.ok(layer.hidden)
+assert.equal(images.length,0)
 console.log('Ray round trips, lazy plate loading, visibility and duplicate DOM writes passed')
