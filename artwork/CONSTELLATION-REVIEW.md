@@ -2,15 +2,16 @@
 
 [北天三座叠图](previews/northern.jpg) · [古典鎏金全图](previews/classical.jpg) · [月光写实全图](moonlight/atlas.jpg)
 
-## 这次重绘的三座
+## 北天三座和巨蟹座
 
-下表列出从地面仰望时用来辨认部位的恒星。两套彩色插画分别测量了全部 40 个连线星点。线描单独校准，也供星晶主题在这三座上使用。
+下表列出从地面仰望时用来辨认部位的恒星。两套彩色插画分别测量了全部 46 个连线星点。线描单独校准，也供星晶主题在这四座上使用。
 
 | 星座 | 图上部位与 HIP 编号 |
 |---|---|
 | 天龙座 | 龙眼 85670、角根 87833、下颌 85829、颈背 87585。长颈经 94376、97433、94648、89937 回转，肩背经 83895、80331、78527、75458，长尾经 68756、61281 收至 56211。 |
 | 大熊座 | 北斗斗柄沿头颈伸展。摇光 67301 在鼻尖，开阳 65378 在眼部，玉衡 62956 在颈部，天权 59774 在肩部。天枢 54061 在背上，天璇 53910 和天玑 58001 在胸腹。前腿经 57399、54539 到 50372 和 50801，后腿经 48402、46853 到 44471 和 44127。48319、46733 和 41704 落在腰背和圆臀。 |
 | 小熊座 | 小熊四足行走，北极星 11767 落在向前迈出的爪尖，星线经腕部 85822、肘部 82080 到达肩部 77055。79822 在体侧，72607 在背部，75097 在臀背。 |
+| 巨蟹座 | 以图中左右为准。HIP 42806 和 42911 落在甲壳上，44066 在左螯根部，43103 在右螯掌，40843 在右螯下方的关节，40526 在左侧最后一条步足上。 |
 
 [《天空与望远镜》的天龙座星图与古图](https://skyandtelescope.org/astronomy-news/meet-the-draco-constellation-the-dragon-between-the-dippers/)给出了两种龙眼画法。这里采用侧脸，把一颗亮星放在眼睛，另一颗放在角根。膜翼和四爪是这次重绘的造型选择。
 
@@ -35,7 +36,7 @@
 
 点击星座名查看参考原画。古典、月光、线描各有 89 图，巨蛇座分两幅。船尾座与船帆座链接到南船合图，巨蛇座链接到蛇夫合图。月光版这三座缺少独立参考，主要核查了星线和端点。星晶主题另有三幅独立插画，列在表后。
 
-古典版的天兔、飞鱼和月光版另 15 幅的主要部位方向与对照图相反。月光版蛇夫、巨蛇尾和室女另有局部错位。这次只更新北天三座，其他差异保留在记录中。
+古典版的天兔、飞鱼和月光版另 15 幅的主要部位方向与对照图相反。月光版蛇夫、巨蛇尾和室女另有局部错位。本轮更新了北天三座和巨蟹座，其他差异保留在记录中。
 
 | 星座与参考图 | 古典鎏金 | 月光写实 | 线描 |
 |---|---|---|---|
@@ -61,7 +62,7 @@
 | [鲸鱼座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/cetus.png) Cet | 头尾同向。颈侧 HIP 10324 在轮廓外，本地也缺 HIP 10826 两段连线。 | 鲸头和海怪头都在左，尾都在右。参考多连 HIP 10826。 | 头尾同向，头部星环在头顶，尾卷高于对应星链。 |
 | [蝘蜓座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/chamaeleon.png) Cha | 头和卷尾分别贴近星链两端。 | 眼在右，蜷尾在左。 | 头、脊和卷尾同向，四肢简化。 |
 | [圆规座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/circinus.png) Cir | 铰链和两脚尖与参考同向。 | **反向**　HIP 71908 是本图闭合的针尖，参考为圆规铰链端。 | 双脚和铰链同向，尖端附近有轻微偏离。 |
-| [巨蟹座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/cancer.png) Cnc | 蟹钳与后足的主要方向相符，钳尖细节不同。 | 蟹身约转四分之一圈，双钳从星链左侧移向上侧。 | 双钳朝上，HIP 44066 在左钳下方，腿尖未延伸到 HIP 40526。 |
+| [巨蟹座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/cancer.png) Cnc | 背视图。两颗星落在甲壳上，HIP 44066 在左螯根部，43103 在右螯掌。 | 与古典版统一方向。HIP 40843 在右螯与第一步足之间的关节，参考图更靠近第一步足。 | 两只螯张开，四对步足分开，左侧末步足延伸至 HIP 40526。 |
 | [天鸽座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/columba.png) Col | 喙与尾羽同向，胸部标记 HIP 27628 靠近翼根。 | 鸟首仍向右，参考一翼向下，本图下方星链落尾羽。 | 头尾和举翼同向，鸟喙高于参考，省略了橄榄枝。 |
 | [后发座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/coma-berenices.png) Com | 发卷延展方向相近，蝴蝶结固定在不同端点。 | 发束都呈折角，束带和发梢摆放不同。 | 发结和发梢同向，发卷内弯比参考明显。 |
 | [南冕座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/corona-australis.png) CrA | 冠环随星弧延伸，叶枝开口位置不同。 | 月桂冠开口及两端星链一致。 | 叶冠开口和星弧同向。 |

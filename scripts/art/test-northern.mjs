@@ -15,7 +15,9 @@ const landmarks={
     UMa:[[67301,'nose'],[65378,'eye'],[62956,'neck'],[59774,'shoulder'],
         [41704,'rump'],[50372,'forepaw'],[44471,'hind paw']],
     UMi:[[11767,'forepaw'],[85822,'wrist'],[82080,'elbow'],[77055,'shoulder'],
-        [79822,'flank'],[72607,'back'],[75097,'upper rump']]
+        [79822,'flank'],[72607,'back'],[75097,'upper rump']],
+    Cnc:[[42911,'shell'],[42806,'front carapace'],[44066,'left claw joint'],
+        [43103,'right pincer'],[40843,'right claw joint'],[40526,'left rear leg']]
 }
 for(const theme of ['classical','moonlight']){
     const {plates}=read('themes/'+theme+'/theme')

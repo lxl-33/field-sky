@@ -590,32 +590,37 @@
     "id": "Cnc",
     "initialPlan": [
       [
-        42911,
-        "38,44",
-        "shell"
+        43103,
+        "80.1,22.2",
+        "right pincer"
       ],
       [
-        44066,
-        "9,49",
-        "left claw"
+        42806,
+        "55.4,37.3",
+        "front carapace"
       ],
       [
         40843,
-        "83,40",
-        "right claw"
+        "85.0,45.7",
+        "right claw joint"
       ],
       [
-        43103,
-        "66,12",
-        "raised pincer"
+        42911,
+        "43.1,41.7",
+        "shell"
       ],
       [
         40526,
-        "39,88",
-        "left hind leg"
+        "23.3,81.8",
+        "left rear leg"
+      ],
+      [
+        44066,
+        "15.0,40.3",
+        "left claw joint"
       ]
     ],
-    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Cancer top view of a marine crab, broad mottled vermilion and dark blue shell, two enormous serrated pincers raised to left and right, eight walking legs. No water. Placement targets: shell at (38,44); left claw at (9,49); right claw at (83,40); raised pincer at (66,12); left hind leg at (39,88)."
+    "prompt": "Create a stunning original zoological cutout for a fine celestial atlas. Use the attached rough silhouette sketch strictly as anatomical blocking, not as a style reference. Replace all cartoon shapes completely with lifelike realistically detailed and well-proportioned anatomy, high-end art direction, a crisp clear silhouette, and finely resolved texture. Strictly a SQUARE transparent canvas with true transparent alpha outside the creature, including all negative spaces. Entire subject in frame with breathing room around it. No ground, no cast shadow whatsoever, no reflection, light rays, haze, text, stars, diagram, constellation lines or background of any type. Keep the orientation, layout, scale and landmarks of the reference as they correspond to astronomical coordinates. Coordinates are given in percent from top-left. A magnificent blue-green swimming crab in true dorsal overhead view, looking straight to the TOP of the canvas. A clean bold almost symmetrical fan-shaped silhouette with TWO powerful lifted open pincers like opposing crescents framing the space above its head, and exactly EIGHT anatomically segmented walking legs, FOUR ON EACH SIDE, behind those claws, as in the guide. Keep narrow clean spaces between the legs. The legs reach down and outward from the shell and end with tapered points. Authentic natural proportions and joints, graceful silhouette, correct natural history crab anatomy, two small black eyes beneath the pincers. Distinct wide gently domed blue-teal carapace from x23 to 77 with natural branching ridges, small lateral serrations and subtle ivory speckles, sapphire and blue-green jointed legs edged in pale gold, oversize sculptural robust claws with striking burnt coral, russet orange and cream tips meeting inwards at the top, realistic serrated pincer edges. The left claw has its joint at (15,40), right claw at (85,45) with the base of its curved pincer at (80,22), the left rearmost leg bends at (24,81). Keep silhouette spacious and lobster-free. No glyph, no symbols or jewels on shell, no tail, no heart shape. An extraordinary hand-tinted 18th century natural history copperplate engraving. Sculptural modeling with VERY VISIBLE fine engraved crosshatching, luminous gilded contour lines, antique golden and champagne highlights traced in fine lines, deep teal and umber shadows. Jewel-like hand-colored copper etching on transparent alpha suitable for a midnight navy sky. Classical engraved celestial atlas quality, richly detailed, no paper, no flat shapes."
   },
   {
     "id": "Col",

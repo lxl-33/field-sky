@@ -217,5 +217,41 @@
     ],
     "prompt": "Create a stunning original zoological cutout for a fine celestial atlas. Use the attached rough silhouette sketch strictly as anatomical blocking, not as a style reference. Replace all cartoon shapes completely with lifelike realistically detailed and well-proportioned anatomy, high-end art direction, a crisp clear silhouette, and finely resolved texture. Strictly a SQUARE transparent canvas with true transparent alpha outside the creature, including all negative spaces. Entire subject in frame with breathing room around it. No ground, no cast shadow whatsoever, no reflection, light rays, haze, text, stars, diagram, constellation lines or background of any type. Keep the orientation, layout, scale and landmarks of the reference as they correspond to astronomical coordinates. Coordinates are given in percent from top-left. One real BABY BROWN BEAR cub casually walking toward the LEFT on all fours in a gentle natural stride, as seen in side profile with its inquisitive head turned slightly toward the viewer. An unmistakable adorable plump young bear, rounded domed forehead, small circular ears, lively gentle dark eyes, black button nose, pale warm honey face, creamy tan muzzle, lush soft fluffy golden cinnamon coat with richer brown legs. Short muzzle, stubby strong legs, round belly, short compact body and completely smooth rounded rump without any visible tail. No adult hump. The cub's entire weight is supported by ordinary paws facing DOWN in a relaxed natural quadruped stance. No reaching up, no human arms, no palm toward viewer, no paw pads visible. Show FOUR distinct short stout legs and four separate soft paws with gentle natural claws and negative space between each foot. The nearer foreleg takes a short step diagonally forward, relaxed and weight-bearing. Keep that leg short and stocky as on a real young grizzly cub, bending subtly from the elbow (47,62) through wrist (34,75) to its downward facing planted forepaw (24,82). Position the other three paws close to ground level centered at (45,80), (62,79), (82,82) with visible separation. Face at (25,42), ear at (39,26), shoulder (50,45), top line of the back (60,24), rump near (85,42). Accurately recreate a cub with realistic wildlife anatomy, not a toy. Photorealistic professional wildlife photograph, gentle warm key and cool moonlit silver-white rim-light from the upper left. Natural matte colors, subtly luminous crisp texture with individual strands or articulated surface detail in sharp focus. No illustration linework, authentic three-dimensional anatomy, absolutely no environmental background, true transparency.",
     "cleanup": "Create a stunning original zoological cutout for a fine celestial atlas. Use the attached rough silhouette sketch strictly as anatomical blocking, not as a style reference. Replace all cartoon shapes completely with lifelike realistically detailed and well-proportioned anatomy, high-end art direction, a crisp clear silhouette, and finely resolved texture. Strictly a SQUARE transparent canvas with true transparent alpha outside the creature, including all negative spaces. Entire subject in frame with breathing room around it. No ground, no cast shadow whatsoever, no reflection, light rays, haze, text, stars, diagram, constellation lines or background of any type. Keep the orientation, layout, scale and landmarks of the reference as they correspond to astronomical coordinates. Coordinates are given in percent from top-left. Image 1 provides the NEW required pose and position. Image 2 provides the rendering style, fur detail, colors and bear cub identity ONLY. Change the viewing angle to three-quarter FRONT view of this same little brown bear cub walking obliquely towards us and slightly left. Its short round body recedes behind the face toward the upper right in perspective. The face should be large, warm and expressive, rounded ears and dark intelligent docile eyes gazing slightly toward the viewer. Strong but short stocky legs, plush coat and cute round feet. Make this a realistic, anatomically correct FORESHORTENED baby bear walking with four separate paws facing down. The closest forepaw steps forward at (25%,82%) on the ground, other front leg down at (12%,74%). Two rear legs at (51%,72%) and (66%,78%). Exactly FOUR legs and paws with visible gaps between. Head center at (28%,41%). Shoulder at (50%,46%). NO visible tail. Do not stretch any leg or make a humanlike gesture. Preserve the squarish, compact almost as tall as wide silhouette from image 1, and natural anatomy. Leave the rightmost quarter of the square empty, the complete walking animal sits towards the left as in the first guide. Absolutely no shadows or ground. Entirely transparent. Photorealistic professional wildlife photograph, gentle warm key and cool moonlit silver-white rim-light from the upper left. Natural matte colors, subtly luminous crisp texture with individual strands or articulated surface detail in sharp focus. No illustration linework, authentic three-dimensional anatomy, absolutely no environmental background, true transparency."
+  },
+  {
+    "id": "Cnc",
+    "initialPlan": [
+      [
+        43103,
+        "80.1,22.2",
+        "right pincer"
+      ],
+      [
+        42806,
+        "55.4,37.3",
+        "front carapace"
+      ],
+      [
+        40843,
+        "85.0,45.7",
+        "right claw joint"
+      ],
+      [
+        42911,
+        "43.1,41.7",
+        "shell"
+      ],
+      [
+        40526,
+        "23.3,81.8",
+        "left rear leg"
+      ],
+      [
+        44066,
+        "15.0,40.3",
+        "left claw joint"
+      ]
+    ],
+    "prompt": "Create a stunning original zoological cutout for a fine celestial atlas. Use the attached rough silhouette sketch strictly as anatomical blocking, not as a style reference. Replace all cartoon shapes completely with lifelike realistically detailed and well-proportioned anatomy, high-end art direction, a crisp clear silhouette, and finely resolved texture. Strictly a SQUARE transparent canvas with true transparent alpha outside the creature, including all negative spaces. Entire subject in frame with breathing room around it. No ground, no cast shadow whatsoever, no reflection, light rays, haze, text, stars, diagram, constellation lines or background of any type. Keep the orientation, layout, scale and landmarks of the reference as they correspond to astronomical coordinates. Coordinates are given in percent from top-left. A magnificent blue-green swimming crab in true dorsal overhead view, looking straight to the TOP of the canvas. A clean bold almost symmetrical fan-shaped silhouette with TWO powerful lifted open pincers like opposing crescents framing the space above its head, and exactly EIGHT anatomically segmented walking legs, FOUR ON EACH SIDE, behind those claws, as in the guide. Keep narrow clean spaces between the legs. The legs reach down and outward from the shell and end with tapered points. Authentic natural proportions and joints, graceful silhouette, correct natural history crab anatomy, two small black eyes beneath the pincers. Distinct wide gently domed blue-teal carapace from x23 to 77 with natural branching ridges, small lateral serrations and subtle ivory speckles, sapphire and blue-green jointed legs edged in pale gold, oversize sculptural robust claws with striking burnt coral, russet orange and cream tips meeting inwards at the top, realistic serrated pincer edges. The left claw has its joint at (15,40), right claw at (85,45) with the base of its curved pincer at (80,22), the left rearmost leg bends at (24,81). Keep silhouette spacious and lobster-free. No glyph, no symbols or jewels on shell, no tail, no heart shape. Photorealistic professional wildlife photograph, gentle warm key and cool moonlit silver-white rim-light from the upper left. Natural matte colors, subtly luminous crisp texture with individual strands or articulated surface detail in sharp focus. No illustration linework, authentic three-dimensional anatomy, absolutely no environmental background, true transparency."
   }
 ]
