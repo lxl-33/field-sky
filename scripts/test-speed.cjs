@@ -127,6 +127,49 @@ const fs=require('node:fs')
         await page.click('#speed')
         await page.click('#speed-live')
         await rate(1)
+        await page.click('#speed')
+        const fastSwipe=async dx=>{
+            const stamp=Date.now()/1000-.1
+            for(const [type,offset,ms] of [['touchStart',0,0],['touchMove',dx/2,16],['touchMove',dx,32],['touchEnd',dx,40]])
+                await session.send('Input.dispatchTouchEvent',{type,timestamp:stamp+ms/1000,
+                    touchPoints:type==='touchEnd'?[]:[{x:x+offset,y}]})
+        }
+        await fastSwipe(120)
+        await rate(-1101)
+        assert.equal(await page.innerText('#speed-value'),'-1101×')
+        assert.equal(await digits(),'1101')
+        await page.click('#speed-custom')
+        assert.equal(await page.getAttribute('#speed-reverse','aria-pressed'),'true')
+        assert.deepEqual(await wheels.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-valuemax'))),['1','1','0','1'])
+        if(process.env.SPEED_PREVIEW)await page.screenshot({path:'build/speed-reverse.png'})
+        await wheels.last().press('ArrowUp')
+        assert.equal(await digits(),'1100')
+        await wheels.nth(1).press('ArrowDown')
+        await wheels.nth(2).press('9')
+        assert.equal(await digits(),'1090')
+        await page.click('#speed-apply')
+        await rate(-1090)
+        await page.click('#speed')
+        await fastSwipe(-120)
+        await rate(2003)
+        assert.equal(await page.innerText('#speed-value'),'2003×')
+        await page.click('#speed-custom')
+        await page.click('#speed-reverse')
+        assert.equal(await digits(),'1101')
+        await page.click('#speed-forward')
+        assert.equal(await page.innerText('#speed-value'),'1101×')
+        await page.click('#speed-pause')
+        await rate(0)
+        config=config.replace('defaultRate = 300','defaultRate = -1101').replace(/^speedSwipe = .*$/m,'')
+            .replace('glideMs = 850','glideMs = 220').replace(/^swipePxPerMs = .*$/m,'')
+        await page.reload()
+        await rate(-1101)
+        const upgraded=await page.evaluate(async()=>{
+            const {loadConfig}=await import('/js/config.js')
+            const c=await loadConfig()
+            return [c.time.glideMs,c.features.speed.swipePxPerMs]
+        })
+        assert.deepEqual(upgraded,[850,1.1])
         config=config.replace(/^timeline = .*$/m,'').replace(/^glideMs = .*$/m,'').replace('hoursEachSide = 1','hoursEachSide = 20')
             .replace(/^speed = .*$/m,'').replace(/\[features.speed\][^[]+/,'').replace(/\[layout.icons.speed\][^[]+/,'')
         await page.reload()
@@ -161,14 +204,14 @@ const fs=require('node:fs')
             performance.now=()=>t
             Date.now=()=>start+t
             try{
-                const clock=observationClock('zh-CN',{hoursEachSide:1,glideMs:220,stepMinutes:1,firstYear:1800,lastYear:2050},()=>{})
+                const clock=observationClock('zh-CN',{hoursEachSide:1,glideMs:850,stepMinutes:1,firstYear:1800,lastYear:2050},()=>{},1.1)
                 clock.setRate(300)
                 clock.setRate(2004)
                 t=1000
                 const advanced=clock.now()-start
                 const strip=document.getElementById('timeline')
                 const width=strip.clientWidth-16
-                const pointer=(id,x,type='mouse')=>({pointerId:id,clientX:x,pointerType:type,timeStamp:t,button:0,preventDefault(){}})
+                const pointer=(id,x,type='mouse')=>({pointerId:id,clientX:x,clientY:20,pointerType:type,timeStamp:t,button:0,preventDefault(){}})
                 strip.setPointerCapture=()=>{}
                 const originalOffset=clock.offset()
                 strip.onpointerdown(pointer(1,width))
@@ -196,17 +239,17 @@ const fs=require('node:fs')
                 clock.setRate(0)
                 function flick(){
                     strip.onpointerdown(pointer(1,width,'touch'))
-                    t+=32
+                    t+=150
                     strip.onpointermove(pointer(1,width*.75,'touch'))
                     strip.onpointerup(pointer(1,width*.75,'touch'))
                 }
                 flick()
                 const from=clock.now()
-                t+=110
+                t+=425
                 const halfway=clock.now()
-                t+=110
+                t+=425
                 const to=clock.now()
-                const eased=from<halfway&&halfway<to&&halfway-from>to-halfway&&to-from<=10*60000
+                const eased=from<halfway&&halfway<to&&halfway-from>to-halfway&&to-from<=20*60000&&clock.rate()===0
                 flick()
                 t+=60
                 strip.onpointerdown(pointer(1,0,'touch'))
@@ -214,16 +257,39 @@ const fs=require('node:fs')
                 t+=300
                 strip.onpointerup(pointer(1,0,'touch'))
                 const stopped=clock.now()===stop
+                const fast=(dx,hold=0)=>{
+                    strip.onpointerdown(pointer(1,0,'touch'))
+                    t+=25
+                    strip.onpointermove(pointer(1,dx,'touch'))
+                    t+=hold
+                    strip.onpointerup(pointer(1,dx,'touch'))
+                }
+                fast(100)
+                const reverse=clock.now()===stop&&clock.rate()===-1101&&clock.frameDue(34)
+                t+=1000
+                const back=clock.now()===stop-1101000
+                fast(-100)
+                const forward=clock.rate()===2003&&clock.now()===stop-1101000
+                clock.setRate(0)
+                fast(100,120)
+                const held=clock.rate()===0&&clock.now()===stop-1101000
                 clock.setRate(2003)
                 t+=1e9
                 const end=clock.now()===new Date(2051,0,1).getTime()-1&&clock.rate()===0
+                clock.setRate(-1101)
+                t+=1e10
+                const beginning=clock.now()===new Date(1800,0,1).getTime()&&clock.rate()===0
+                clock.setRate(1)
+                t+=1000
+                const depart=clock.now()===new Date(1800,0,1).getTime()+1000
                 clock.live()
-                return {advanced,deferred,scrubbed,moved,released,cancelled,paused,resumed,eased,stopped,end,live:clock.now()===Date.now()}
+                return {advanced,deferred,scrubbed,moved,released,cancelled,paused,resumed,eased,stopped,reverse,back,forward,held,end,beginning,depart,live:clock.now()===Date.now()}
             }finally{delete performance.now;Date.now=original}
         })
         assert.deepEqual(times,{advanced:300000,deferred:true,scrubbed:3900000,moved:true,released:7800000,
-            cancelled:true,paused:7800000,resumed:7801000,eased:true,stopped:true,end:true,live:true})
+            cancelled:true,paused:7800000,resumed:7801000,eased:true,stopped:true,reverse:true,back:true,forward:true,held:true,
+            end:true,beginning:true,depart:true,live:true})
         assert.deepEqual(errors,[])
-        console.log('Continuous time preview, touch, release, cancellation, repeat swipes, speed wheels, live and migration passed')
+        console.log('Time scrubbing, momentum, bidirectional flicks, signed wheels, date bounds and configuration migration passed')
     }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

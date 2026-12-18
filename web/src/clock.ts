@@ -1,8 +1,9 @@
 import type {TimeOptions} from './config.js'
+export const minRate=-1101
 export const maxRate=2003
 const minute = 60000
 
-export function observationClock(locale:string, options:TimeOptions, redraw:()=>void) {
+export function observationClock(locale:string, options:TimeOptions, redraw:()=>void, swipePxPerMs=0) {
     const panel = document.getElementById('time-panel')!
     const toggle = document.getElementById('time-toggle')!
     const date = document.getElementById('date') as HTMLInputElement
@@ -34,10 +35,12 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     let offsetMinutes = 0
     let base = 0
     let rate = 1
-    let drag:{id:number,x:number,start:number,preview:number,msPerPixel:number,lastX:number,lastAt:number,velocity:number}|undefined
+    type Drag={id:number,x:number,y:number,at:number,start:number,preview:number,msPerPixel:number,
+        lastX:number,lastAt:number,velocity:number,canSwipe:boolean,swipeRate?:number}
+    let drag:Drag|undefined
     let glide:{at:number,from:number,to:number}|undefined
     function frameDue(elapsed:number){
-        return !!glide||(!drag&&elapsed>=1000/Math.min(30,Math.max(1,rate)))
+        return !!glide||(!drag&&elapsed>=1000/Math.min(30,Math.max(1,Math.abs(rate))))
     }
     const now = () => {
         if(drag)return drag.preview
@@ -48,10 +51,10 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         }
         if(epoch===null)return Date.now()
         const ms=epoch+(performance.now()-base)*rate
-        if(ms>=latest&&rate!==0){
+        if((ms>=latest&&rate>0)||(ms<=earliest&&rate<0)){
             rate=0
-            epoch=latest
-            offsetMinutes=(latest-Date.now())/minute
+            epoch=bounded(ms)
+            offsetMinutes=(epoch-Date.now())/minute
         }
         return bounded(ms)
     }
@@ -122,9 +125,25 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         strip.setPointerCapture(e.pointerId)
         const start=now()
         if(glide)set(start)
-        drag={id:e.pointerId,x:e.clientX,start,preview:start,msPerPixel:span/Math.max(1,strip.clientWidth-16),
-            lastX:e.clientX,lastAt:e.timeStamp,velocity:0}
+        drag={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,start,preview:start,
+            msPerPixel:span/Math.max(1,strip.clientWidth-16),lastX:e.clientX,lastAt:e.timeStamp,velocity:0,
+            canSwipe:swipePxPerMs>0&&e.pointerType==='touch'}
         redraw()
+    }
+    // Judge the whole stroke, not a single noisy event. Once a deliberate
+    // time drag has started, speeding up near the end cannot change playback.
+    function swipeRate(d:Drag,e:PointerEvent){
+        if(!d.canSwipe)return
+        const dx=d.x-e.clientX,distance=Math.abs(dx)
+        const speed=distance/Math.max(16,e.timeStamp-d.at)
+        if(speed<swipePxPerMs||distance<Math.abs(d.y-e.clientY)*1.5){
+            if(distance>=12)d.canSwipe=false
+            return
+        }
+        if(distance<40)return 0 // Wait for enough travel before choosing a speed.
+        // Start at 300× and increase in 50× steps as the swipe gets faster.
+        const magnitude=50*Math.round((300+900*(speed/swipePxPerMs-1))/50)
+        return Math.min(maxRate,Math.max(minRate,Math.sign(dx)*magnitude))
     }
     strip.onpointermove=e=>{
         if(e.pointerId!==drag?.id)return
@@ -135,21 +154,33 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         drag.velocity=dt<80&&speed*drag.velocity>0 ? .6*speed+.4*drag.velocity : speed
         drag.lastAt=e.timeStamp
         drag.lastX=e.clientX
-        const preview=bounded(drag.start+(drag.x-e.clientX)*drag.msPerPixel)
-        if(preview===drag.preview)return
+        const candidate=swipeRate(drag,e)
+        const speedChoice=candidate||undefined
+        const preview=candidate!==undefined?drag.start:bounded(drag.start+(drag.x-e.clientX)*drag.msPerPixel)
+        if(preview===drag.preview&&speedChoice===drag.swipeRate)return
+        drag.swipeRate=speedChoice
         drag.preview=preview
         redraw()
     }
     strip.onpointerup=e=>{
         if(e.pointerId!==drag?.id)return
         const {x,start,msPerPixel,lastAt,velocity}=drag
+        // Touch release can arrive a frame later with the same coordinates.
+        const choice=e.clientX===drag.lastX?drag.swipeRate:swipeRate(drag,e)
+        if(choice){
+            // Holding a speed preview cancels it without jumping along the ruler.
+            if(e.timeStamp-lastAt<80)rate=choice
+            set(epoch===null&&rate===1?null:start)
+            refresh()
+            return
+        }
         const delta=(x-e.clientX)*msPerPixel
         const from=bounded(start+delta)
-        // A short cubic ease-out matches the release speed. A deliberate
-        // stop, a fine adjustment or a mouse drag should land precisely.
+        // Match the initial slope of the cubic to the release velocity.
+        // A deliberate stop, a fine adjustment or a mouse drag lands precisely.
         const flick=e.pointerType==='touch'&&Math.abs(x-e.clientX)>=10&&e.timeStamp-lastAt<70&&!reducedMotion.matches
         const travel=flick?Math.max(0,Math.abs(velocity)-.15)*glideMs/3*msPerPixel:0
-        const extra=Math.sign(velocity)*Math.min(travel,span/12,10*minute)
+        const extra=Math.sign(velocity)*Math.min(travel,span/6,20*minute)
         const to=bounded(start+Math.round((delta+extra)/step)*step)
         if(extra&&(to-from)*extra>0){
             drag=undefined
@@ -165,12 +196,13 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     }
     function live(){rate=1;set(null);refresh()}
     function setRate(value:number){
-        if(!Number.isInteger(value)||value<0||value>maxRate||value===rate)return
+        if(!Number.isInteger(value)||value<minRate||value>maxRate||(value===rate&&!glide&&!drag))return
         const ms=now()
         rate=value
         set(ms)
         refresh()
     }
     document.getElementById('live')!.onclick = live
-    return {now,refresh,frameDue,live,setRate,rate:()=>rate,offset:()=>offsetMinutes,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
+    return {now,refresh,frameDue,live,setRate,rate:()=>rate,canSwipe:swipePxPerMs>0,swipeRate:()=>drag?.swipeRate,
+        offset:()=>offsetMinutes,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
 }

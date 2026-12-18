@@ -2,7 +2,7 @@ import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -57,17 +57,27 @@ export async function loadConfig() {
     }
     if (c.features.speed && c.features.speed.defaultRate === undefined) {
         c.features.speed.defaultRate = 300;
-        (c.guide ?? (c.guide = {})).speed = 'features.speed.defaultRate: 300× (0–2003×) / layout.icons.speed';
+        (c.guide ?? (c.guide = {})).speed = 'features.speed.defaultRate: 300× (−1101–2003×) / layout.icons.speed';
     }
     if (c.features.speed)
         icons.speed ?? (icons.speed = { visible: true, bottomOffsetPx: 208 });
-    // Android keeps the previous TOML on upgrade. Preserve custom ruler spans.
-    if (!c.guide?.timeline) {
-        if (c.time.hoursEachSide === 20)
-            c.time.hoursEachSide = 1;
-        (c.guide ?? (c.guide = {})).timeline = 'time.hoursEachSide 控制半条时间尺对应的小时数，停下后按 time.stepMinutes 对齐调时量。time.glideMs 控制轻扫后的滑行时长（0–400 毫秒，0 关闭）。';
+    // Android retains the previous TOML. Only migrate former defaults once.
+    if (!c.guide?.timeline && c.time.hoursEachSide === 20)
+        c.time.hoursEachSide = 1;
+    if (!c.guide?.speedSwipe) {
+        if (c.time.glideMs === 220)
+            c.time.glideMs = 850;
+        const guide = c.guide ?? (c.guide = {});
+        guide.timeline = 'time.hoursEachSide 控制半条时间尺对应的小时数，time.stepMinutes 控制落定步长，time.glideMs 控制减速时长（0–1600 毫秒，0 关闭）。';
+        guide.speedSwipe = '向左快划快进，向右快划后退。features.speed.swipePxPerMs 为快划速度门槛（CSS 像素/毫秒，0 关闭）。';
+        guide.speed = 'features.speed.defaultRate 设置启动倍速（−1101 至 2003），负数后退，0 暂停，1 正常走时。';
     }
-    (_c = c.time).glideMs ?? (_c.glideMs = 220);
+    (_c = c.time).glideMs ?? (_c.glideMs = 850);
+    if (c.features.speed) {
+        const threshold = (_d = c.features.speed).swipePxPerMs ?? (_d.swipePxPerMs = 1.1);
+        if (!Number.isFinite(threshold) || threshold < 0)
+            throw Error('features.speed.swipePxPerMs');
+    }
     for (const id of ['search', 'follow']) {
         if (!icons[id] && c.layout.top.includes(id)) {
             icons[id] = { visible: true, bottomOffsetPx: id === 'search' ? 156 : 104 };
@@ -76,7 +86,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_d = c.features).centerLines ?? (_d.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_e = c.features).centerLines ?? (_e.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);
@@ -91,7 +101,7 @@ export async function loadConfig() {
             throw Error(key);
     }
     if (!(c.time.hoursEachSide > 0 && c.time.stepMinutes > 0 && c.time.firstYear <= c.time.lastYear
-        && Number.isFinite(c.time.glideMs) && c.time.glideMs >= 0 && c.time.glideMs <= 400))
+        && Number.isFinite(c.time.glideMs) && c.time.glideMs >= 0 && c.time.glideMs <= 1600))
         throw Error('time');
     if (!(c.view.minFov > 0 && c.view.minFov <= c.view.fov && c.view.fov <= c.view.maxFov && c.view.maxFov < 180))
         throw Error('view.fov');

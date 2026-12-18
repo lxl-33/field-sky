@@ -1,4 +1,4 @@
-import { maxRate } from './clock.js';
+import { minRate, maxRate } from './clock.js';
 export function speedPicker(clock, msg) {
     const dialog = document.getElementById('speed-editor');
     const trigger = document.getElementById('speed');
@@ -6,6 +6,11 @@ export function speedPicker(clock, msg) {
     const wheels = document.getElementById('speed-wheels');
     const custom = document.getElementById('speed-custom');
     const precision = document.getElementById('speed-precision');
+    const forward = document.getElementById('speed-forward');
+    const reverse = document.getElementById('speed-reverse');
+    const hint = document.querySelector('.time-scale [data-text="present"]');
+    if (clock.canSwipe)
+        hint.textContent = msg.speedSwipe;
     const presets = Array.from(dialog.querySelectorAll('[data-speed]'));
     function expand(open) {
         precision.hidden = !open;
@@ -19,11 +24,21 @@ export function speedPicker(clock, msg) {
             document.getElementById('speed-ones').focus();
     };
     const digits = [0, 0, 0, 0];
-    const thousands = Math.floor(maxRate / 1000);
-    const limit = (i) => i === 0 ? thousands : digits[0] === thousands ? (i === 3 ? maxRate % 10 : 0) : 9;
+    let backwards = false;
+    const maximum = () => backwards ? -minRate : maxRate;
+    // Only constrain a wheel while its more significant digits match the cap.
+    function limit(i) {
+        const cap = String(maximum());
+        for (let j = 0; j < i; j++)
+            if (digits[j] < Number(cap[j]))
+                return 9;
+        return Number(cap[i]);
+    }
     const wrapDigit = (n, max) => ((n % (max + 1)) + max + 1) % (max + 1);
-    const value = () => Number(digits.join(''));
+    const value = () => Number(digits.join('')) * (backwards ? -1 : 1);
     function preview(active = -1, offset = 0) {
+        reverse.setAttribute('aria-pressed', String(backwards));
+        forward.setAttribute('aria-pressed', String(!backwards));
         columns.forEach(({ wheel, rows }, i) => {
             const max = limit(i);
             wheel.setAttribute('aria-valuemax', String(max));
@@ -65,8 +80,8 @@ export function speedPicker(clock, msg) {
         function render(n, offset = 0) {
             const max = limit(i);
             digits[i] = wrapDigit(n, max);
-            if (value() > maxRate)
-                load(maxRate);
+            if (Math.abs(value()) > maximum())
+                load(backwards ? minRate : maxRate);
             preview(i, offset);
         }
         let drag;
@@ -107,9 +122,18 @@ export function speedPicker(clock, msg) {
         return { wheel, rows, reset: () => { drag = undefined; } };
     });
     function load(rate) {
-        const current = String(rate).padStart(4, '0');
+        backwards = rate < 0;
+        const current = String(Math.abs(rate)).padStart(4, '0');
         digits.forEach((_, i) => digits[i] = Number(current[i]));
     }
+    function direction(negative) {
+        backwards = negative;
+        if (Math.abs(value()) > maximum())
+            load(minRate);
+        preview();
+    }
+    reverse.onclick = () => direction(true);
+    forward.onclick = () => direction(false);
     function prepare() {
         expand(false);
         clock.refresh(true);
@@ -117,13 +141,20 @@ export function speedPicker(clock, msg) {
         load(clock.rate());
         preview();
     }
+    let lastSwipe;
     function update() {
+        const swipe = clock.swipeRate();
+        if (swipe !== lastSwipe) {
+            hint.textContent = swipe === undefined ? msg.speedSwipe : (swipe < 0 ? msg.speedReverse : msg.speedForward) + ' ' + Math.abs(swipe) + '×';
+            hint.toggleAttribute('data-flick', swipe !== undefined);
+            lastSwipe = swipe;
+        }
         const text = clock.rate() + '×';
         if (trigger.dataset.rate === text)
             return;
         trigger.dataset.rate = text;
-        for (const preset of presets)
-            preset.setAttribute('aria-pressed', String(Number(preset.dataset.speed) === clock.rate()));
+        load(clock.rate());
+        preview();
         trigger.toggleAttribute("data-long", text.length > 4);
         const combined = dialog.contains(document.getElementById('time-panel'));
         const title = combined ? msg.time : msg.speed;

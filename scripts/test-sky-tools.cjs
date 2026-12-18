@@ -6,12 +6,15 @@ async function test(){
         const errors=[]
         page.on('pageerror',e=>errors.push(e))
         const run=await connect(page)
+        const reverse=(await run('sky_speed',{rate:-1101})).state
+        assert.equal(reverse.rate,-1101)
+        await page.waitForFunction(t=>Date.parse(window.fieldSkyTool('sky_state',{}).state.time)<t,Date.parse(reverse.time))
         assert.equal((await run('sky_speed',{rate:0})).state.rate,0)
         const view={azimuth:155,altitude:35,fov:42}
         const {state}=await run('sky_view',view)
         for(const k in view)assert.equal(state[k],view[k])
         for(const [name,args] of [['eval',{}],['sky_state',null],['sky_night',{on:'true'}],
-            ['sky_speed',{rate:2004}],['sky_speed',{rate:1.2}],['sky_center',{id:'unknown'}],
+            ['sky_speed',{rate:2004}],['sky_speed',{rate:-1102}],['sky_speed',{rate:1.2}],['sky_center',{id:'unknown'}],
             ['sky_view',{...view,fov:0}],['sky_view',{...view,altitude:91}],['sky_state',{extra:0}]]){
             assert.ok((await run(name,args)).error)
         }

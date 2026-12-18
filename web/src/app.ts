@@ -20,7 +20,7 @@ import {artLayer,Figure} from './art.js'
 import {loadTerrain,Terrain} from './terrain.js'
 import {landscape} from './landscape.js'
 import {speedPicker} from './speed.js'
-import {maxRate,observationClock} from './clock.js'
+import {minRate,maxRate,observationClock} from './clock.js'
 import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,search,validSite,wrap} from './sky.js'
 import {loadEngine,solarNames} from './engine.js'
 import {discRadius,drawDisc,moonLight} from './discs.js'
@@ -130,7 +130,8 @@ async function start() {
         skyLight=clamp(Number(dimmer.value)/100,0,1)
         dirty=true
     }
-    const clock=observationClock(locale.tag,config.time,()=>{lastTime=0;dirty=true})
+    const clock=observationClock(locale.tag,config.time,()=>{lastTime=0;dirty=true},
+        enabled('speed')?config.features.speed.swipePxPerMs:0)
     const magnitude=field('magnitude')
     let limit=rangeInput(magnitude,config.magnitude,null)
     for(const input of [dimmer,magnitude]){
@@ -517,7 +518,7 @@ async function start() {
     if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
     if(enabled('speed')){
         const rate=config.features.speed.defaultRate??300
-        clock.setRate(Number.isInteger(rate)&&rate>=0&&rate<=maxRate?rate:300)
+        clock.setRate(Number.isInteger(rate)&&rate>=minRate&&rate<=maxRate?rate:300)
     }
     selected=targets.get(String(state.selected))
     if(selected){engine?.select(selected[0]);setTargetTracking(false)}

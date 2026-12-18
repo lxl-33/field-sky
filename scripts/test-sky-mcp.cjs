@@ -20,6 +20,10 @@ async function test(){
         child.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
         const tools=(await rpc('tools/list')).result.tools
         assert.ok(tools.some(t=>t.name==='sky_weather'))
+        assert.equal(tools.find(t=>t.name==='sky_speed').inputSchema.properties.rate.minimum,-1101)
+        assert.equal((await call('sky_speed',{rate:-1101})).state.rate,-1101)
+        assert.equal((await call('sky_speed',{rate:-1102})).error,'invalid_arguments')
+        assert.equal((await call('sky_live')).state.rate,1)
         assert.equal((await rpc('tools/call',{name:'eval'})).error.code,-32602)
         assert.equal((await call('sky_city',{city:'北京市'})).city,'北京')
         assert.equal((await call('sky_coordinates',{lat:91,lon:0})).error,'invalid_arguments')

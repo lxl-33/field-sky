@@ -1,5 +1,5 @@
 import { search } from './sky.js';
-import { maxRate } from './clock.js';
+import { minRate, maxRate } from './clock.js';
 function tool(name, description, properties = {}) {
     return { type: 'function', name, description, strict: true, parameters: {
             type: 'object', properties, required: Object.keys(properties), additionalProperties: false
@@ -31,7 +31,7 @@ export const skyTools = [
         azimuth: { type: 'number', minimum: 0, maximum: 360 }, altitude: { type: 'number', minimum: -90, maximum: 90 }, fov: { type: 'number' }
     }),
     tool('sky_night', '开启或关闭红光夜视。', { on: { type: 'boolean' } }),
-    tool('sky_speed', '设置整数倍速，0 暂停，1 正常流逝。', { rate: { type: 'integer', minimum: 0, maximum: maxRate } }),
+    tool('sky_speed', '设置整数倍速，负数后退（最低 −1101），正数前进（最高 2003），0 暂停，1 正常流逝。', { rate: { type: 'integer', minimum: minRate, maximum: maxRate } }),
     tool('sky_live', '将观测时间恢复到现在，倍速恢复为 1。')
 ];
 function valid(field, value) {

@@ -22,6 +22,7 @@
 #timeline::-webkit-slider-thumb{appearance:none;width:16px;height:30px;background:linear-gradient(var(--accent),var(--accent)) center/4px 100% no-repeat;}
 #time-panel .time-scale{margin-top:-4px;padding:0 2px;display:grid;grid-template-columns:1fr auto 1fr;font-size:11px}
 .time-scale span:last-child{text-align:right}
+.time-scale [data-flick]{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:600}
 #speed-settings{border-top:1px solid var(--rim);margin:16px 0 2px;font-size:13px;color:var(--muted)}
 #speed-value{font-size:14px}
 #speed-custom{color:var(--accent)}
@@ -32,6 +33,12 @@
 #speed-presets [aria-pressed=true]{background:var(--tint);color:var(--accent);font-weight:600}
 #speed-apply{background:var(--accent);color:#131b26;font-weight:600}
 #speed-precision{padding-top:10px}
+#speed-direction{display:flex;margin:0 auto 8px;width:min(100%,240px);background:#03081266;border-radius:10px;padding:3px}
+#speed-direction button{flex:1;min-height:36px;padding:0;color:var(--muted);font-size:13px}
+#speed-direction button[aria-pressed=true]{background:var(--tint);color:var(--accent);font-weight:600}
+#speed-reverse::before,#speed-forward::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;vertical-align:1px}
+#speed-reverse::before{transform:rotate(135deg);margin-right:6px}
+#speed-forward::after{transform:rotate(-45deg);margin-left:6px}
 #speed-apply,#speed-live{width:100%;margin-top:8px}
 #speed-live{color:var(--accent);font-size:14px}
 #speed-live::before{content:"↺";font-size:18px;margin-right:7px;vertical-align:-1px}
