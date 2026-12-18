@@ -101,11 +101,13 @@ async function start() {
         config.layout.top.push('starVerse');
     // Decode the environment while independent catalogues and the opening
     // verse load. Plate registration only depends on the star catalogue.
+    const labelFamily = getComputedStyle(document.documentElement).getPropertyValue('--sans').trim() || 'sans-serif';
+    const labelsReady = document.fonts.load('500 14px ' + labelFamily, '北落师门A').catch(() => []);
     const starsReady = fetch('catalog.json').then(r => r.json());
     const [catalog, regions, figures, initialPlates, environment] = await Promise.all([
-        starsReady, constellationMap(locale.tag), fetch('art.json').then(r => r.json()),
+        starsReady, constellationMap(locale.tag, labelFamily), fetch('art.json').then(r => r.json()),
         starsReady.then(c => loadPlates(el('plates'), c, enabled('art') ? config.theme.entries[config.theme.active].manifest : null)),
-        environmentReady, starVerse(verse, locale.tag, state, msg)
+        environmentReady, starVerse(verse, locale.tag, state, msg), labelsReady
     ]);
     for (const node of Array.from(document.querySelectorAll('[data-text]'))) {
         node.textContent = msg[node.dataset.text];
@@ -1314,7 +1316,7 @@ async function start() {
                 countStar(s, p.x, p.y, style.radius + .32 * gain);
             if (showNames && (s[4] || s[5]) && s[3] < 1.5) {
                 pen.fillStyle = colorful && daylight > .25 ? '#e2efff' : '#82969b';
-                pen.font = '12px sans-serif';
+                pen.font = '12px ' + labelFamily;
                 const name = title(s);
                 const labelX = p.x + Math.max(r, lens.radius(s[0]) * 1.15) + 6;
                 if (r || colorful && daylight > .25) {

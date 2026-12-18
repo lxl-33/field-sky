@@ -47,7 +47,7 @@ function boundaryPaths(edges, region) {
         });
     });
 }
-export async function constellationMap(locale) {
+export async function constellationMap(locale, fontFamily = 'system-ui,sans-serif') {
     // Label positions are interior points near the star pattern, in B1875 degrees.
     const [names, data] = await Promise.all([
         fetch('constellation-labels.json').then(r => r.json()),
@@ -70,7 +70,7 @@ export async function constellationMap(locale) {
         });
         visible.sort((a, b) => a.distance - b.distance);
         ctx.save();
-        ctx.font = '500 14px system-ui,sans-serif';
+        ctx.font = '500 14px ' + fontFamily;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#e6cf9e';

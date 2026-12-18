@@ -103,6 +103,13 @@ async function test(){
             }else if(mode==='legacy'){
                 const ai=page.locator('#slot-top > #ai-chat')
                 assert.equal(await ai.textContent(),'北落师门')
+                const fonts=await page.evaluate(async()=>{
+                    const regular=await document.fonts.load('400 15px "Noto Sans SC"','北落师门 12:34')
+                    const title=await document.fonts.load('500 23px "Noto Serif SC"','孤悬南天')
+                    return [...regular,...title].map(face=>[face.family,face.status])
+                })
+                assert.deepEqual(fonts,[['Noto Sans SC','loaded'],['Noto Serif SC','loaded']])
+                assert.match(await ai.evaluate(node=>getComputedStyle(node).fontFamily),/Noto Sans SC/)
                 const openAI=async()=>{
                     await page.click('#tools-menu summary')
                     await ai.click()

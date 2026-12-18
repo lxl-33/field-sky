@@ -7,7 +7,7 @@
 .time-face{position:relative;text-align:center;min-width:0;cursor:pointer}
 #clock-date{display:block;font-size:13px;color:var(--muted);line-height:1.6}
 #clock-date::after{content:"";display:inline-block;width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translate(7px,-3px) rotate(45deg)}
-#clock-digits{display:block;letter-spacing:.01em;font:350 clamp(26px,9.6vw,42px)/1.32 system-ui;font-variant-numeric:tabular-nums;color:#f3fafc}
+#clock-digits{display:block;letter-spacing:.01em;font:350 clamp(26px,9.6vw,42px)/1.32 var(--sans);font-variant-numeric:tabular-nums;color:#f3fafc}
 #date{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .time-face:focus-within{outline:1px solid var(--accent);border-radius:10px}
 .time-ruler{display:block;position:relative;margin-top:4px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent)}

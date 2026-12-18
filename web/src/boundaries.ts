@@ -54,7 +54,7 @@ function boundaryPaths(edges:MapData['edges'],region:(ra:number,dec:number)=>str
 }
 
 export type LabelBox={x:number,y:number,width:number}
-export async function constellationMap(locale:string){
+export async function constellationMap(locale:string,fontFamily='system-ui,sans-serif'){
     // Label positions are interior points near the star pattern, in B1875 degrees.
     const [names,data]:[Record<string,[string,string,number,number]>,MapData]=await Promise.all([
         fetch('constellation-labels.json').then(r=>r.json()),
@@ -77,7 +77,7 @@ export async function constellationMap(locale:string){
         })
         visible.sort((a,b)=>a.distance-b.distance)
         ctx.save()
-        ctx.font='500 14px system-ui,sans-serif'
+        ctx.font='500 14px '+fontFamily
         ctx.textAlign='center'
         ctx.textBaseline='middle'
         ctx.fillStyle='#e6cf9e'

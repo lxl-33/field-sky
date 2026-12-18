@@ -70,6 +70,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                         "html" -> "text/html"
                         "js" -> "application/javascript"
                         "css" -> "text/css"
+                        "woff2" -> "font/woff2"
                         "webp" -> "image/webp"
                         "mp3" -> "audio/mpeg"
                         "json" -> "application/json"

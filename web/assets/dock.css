@@ -10,7 +10,7 @@ main .corner summary.home-action,main button.shortcut.home-action{
     padding:0;width:44px;height:52px;border-radius:16px;font-size:0;line-height:0;color:#e0e3e8;
 }
 main .home-action svg{display:block;flex:none;width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-main .home-action::after{content:attr(data-caption);font:500 11px/14px system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
+main .home-action::after{content:attr(data-caption);font:500 11px/14px var(--sans);letter-spacing:.02em;white-space:nowrap;pointer-events:none}
 main #speed.shortcut::before,main #follow.shortcut::before{display:none}
 main[data-icon-layout]:not([data-icon-layout=free]) .corner summary.home-action,main[data-icon-layout]:not([data-icon-layout=free]) button.shortcut.home-action{
     border:0;box-shadow:none;background:none;backdrop-filter:none

@@ -17,7 +17,7 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
 #chat-log.show-target{max-height:min(42dvh,max(44px,calc(50dvh - 96px - var(--keyboard-gap,12px) - env(safe-area-inset-bottom))))}
 #chat-intro{font:16px/1.7 var(--serif);letter-spacing:.04em;padding-top:4px}
 #chat-intro #chat-title{font:500 23px/1.5 var(--serif);letter-spacing:.12em;color:var(--accent);margin-bottom:3px}
-#chat-intro small{display:block;margin-top:15px;font:12px/1.6 system-ui,sans-serif;letter-spacing:0;color:#c1cbd7}
+#chat-intro small{display:block;margin-top:15px;font:12px/1.6 var(--sans);letter-spacing:0;color:#c1cbd7}
 #chat-log:has(.question) #chat-intro{display:none}
 #chat-log .question{color:var(--accent);font-size:14px;text-align:right;margin:0 0 9px}
 #chat-log article{padding:7px 0}

@@ -38,6 +38,7 @@ layout = "top 是工具菜单，bottom 是图形设置菜单；默认工具图�
 presets = "预设是内置视角动作的命名快捷方式，可添加 [presets.south] 并设置 label、azimuth、altitude、fov，之后将 south 加入 layout.top。它们不是通用脚本或 AI 指令。要支持按名称定位星群，需增加已验证的天体目标目录和 goToTarget(targetId) 视角动作，并让预设引用稳定 targetId。"
 observation = "点击观测地点中的城市名可离线搜索，点击地景预览可切换场景。interface.accent 控制选中和确认颜色。"
 interface = "interface.accent 设置按钮、图标和滑杆强调色（六位十六进制颜色），keyboardGapPx 设置输入面板与键盘之间的距离（0–40 CSS 像素）。"
+typography = "菜单、时间和星图标签使用包内 Noto Sans SC，标题和诗文使用 Noto Serif SC。字体及 SIL OFL 许可位于 fonts/，缺少的字回退到系统字体。"
 theme = "active 取 entries 中的键。manifest 为包内主题文件，省略 manifest 表示使用线描。新增主题可沿用现有主题清单和 HIP 锚点格式。moonlight 覆盖全天 88 个星座，巨蛇座分蛇头、蛇尾两幅。"
 artRegistration = "主题清单的 anchors 以 HIP 编号和从左上角起算的归一化坐标定位插画。分片图使用 triangles 引用这些点，HIP 0 表示透明边角。可另设 frame 指定三个不共线的拟合点来定位画布和边角，例如天龙座和大小熊座。实星仍按各自星位投影。"
 opacity = "glassOpacity 是选项磨砂底色的不透明度，glassBlurPx 是背景模糊半径（像素），artOpacity 是插画层不透明度。0 为透明，1 为不透明。"
