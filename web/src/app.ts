@@ -125,6 +125,8 @@ async function start() {
     if(ground)ground.maxTransparency=maxTransparency
     const fadeDegrees=clamp(ground?.fadeDegrees??40,0,90)
     const groundFade=transitions(450)
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+    let landscapeTime=0,landscapeVisible=false
     let aimingAtTarget=false
     const equidistant=(config.view.projection??='fixed')==='fixed'
     let skyLight=clamp(Number(dimmer.value)/100,0,1)
@@ -641,6 +643,12 @@ async function start() {
                 if(t===1)motion=undefined
             }
         }
+        // Wind moves at wall-clock speed, independent of the simulated clock.
+        const animate=ground?.dynamic&&!reducedMotion.matches
+        if(animate&&landscapeVisible&&now-landscapeTime>=1000/16){
+            landscapeTime=now
+            dirty=true
+        }
         if(!dirty)return
         // Reuse the current frame's direction, including moving solar system objects.
         if(trackingTarget&&selected&&!motion)view={...directionFor(selected)}
@@ -661,23 +669,35 @@ async function start() {
         const darken=ground?.enabled&&ground.blackBelowHorizon!==false
         const skyOpacity=darken?1-fade:1
         const groundOpacity=showGround?1-(darken?1:maxTransparency)*fade:0
-        const sunlight=actions.visible('atmosphere')?clamp((sun.alt+12)/18,0,1):0
+        const atmosphere=actions.visible('atmosphere')
+        const sunlight=atmosphere?clamp((sun.alt+12)/18,0,1):0
         const daylight=sunlight*skyOpacity
         const colorful=actions.visible('colorStars')
-        const canvasSky=skyOpacity<1||colorful||!!galaxy||equidistant||!engine||skyLight<1
+        // Hiding the ground must leave the sky above the horizon unchanged.
+        const environment=drawGround&&(groundOpacity>0||atmosphere&&skyOpacity>0)?drawGround(view,fov,w,h,dpr,equidistant,{
+            sun,brightness:skyLight,atmosphere,seconds:animate?landscapeTime/1000:0,showGround:groundOpacity>0
+        }):null
+        landscapeVisible=!!environment
+        const litSky=environment&&atmosphere
+        const canvasSky=litSky||skyOpacity<1||colorful||!!galaxy||equidistant||!engine||skyLight<1
         if(engine)sky.style.opacity=canvasSky?'0':'1'
         if(canvasSky){
             if(skyField.width!==overlay.width||skyField.height!==overlay.height){skyField.width=overlay.width;skyField.height=overlay.height}
             background.setTransform(dpr,0,0,dpr,0,0)
             if(skyOpacity===0){background.fillStyle='#000';background.fillRect(0,0,w,h)}
-            else if(actions.visible('atmosphere'))scene.atmosphere(background,sun)
+            else if(litSky)environment.sky(background)
+            else if(atmosphere)scene.atmosphere(background,sun)
             else {background.fillStyle='#020508';background.fillRect(0,0,w,h)}
-            if(skyOpacity>0&&skyLight*skyOpacity<1){
-                background.fillStyle='rgba(0,0,0,'+(1-skyLight*skyOpacity)+')'
+            const brightness=(litSky?1:skyLight)*skyOpacity
+            if(skyOpacity>0&&brightness<1){
+                background.fillStyle='rgba(0,0,0,'+(1-brightness)+')'
                 background.fillRect(0,0,w,h)
             }
         }
-        if(skyOpacity>0&&actions.visible('milkyWay'))galaxy?.(background,frameAt,scene.ray,w,h,skyOpacity*(.72+.28*skyLight)*(1-.68*daylight*skyLight))
+        if(skyOpacity>0&&actions.visible('milkyWay')){
+            const washout=litSky?clamp((sun.alt+14)/12,0,1)*Math.min(1,skyLight*2.2):.68*daylight*skyLight
+            if(washout<1)galaxy?.(background,frameAt,scene.ray,w,h,skyOpacity*(.72+.28*skyLight)*(1-washout))
+        }
         const target=details?.current&&selected?directions.get(selected[0]):undefined
         const center=centerArt||centerLines||centerNames||centerBoundaries?regions.at(target??view,frameAt):undefined
         const centers=center?new Set([center]):undefined
@@ -819,9 +839,9 @@ async function start() {
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directions.get(id)!.alt>=0))hits.set(id,[box])
         if(layers.active())dirty=true
-        if(drawGround&&groundOpacity>0){
+        if(environment&&groundOpacity>0){
             pen.globalAlpha=groundOpacity
-            drawGround(pen,view,fov,w,h,equidistant,sunlight)
+            environment.ground(pen)
             pen.globalAlpha=1
         }
         if(actions.visible('directions'))for(const [i,label] of [msg.north,msg.east,msg.south,msg.west].entries()){

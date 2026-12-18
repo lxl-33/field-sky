@@ -26,43 +26,32 @@ async function render(){
             const w=canvas.width=900,h=canvas.height=312
             const ctx=canvas.getContext('2d')
             const scenes={
-                yangtze:{az:178,alt:2,fov:36,lat:30,time:Date.UTC(2026,1,15,11),light:.95,sky:['#223961','#696e96','#f2b090']},
-                cabin:{az:177,alt:1,fov:32,lat:23,time:Date.UTC(2026,3,15,16),light:.3,sky:['#091331','#314e7c','#b7a5ac']},
+                yangtze:{az:178,alt:2,fov:36,lat:30,time:Date.UTC(2026,1,15,11),sun:{az:208,alt:-2.5},starlight:.06},
+                cabin:{az:177,alt:1,fov:32,lat:23,time:Date.UTC(2026,3,15,16),sun:{az:330,alt:-15},starlight:.86},
             }
             const output={}
             for(const [name,view] of Object.entries(scenes)){
-                const {fov,lat,time,light,sky}=view
+                const {fov,lat,time,sun,starlight}=view
                 const site={lat,lon:118}
                 const frame=localFrame(site,time)
                 const project=screenProject(view,0,fov,w,h)
                 const horizon=project({az:view.az,alt:0}).y
-                const dusk=ctx.createLinearGradient(0,0,0,horizon)
-                dusk.addColorStop(0,sky[0])
-                dusk.addColorStop(.62,sky[1])
-                dusk.addColorStop(1,sky[2])
-                ctx.fillStyle=dusk
-                ctx.fillRect(0,0,w,h)
-                if(name==='yangtze'){
-                    const glow=ctx.createRadialGradient(685,179,0,685,179,310)
-                    glow.addColorStop(0,'#ffb967ac')
-                    glow.addColorStop(1,'#ff874600')
-                    ctx.fillStyle=glow
-                    ctx.fillRect(0,0,w,h)
-                }
-                galaxy(ctx,frame,landscape(view,fov,w,h,true).ray,w,h,1-light)
+                const draw=await loadTerrain(name)
+                const environment=draw(view,fov,w,h,1,true,{sun,brightness:.96,atmosphere:true,seconds:12})
+                environment.sky(ctx)
+                galaxy(ctx,frame,landscape(view,fov,w,h,true).ray,w,h,starlight)
                 for(const [id,ra,dec,magnitude] of stars){
                     const {x,y}=project(frame(ra,dec))
                     if(x<0||x>w||y<0||y>=horizon)continue
                     const {alpha,radius}=starStyle(magnitude,.9)
                     ctx.fillStyle='rgb('+starColor(id)+')'
-                    ctx.globalAlpha=clamp(alpha*2*(1-y/horizon)*(1.55-light),0,1)
+                    ctx.globalAlpha=clamp(alpha*2*(1-y/horizon)*(.55+starlight),0,1)
                     ctx.beginPath()
                     ctx.arc(x,y,radius,0,Math.PI*2)
                     ctx.fill()
                 }
                 ctx.globalAlpha=1
-                const terrain=await loadTerrain(name)
-                terrain(ctx,view,fov,w,h,true,light)
+                environment.ground(ctx)
                 output[name]=canvas.toDataURL('image/webp',.9).split(',')[1]
             }
             return output

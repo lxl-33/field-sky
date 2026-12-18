@@ -1,11 +1,12 @@
 import { rad } from './sky.js';
+import { terrainLight } from './terrain-light.js';
 export async function loadTerrain(name) {
     // Both panoramas start at north, with the astronomical horizon at row 256.
     const image = new Image();
     image.src = 'terrain/' + name + '.webp';
     await image.decode();
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
     const program = gl.createProgram();
     function shader(type, source) {
         const part = gl.createShader(type);
@@ -15,17 +16,22 @@ export async function loadTerrain(name) {
             throw Error(gl.getShaderInfoLog(part));
         gl.attachShader(program, part);
     }
-    shader(gl.VERTEX_SHADER, 'attribute vec2 point; void main(){ gl_Position=vec4(point,0.,1.); }');
+    shader(gl.VERTEX_SHADER, `
+        attribute vec2 point;
+        varying vec2 plane;
+        void main(){plane=point; gl_Position=vec4(point,0.,1.);}`);
     shader(gl.FRAGMENT_SHADER, `
         precision highp float;
+        varying vec2 plane;
         uniform sampler2D terrain;
         uniform vec2 size;
         uniform vec2 view;
         uniform float focal;
         uniform bool equidistant;
-        uniform float light;
+        uniform bool skyPass;
+        ${terrainLight}
         void main(){
-            vec2 uv=(gl_FragCoord.xy-size*.5)/focal;
+            vec2 uv=plane*size*.5/focal;
             float angle=length(uv);
             float depth=1.;
             if(equidistant){
@@ -36,16 +42,47 @@ export async function loadTerrain(name) {
             float up=depth*sin(view.y)+uv.y*cos(view.y);
             float altitude=atan(up,length(vec2(forward,uv.x)));
             float azimuth=view.x+atan(uv.x,forward);
-            float x=azimuth/6.28318531;
-            // The upper quarter spans 22.5° of skyline. The rest reaches straight down.
-            float y=.25-altitude*(altitude>0.?4.:3.)/6.28318531;
-            if(y<0.)discard;
-            vec4 pixel=texture2D(terrain,vec2(x,y));
-            // Cool the reflected light at night, leaving warm window light intact.
-            vec3 ambient=mix(vec3(.29,.38,.51),vec3(1.),sqrt(light));
-            ambient*=1.-.32*smoothstep(.30,1.08,-altitude);
-            float glow=smoothstep(.18,.34,pixel.r-pixel.b);
-            gl_FragColor=vec4(pixel.rgb*mix(ambient,vec3(1.),glow),pixel.a);
+            if(!skyPass&&altitude>.393)discard;
+            vec2 compass=vec2(sin(azimuth),cos(azimuth));
+            illumination(azimuth);
+            if(skyPass){
+                gl_FragColor=vec4(skyColor(compass,altitude)*exposure,1.);
+                return;
+            }
+            // The upper quarter spans 22.5° of skyline. The rest reaches the nadir.
+            vec2 st=vec2(fract(azimuth/tau),.25-altitude*(altitude>0.?4.:3.)/tau);
+            vec4 pixel=texture2D(terrain,st);
+            if(pixel.a<.002)discard;
+
+            // Far blue ridges share the air colour of the adjacent sky. Keep
+            // close grasses, rock, rooflines and windows distinct in silhouette.
+            vec3 base=pixel.rgb;
+            float blue=smoothstep(.018,.13,base.b-base.r);
+            float air=(river?.12:.065)+blue*.34;
+            air*=smoothstep(-.04,.105,altitude);
+            vec3 ambient=mix(vec3(.148,.203,.29),vec3(1.02,1.04,1.04),daylight);
+            ambient+=twilight*vec3(.18,.14,.185)+sunset*.18;
+            ambient*=1.-.23*smoothstep(.32,1.15,-altitude);
+            vec3 color=base*ambient*(.23+.92*exposure);
+            if(atmosphere){
+                vec3 mist=mix(zenith,horizon,exp(-2.5*max(altitude,0.)))+sunset*.13;
+                color=mix(color,mist*exposure,air);
+            }
+            if(river){
+                float water=waterAt(st);
+                if(water>.001){
+                    // Suppress the baked rose tint outside twilight.
+                    float rose=smoothstep(.0,.145,base.r-base.b);
+                    float luma=dot(color,vec3(.25,.62,.13));
+                    vec3 waterColor=mix(color,luma*vec3(.83,.98,1.1),rose*(1.-twilight));
+                    color=mix(color,ripples(waterColor,compass,altitude),water);
+                }
+            }else{
+                if(altitude<-.115)color=meadow(color,base,compass,altitude);
+                float lamps=smoothstep(.105,.31,base.r-base.b)*smoothstep(.28,.65,base.r);
+                color=mix(color,base*vec3(1.,.94,.82),lamps*(1.-.56*daylight));
+            }
+            gl_FragColor=vec4(color,pixel.a);
         }`);
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS))
@@ -56,33 +93,67 @@ export async function loadTerrain(name) {
     const point = gl.getAttribLocation(program, 'point');
     gl.enableVertexAttribArray(point);
     gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const locations = new Map();
+    function uniform(key) {
+        if (!locations.has(key))
+            locations.set(key, gl.getUniformLocation(program, key));
+        return locations.get(key);
+    }
+    function texture(unit, wrapY) {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrapY);
+    }
+    texture(0, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    const uniform = (key) => gl.getUniformLocation(program, key);
-    // The horizon stays fixed as time advances. Keep its projection until
-    // the camera, resolution or daylight actually changes.
-    let cached;
-    return (ctx, view, fov, w, h, equidistant, day) => {
-        if (canvas.width !== ctx.canvas.width || canvas.height !== ctx.canvas.height) {
-            canvas.width = ctx.canvas.width;
-            canvas.height = ctx.canvas.height;
-            gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1i(uniform('river'), Number(name === 'yangtze'));
+    // A repeatable noise field makes the same wind patterns visible on return.
+    let seed = 431;
+    const noise = Uint8Array.from({ length: 256 * 256 }, () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 24));
+    texture(1, gl.REPEAT);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 256, 256, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, noise);
+    gl.uniform1i(uniform('noiseMap'), 1);
+    // Use one context and one buffer for both passes. The lower-resolution sky
+    // goes behind the stars. The opaque terrain is composited in front of them.
+    let cached = '';
+    return (view, fov, w, h, dpr, equidistant, light) => {
+        const { sun, brightness, atmosphere, seconds, showGround = true } = light;
+        const scale = Math.min(dpr, 1920 / Math.max(w, h));
+        const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
+        const sw = Math.ceil(width / 2), sh = Math.ceil(height / 2);
+        const key = [view.az, view.alt, fov, w, h, scale, equidistant, sun.az, sun.alt, brightness, atmosphere, seconds, showGround].join('/');
+        if (key !== cached) {
+            // Overscan each pass by one texel so bilinear filtering at the
+            // viewport edges never samples the other pass or transparent space.
+            if (canvas.width !== width + 2 || canvas.height !== height + sh + 4) {
+                canvas.width = width + 2;
+                canvas.height = height + sh + 4;
+            }
+            gl.uniform2f(uniform('view'), view.az * rad, view.alt * rad);
+            gl.uniform1i(uniform('equidistant'), Number(equidistant));
+            gl.uniform1f(uniform('focal'), Math.min(w, h) / (equidistant ? fov * rad : 2 * Math.tan(fov * rad / 2)));
+            gl.uniform2f(uniform('sun'), sun.az * rad, sun.alt);
+            gl.uniform1f(uniform('exposure'), Math.pow(brightness, .6));
+            gl.uniform1i(uniform('atmosphere'), Number(atmosphere));
+            gl.uniform1f(uniform('seconds'), seconds);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            const pass = (y, pw, ph, sky) => {
+                gl.viewport(0, y, pw + 2, ph + 2);
+                gl.uniform2f(uniform('size'), w * (pw + 2) / pw, h * (ph + 2) / ph);
+                gl.uniform1i(uniform('skyPass'), Number(sky));
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+            };
+            if (showGround)
+                pass(0, width, height, false);
+            if (atmosphere)
+                pass(height + 2, sw, sh, true);
+            cached = key;
         }
-        else if (cached && cached.az === view.az && cached.alt === view.alt && cached.fov === fov && cached.equidistant === equidistant && cached.day === day) {
-            ctx.drawImage(canvas, 0, 0, w, h);
-            return;
-        }
-        cached = { az: view.az, alt: view.alt, fov, equidistant, day };
-        gl.uniform2f(uniform('size'), canvas.width, canvas.height);
-        gl.uniform2f(uniform('view'), view.az * rad, view.alt * rad);
-        gl.uniform1i(uniform('equidistant'), Number(equidistant));
-        gl.uniform1f(uniform('light'), day);
-        gl.uniform1f(uniform('focal'), Math.min(canvas.width, canvas.height) / (equidistant ? fov * rad : 2 * Math.tan(fov * rad / 2)));
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        ctx.drawImage(canvas, 0, 0, w, h);
+        return {
+            sky: (ctx) => ctx.drawImage(canvas, 1, 1, sw, sh, 0, 0, w, h),
+            ground: (ctx) => ctx.drawImage(canvas, 1, sh + 3, width, height, 0, 0, w, h)
+        };
     };
 }
