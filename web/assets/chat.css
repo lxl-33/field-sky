@@ -47,3 +47,4 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
 #chat-editor button:disabled{opacity:.55}
 #chat-editor #chat-reset{font-size:13px;color:inherit;white-space:nowrap}
 #chat-editor #chat-close{position:absolute;right:0;bottom:6px;color:inherit;font-size:14px}
+main [data-ai-hidden]{visibility:hidden}

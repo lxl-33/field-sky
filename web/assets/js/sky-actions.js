@@ -31,11 +31,20 @@ export function skyActions(c) {
         const site = c.site();
         return cities.find(([, , lat, lon]) => lat === site?.lat && lon === site.lon)?.[0] ?? null;
     };
+    const home = { speed: 'speed', search: 'search', follow: 'follow', tools: 'tools-menu', graphics: 'graphics-menu', readout: 'readout' };
+    function restoreHome() {
+        const changed = Object.values(home).filter(id => node(id).hasAttribute('data-ai-hidden'));
+        for (const id of changed)
+            node(id).removeAttribute('data-ai-hidden');
+        return changed.length > 0;
+    }
     function appearance() {
-        return { city: cityName(), accent: config.interface?.accent, opacity: config.glassOpacity, blur: config.glassBlurPx,
+        return { city: cityName(), theme: config.theme.active, themes: Object.keys(config.theme.entries), artOpacity: config.artOpacity,
+            hiddenControls: Object.entries(home).filter(([, id]) => node(id).hasAttribute('data-ai-hidden')).map(([key]) => key),
+            accent: config.interface?.accent, opacity: config.glassOpacity, blur: config.glassBlurPx,
             brightness: Number(node('brightness').value), magnitude: Number(node('magnitude').value),
             terrain: config.features.ground?.terrain, music: node('music').getAttribute('aria-pressed') === 'true',
-            ...Object.fromEntries(['ground', 'starNames', 'directions', 'atmosphere'].map(key => [key, visible(key)])),
+            ...Object.fromEntries(['ground', 'starNames', 'directions', 'atmosphere', 'milkyWay', 'colorStars'].map(key => [key, visible(key)])),
             layers: Object.fromEntries(Object.entries(layers).map(([key, [all, center]]) => [key,
                 document.getElementById(center)?.matches(':checked') ? 'center' : document.getElementById(all)?.matches(':checked') ? 'all' : 'off'])) };
     }
@@ -88,6 +97,25 @@ export function skyActions(c) {
                 c.time(+d);
                 return { localTime: a.localTime };
             }
+            case 'sky_home': {
+                for (const [key, id] of Object.entries(home)) {
+                    if (a.icon === 'all' || key === a.icon)
+                        node(id).toggleAttribute('data-ai-hidden', args.show === false);
+                }
+                return appearance();
+            }
+            case 'sky_theme':
+                if (!enabled('art'))
+                    return disabled('art');
+                if (!Object.hasOwn(config.theme.entries, a.theme))
+                    return { error: 'unknown_theme' };
+                try {
+                    await c.theme(a.theme);
+                }
+                catch {
+                    return { error: 'theme_unavailable' };
+                }
+                break;
             case 'sky_layer': {
                 if (!enabled('constellations'))
                     return disabled('constellations');
@@ -101,7 +129,16 @@ export function skyActions(c) {
             }
             case 'sky_adjust': {
                 const value = Number(a.value);
-                if (a.setting === 'opacity' || a.setting === 'blur') {
+                if (a.setting === 'artOpacity') {
+                    if (!enabled('art'))
+                        return disabled('art');
+                    if (value < 0 || value > 1)
+                        return { error: 'out_of_range' };
+                    config.artOpacity = value;
+                    document.documentElement.style.setProperty('--art-opacity', String(value));
+                    c.redraw();
+                }
+                else if (a.setting === 'opacity' || a.setting === 'blur') {
                     if (value < 0 || value > (a.setting === 'opacity' ? 1 : 24))
                         return { error: 'out_of_range' };
                     if (a.setting === 'opacity')
@@ -207,6 +244,7 @@ export function skyActions(c) {
                     if (chat.open)
                         chat.close();
                 }
+                restoreHome();
                 const menu = target.closest('details');
                 if (menu)
                     menu.open = true;
@@ -219,5 +257,5 @@ export function skyActions(c) {
         c.save();
         return appearance();
     }
-    return { visible, appearance, extra };
+    return { visible, appearance, extra, restoreHome };
 }

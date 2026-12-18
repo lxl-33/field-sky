@@ -35,7 +35,6 @@ async function start() {
     var _a, _b, _c;
     const config = await loadConfig();
     const enabled = (id) => config.features[id]?.enabled === true;
-    const colorful = enabled('colorStars');
     const galaxy = enabled('milkyWay') ? galaxyLayer() : null;
     const initial = (id) => enabled(id) && config.features[id].initial === true;
     const bridge = window.FieldSky;
@@ -88,8 +87,8 @@ async function start() {
     const catalog = await (await fetch('catalog.json')).json();
     const regions = await constellationMap(locale.tag);
     const figures = await (await fetch('art.json')).json();
-    const plates = await loadPlates(el('plates'), catalog, enabled('art') ? config.theme.entries[config.theme.active].manifest : null);
-    const drawArt = artLayer(figures.filter(f => !plates.ids.has(f.id)));
+    let plates = await loadPlates(el('plates'), catalog, enabled('art') ? config.theme.entries[config.theme.active].manifest : null);
+    let drawArt = artLayer(figures.filter(f => !plates.ids.has(f.id)));
     const constellationStars = new Set();
     for (const [a, b] of catalog.lines) {
         constellationStars.add('HIP ' + a);
@@ -479,6 +478,8 @@ async function start() {
         if (!tap || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
             return;
         tap = undefined;
+        if (actions.restoreHome())
+            return;
         for (const [id, boxes] of hits) {
             if (boxes.some(b => Math.abs(e.clientX - b.x) <= b.width / 2 + 9 && Math.abs(e.clientY - b.y) <= 16)) {
                 selectTarget(targets.get(id), true);
@@ -591,7 +592,7 @@ async function start() {
             selected: selected?.[0] ?? '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const signature = JSON.stringify([snapshot, config.interface, config.glassOpacity, config.glassBlurPx, config.layout.icons, ground?.terrain, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
+        const signature = JSON.stringify([snapshot, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, ground?.terrain, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
         if (signature === lastSnapshot)
             return;
         if (config.rememberPreferences)
@@ -617,7 +618,7 @@ async function start() {
     const reveal = lineReveal(catalog, trace?.stepMs, trace?.maxDurationMs);
     let focus;
     let hidingAll = false;
-    const artIds = new Set([...plates.ids, ...figures.map(f => f.id)]);
+    let artIds = new Set([...plates.ids, ...figures.map(f => f.id)]);
     const weights = new Map();
     let frameAt = localFrame(site, clock.now());
     function draw(now) {
@@ -677,6 +678,7 @@ async function start() {
         const skyOpacity = darken ? 1 - fade : 1;
         const groundOpacity = actions.visible('ground') ? 1 - (darken ? 1 : maxTransparency) * fade : 0;
         const daylight = actions.visible('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) * skyOpacity : 0;
+        const colorful = actions.visible('colorStars');
         const canvasSky = skyOpacity < 1 || colorful || !!galaxy || equidistant || !engine || skyLight < 1;
         if (engine)
             sky.style.opacity = canvasSky ? '0' : '1';
@@ -701,7 +703,7 @@ async function start() {
                 background.fillRect(0, 0, w, h);
             }
         }
-        if (skyOpacity > 0)
+        if (skyOpacity > 0 && actions.visible('milkyWay'))
             galaxy?.(background, frameAt, scene.ray, w, h, skyOpacity * (.72 + .28 * skyLight) * (1 - .68 * daylight * skyLight));
         const target = details?.current && selected ? directions.get(selected[0]) : undefined;
         const center = centerArt || centerLines || centerNames || centerBoundaries ? regions.at(target ?? view, frameAt) : undefined;
@@ -908,6 +910,19 @@ async function start() {
         }
     }
     const actions = skyActions({ config, enabled, site: () => hasSite ? site : null, setSite, track, save: flushState,
+        theme: async (id) => {
+            if (id === config.theme.active)
+                return;
+            const layer = el('plates').cloneNode(false);
+            const next = await loadPlates(layer, catalog, config.theme.entries[id].manifest);
+            const nextArt = artLayer(figures.filter(f => !next.ids.has(f.id)));
+            el('plates').replaceWith(layer);
+            config.theme.active = id;
+            plates = next;
+            drawArt = nextArt;
+            artIds = new Set([...plates.ids, ...figures.map(f => f.id)]);
+            dirty = true;
+        },
         redraw: () => { dirty = true; }, time: ms => clock.setOffset((ms - Date.now()) / 60000),
         details: id => {
             const target = targets.get(id);
@@ -915,8 +930,7 @@ async function start() {
                 return false;
             selectTarget(target, true);
             return true;
-        }
-    });
+        } });
     if (enabled('skyTools'))
         Object.assign(window, { fieldSkyTool: skyController({
                 enabled, targets, night, extra: actions.extra, speed: clock.setRate, live: clock.live,

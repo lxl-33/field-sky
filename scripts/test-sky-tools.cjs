@@ -28,6 +28,10 @@ async function test(){
         assert.equal((await run('sky_weather',{city:'current'})).city,'成都')
         await page.route('https://api.open-meteo.com/**',route=>route.abort())
         assert.equal((await run('sky_weather',{city:'current'})).error,'forecast_unavailable')
+        await run('sky_home',{icon:'all',show:false})
+        assert.equal(await page.isVisible('#speed'),false)
+        await page.mouse.click(350,210)
+        assert.equal(await page.isVisible('#speed'),true)
         const call=(name,args)=>({type:'function_call',name,arguments:JSON.stringify(args),call_id:name})
         const reply=await ask('定位天狼星',run,'mock',async body=>{
             assert.deepEqual(body.tools,skyTools)
