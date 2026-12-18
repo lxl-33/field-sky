@@ -12,8 +12,10 @@ const frame=localFrame({lat:42,lon:118},Date.UTC(2026,11,15,17))
 const area=([a,b,c])=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
 const landmarks={
     Dra:[[85670,'eye'],[87833,'horn root'],[68756,'tail bend at Thuban'],[56211,'tail tip']],
-    UMa:[[67301,'tail tip'],[59774,'tail root'],[41704,'nose'],[50801,'hind paw'],[44471,'forepaw']],
-    UMi:[[11767,'tail tip'],[77055,'rump'],[72607,'shoulder'],[75097,'foreleg']]
+    UMa:[[67301,'nose'],[65378,'eye'],[62956,'neck'],[59774,'shoulder'],
+        [41704,'rump'],[50372,'forepaw'],[44471,'hind paw']],
+    UMi:[[11767,'forepaw'],[85822,'wrist'],[82080,'elbow'],[77055,'shoulder'],
+        [72607,'back'],[75097,'haunch']]
 }
 for(const theme of ['classical','moonlight']){
     const {plates}=read('themes/'+theme+'/theme')
@@ -26,6 +28,7 @@ for(const theme of ['classical','moonlight']){
         assert.equal(anchors.length,hips.size+4,key)
         assert.deepEqual(new Set(triangles.flat()),new Set(anchors.keys()),key)
         for(const [hip,role] of expected)assert.equal(anchors.find(a=>a[0]===hip)[3],role,key)
+        if(id==='UMa'||id==='UMi')assert.ok(anchors.every(a=>!a[3].includes('tail')),key)
         assert.equal(axes.length,3,key)
         const {ray}=registration(axes.map(([hip,x,y])=>[hip,x,y,...stars.get(hip)]))
         function direction(u,v){

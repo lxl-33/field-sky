@@ -85,136 +85,137 @@
     "initialPlan": [
       [
         67301,
-        "6.0,21.6",
-        "tail tip"
-      ],
-      [
-        65378,
-        "20.4,21.9",
-        "tail arch"
-      ],
-      [
-        62956,
-        "27.7,27.3",
-        "inner tail"
-      ],
-      [
-        59774,
-        "36.7,33.1",
-        "tail root"
-      ],
-      [
-        54061,
-        "55.7,34.9",
-        "shoulder"
-      ],
-      [
-        53910,
-        "52.0,44.1",
-        "chest"
-      ],
-      [
-        58001,
-        "37.5,41.6",
-        "haunch"
-      ],
-      [
-        57399,
-        "33.2,52.0",
-        "hind thigh"
-      ],
-      [
-        54539,
-        "40.5,63.1",
-        "hind hock"
-      ],
-      [
-        50372,
-        "56.1,72.3",
-        "hind toes"
-      ],
-      [
-        50801,
-        "53.6,74.4",
-        "hind paw"
-      ],
-      [
-        48402,
-        "68.3,53.6",
-        "upper foreleg"
-      ],
-      [
-        46853,
-        "73.1,58.8",
-        "forearm"
-      ],
-      [
-        44471,
-        "82.0,68.2",
-        "forepaw"
-      ],
-      [
-        44127,
-        "83.4,66.6",
-        "fore toes"
-      ],
-      [
-        48319,
-        "70.2,44.5",
-        "neck"
-      ],
-      [
-        41704,
-        "90.0,41.5",
+        "7.5,23.9",
         "nose"
       ],
       [
+        65378,
+        "21.5,23.0",
+        "eye"
+      ],
+      [
+        62956,
+        "28.9,27.6",
+        "neck"
+      ],
+      [
+        59774,
+        "38.2,32.4",
+        "shoulder"
+      ],
+      [
+        54061,
+        "56.7,32.6",
+        "back"
+      ],
+      [
+        53910,
+        "53.9,41.8",
+        "barrel"
+      ],
+      [
+        58001,
+        "39.7,40.6",
+        "chest"
+      ],
+      [
+        57399,
+        "36.4,51.1",
+        "elbow"
+      ],
+      [
+        54539,
+        "44.4,61.2",
+        "forearm"
+      ],
+      [
+        50372,
+        "60.3,68.8",
+        "forepaw"
+      ],
+      [
+        50801,
+        "58.1,71.0",
+        "fore toes"
+      ],
+      [
+        48402,
+        "70.5,49.6",
+        "thigh"
+      ],
+      [
+        46853,
+        "75.6,54.3",
+        "hock"
+      ],
+      [
+        44471,
+        "85.0,62.7",
+        "hind paw"
+      ],
+      [
+        44127,
+        "86.3,60.9",
+        "hind toes"
+      ],
+      [
+        48319,
+        "71.5,40.7",
+        "haunch"
+      ],
+      [
+        41704,
+        "90.5,36.1",
+        "rump"
+      ],
+      [
         46733,
-        "75.6,37.5",
-        "head"
+        "76.2,33.5",
+        "loin"
       ]
     ],
-    "prompt": "Use the attached rough positional diagram as a strict blocking guide only. Render one new detailed high resolution SQUARE transparent cutout for a premium constellation atlas. Replace ALL simplified flat shapes and strokes with refined lifelike art, natural expressive anatomy, and fine detailed surface texture. Retain the subject's exact pose, placement, silhouette, spatial proportions and direction on the square, including negative space, because these match astronomical star coordinates. Do not rearrange limbs, reposition, enlarge, center, or trim. Coordinates below are percentages from the top left. Entire subject visible with clean clear margin. No stars, no holes for stars, no dots, no geometry, no labels, no type, no grid, no drop shadow, no glow cloud, no ground, no frame. Real transparent alpha background. Ursa Major. One majestic massive adult brown grizzly bear striding briskly toward the RIGHT in side profile, muzzle slightly lifted to scent the air, intense and calm intelligent expression, powerful shoulder hump, round ears, strong claws, rich golden-umber shaggy fur with a pale gold ruff. A single unusually LONG raised, smoothly tapering, furred celestial tail like the handle of the Big Dipper, arching left from rump (37,33) to (20,22) with its tip at (6,22). Preserve that tail exactly! Bear's shoulders (56,35), tip of black nose at (90,42), near hind leg bends forward at (40,63) to reach its paw at (55,74). Near foreleg extends to (83,67). Far legs stride back as seen in diagram. Keep legs clearly separate, exactly four paws. Do not merely color the diagram. Recreate a lifelike muscular wild bear. Cinematic photoreal natural history wildlife cutout as if lit outdoors at moonrise. Matte natural colors, warm soft neutral key light from the front with a cool soft white silver rim along top and left, ultra detailed individual strands or scales, realistic anatomy, sharp focus. No illustration linework. No contact shadow."
+    "prompt": "Create ONE new fully rendered high-resolution SQUARE cutout artwork using the attached sketch ONLY for pose and positional guidance. Replace all flat shapes and their strokes with beautifully sculpted, refined lifelike bear anatomy and detailed fur. The animal's specific position and the placement of all feet relative to its face are critical: these will register onto actual sky coordinates. Match the blocking sketch orientation, proportions, angle, negative space and limb positions closely, without cropping or rearranging. All coordinates below are percentages from the top left. Seamless clean transparent alpha background EVERYWHERE outside the animal, including negative space and between legs. No paper or rectangular background, no haze, no shadow on the ground, no glow, no particles, no stars or constellation lines, no graphics, no text. One complete bear only. Absolutely NO tail visible whatsoever, not even a stub. Smooth uninterrupted rounded rump. Exactly FOUR distinct limbs total with four paws. Ursa Major. A single mighty adult brown grizzly bear striding strongly to the LEFT in strict side view, raising its nose slightly as if scenting the breeze. Powerful shoulder hump, rounded ears, long muscular ruff merging smoothly with the shoulder, intelligent dark eye, large dark nose, stout paws, warm golden-brown tousled thick fur. Black nose at (8,24), eye (21,23), thick neck (29,28), shoulder (38,32), mid back (57,32), high rounded rump (90,36). Far front leg strides FORWARD far to the left landing at (17,70), the near foreleg strides BACK beneath the belly through (37,51) and (44,61) to a chunky paw at (59,70) with claws toward the LEFT. Two separate powerful bent hind legs with paws (68,66) and (86,63). Natural anatomy. Preserve this pose and the raised head. The bear has absolutely NO visible tail. Cinematic photoreal natural history wildlife cutout as if lit outdoors at moonrise. Matte natural colors, warm soft neutral key light from the front with a cool soft white silver rim along top and left, ultra detailed individual strands of fluffy fur, realistic anatomy, sharp focus. No illustration linework. No contact shadow. Transparent PNG."
   },
   {
     "id": "UMi",
     "initialPlan": [
       [
         11767,
-        "19.7,6.0",
-        "tail tip"
+        "9.0,41.4",
+        "forepaw"
       ],
       [
         85822,
-        "22.8,24.9",
-        "upper tail"
+        "22.7,50.2",
+        "wrist"
       ],
       [
         82080,
-        "31.0,45.5",
-        "tail bend"
+        "40.4,56.8",
+        "elbow"
       ],
       [
         77055,
-        "49.9,59.5",
-        "rump"
+        "60.1,52.8",
+        "shoulder"
       ],
       [
         79822,
-        "45.7,72.0",
-        "flank"
+        "65.6,62.6",
+        "chest"
       ],
       [
         75097,
-        "70.8,80.0",
-        "foreleg"
+        "85.0,51.2",
+        "haunch"
       ],
       [
         72607,
-        "72.3,64.9",
-        "shoulder"
+        "76.2,41.7",
+        "back"
       ]
     ],
-    "prompt": "Use the attached rough positional diagram as a strict blocking guide only. Render one new detailed high resolution SQUARE transparent cutout for a premium constellation atlas. Replace ALL simplified flat shapes and strokes with refined lifelike art, natural expressive anatomy, and fine detailed surface texture. Retain the subject's exact pose, placement, silhouette, spatial proportions and direction on the square, including negative space, because these match astronomical star coordinates. Do not rearrange limbs, reposition, enlarge, center, or trim. Coordinates below are percentages from the top left. Entire subject visible with clean clear margin. No stars, no holes for stars, no dots, no geometry, no labels, no type, no grid, no drop shadow, no glow cloud, no ground, no frame. Real transparent alpha background. Ursa Minor, one charming young silvery cinnamon brown bear cub with large round ears, glossy dark eyes, black nose, soft golden brown fluffy fur, pale muzzle and thick paws, stepping lightly to the RIGHT and gazing slightly upward in wonder. Four separate anatomically natural legs, no clothing. The little bear itself MUST remain confined to the bottom right quadrant with its upraised muzzle at (89,60), shoulder (72,65), foreleg reaching (71,80), rump at (50,60). A single exceptionally LONG gently curved tapering furry celestial tail like the handle of the Little Dipper stretches up from the rump through (31,45) and (23,25) to end at (20,6) near the TOP LEFT. Preserve the precise sweep of that long tail, and keep its thickness moderate. It is traditional star atlas iconography. Keep the upper right empty. No other animal. Cinematic photoreal natural history wildlife cutout as if lit outdoors at moonrise. Matte natural colors, warm soft neutral key light from the front with a cool soft white silver rim along top and left, ultra detailed individual strands or scales, realistic anatomy, sharp focus. No illustration linework. No contact shadow."
+    "prompt": "Create ONE new fully rendered high-resolution SQUARE cutout artwork using the attached sketch ONLY for pose and positional guidance. Replace all flat shapes and their strokes with beautifully sculpted, refined lifelike bear anatomy and detailed fur. The animal's specific position and the placement of all feet relative to its face are critical: these will register onto actual sky coordinates. Match the blocking sketch orientation, proportions, angle, negative space and limb positions closely, without cropping or rearranging. All coordinates below are percentages from the top left. Seamless clean transparent alpha background EVERYWHERE outside the animal, including negative space and between legs. No paper or rectangular background, no haze, no shadow on the ground, no glow, no particles, no stars or constellation lines, no graphics, no text. One complete bear only. Absolutely NO tail visible whatsoever, not even a stub. Smooth uninterrupted rounded rump. Exactly FOUR distinct limbs total with four paws. Ursa Minor. One adorable but realistic young light cinnamon and creamy honey brown grizzly cub pouncing playfully to the LEFT, stretching a single front paw out toward something on the left. Attentive inquisitive expression, round ears, dark bright eyes, fluffy fur, rounded hindquarters on the right. One NEAR FORELEG is very clearly and fully outstretched LEFT from the chest under the head, a foreshortened playful reach toward us, the large soft furry front paw turned outward with distinct toes and charcoal paw pads visible, just like the guide. This is the key gesture of the painting! Its leading toe is at (8,42), wrist (23,51), elbow (41,57), shoulder (60,53). The little bear's head looks toward its extended paw, nose (31,39), ear (56,24). Haunch (84,51). The other front leg is folded lower under the chest with its paw at (40,73), the two hind paws separate at (75,69) and (89,58). No visible tail. Anatomically natural fur-covered joints and paws. Cinematic photoreal natural history wildlife cutout as if lit outdoors at moonrise. Matte natural colors, warm soft neutral key light from the front with a cool soft white silver rim along top and left, ultra detailed individual strands of fluffy fur, realistic anatomy, sharp focus. No illustration linework. No contact shadow. Transparent PNG.",
+    "cleanup": "Please correct the anatomy of ONLY the upturned front paw on the far LEFT of this baby grizzly bear illustration. Render FIVE distinct small dark individual toe pads in a gently curved row on the rim of that lifted bear paw, each with one short claw, with ONE larger palm pad beneath. Count all five toe tips. It is a bear, so it has FIVE toes. Make the pads sit naturally in soft fur. Maintain the current paw position, size, limb length and angle, and keep the rest of this exact image and pose unchanged, including the continuous rounded rump without any tail. Retain the original square canvas, completely transparent background and proportions of the supplied image. Preserve this same photorealistic wildlife cutout with soft silver rim-lighting. Do not add ground or shadow, color fields or glowing haze. No text, no stars, no other animal, no accessories."
   }
 ]

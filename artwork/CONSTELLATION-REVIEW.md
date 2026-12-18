@@ -9,10 +9,12 @@
 | 星座 | 图上部位与 HIP 编号 |
 |---|---|
 | 天龙座 | 龙眼 85670、角根 87833、下颌 85829、颈背 87585。长颈经 94376、97433、94648、89937 回转，肩背经 83895、80331、78527、75458，长尾经 68756、61281 收至 56211。 |
-| 大熊座 | 摇光 67301、开阳 65378、玉衡 62956 和天权 59774 从尾尖走向尾根。天枢 54061、天璇 53910 和天玑 58001 落在肩胸与后股。后腿经 57399、54539 到 50372 和 50801，前腿经 48402、46853 到 44471 和 44127。48319、46733 在头颈，41704 在口鼻。 |
-| 小熊座 | 北极星 11767 在尾尖，经 85822、82080 到尾根 77055。79822 在腰腹，72607 在肩颈，75097 在前腿。 |
+| 大熊座 | 北斗斗柄沿头颈伸展。摇光 67301 在鼻尖，开阳 65378 在眼部，玉衡 62956 在颈部，天权 59774 在肩部。天枢 54061 在背上，天璇 53910 和天玑 58001 在胸腹。前腿经 57399、54539 到 50372 和 50801，后腿经 48402、46853 到 44471 和 44127。48319、46733 和 41704 落在腰背和圆臀。 |
+| 小熊座 | 小北斗斗柄沿一条伸出的前腿展开。从前爪上的北极星 11767 出发，星线经腕部 85822、肘部 82080 到达肩部 77055。79822 在胸腹，72607 在背部，75097 在后胯。 |
 
-[《天空与望远镜》的天龙座星图与古图](https://skyandtelescope.org/astronomy-news/meet-the-draco-constellation-the-dragon-between-the-dippers/)给出了两种龙眼画法。这里采用侧脸，把一颗亮星放在眼睛，另一颗放在角根。膜翼和四爪是这次重绘的造型选择。两只熊的长尾沿斗柄伸展，可对照[苏格兰国家博物馆藏《乌拉尼亚之镜》](https://www.nms.ac.uk/discover-catalogue/celestial-charts)与[小北斗图解](https://www.constellation-guide.com/little-dipper/)。
+[《天空与望远镜》的天龙座星图与古图](https://skyandtelescope.org/astronomy-news/meet-the-draco-constellation-the-dragon-between-the-dippers/)给出了两种龙眼画法。这里采用侧脸，把一颗亮星放在眼睛，另一颗放在角根。膜翼和四爪是这次重绘的造型选择。
+
+两只熊都采用无尾造型。可对照[苏格兰国家博物馆藏《乌拉尼亚之镜》](https://www.nms.ac.uk/discover-catalogue/celestial-charts)与[小北斗图解](https://www.constellation-guide.com/little-dipper/)中的长尾画法。本图保留恒星位置和连线次序，将两段斗柄分别画成大熊的头颈和小熊的前腿。
 
 ## 如何比较
 
@@ -120,8 +122,8 @@
 | [南三角座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/triangulum-australe.png) TrA | 三颗主星落在三角形三个顶点。 | 三个顶点与星点一致。 | 三角形同向，三个星点均接近顶角。 |
 | [三角座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/triangulum.png) Tri | 狭长三角形的朝向和三个端点相符。 | 三个顶点与星点一致。 | 狭长三角形同向，左侧星点偏离两个顶角。 |
 | [杜鹃座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/tucana.png) Tuc | 巨喙与尾羽同向。 | 巨喙向右、尾羽向左下，喙部姿态有别。 | 喙与尾羽同向，喙尖略高于端星。 |
-| [大熊座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/ursa-major.png) UMa | 摇光至天权沿长尾，天枢在肩，HIP 41704 落在鼻端，前后爪各有一对星。 | 原图摇光落在臀部，现移至尾尖。嘴侧的两颗前足星回到前掌，后足星回到后掌。 | 摇光和 HIP 41704 分居尾尖与鼻端，前后脚分别对齐两组足星。 |
-| [小熊座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/ursa-minor.png) UMi | 北极星在尾尖，尾部沿斗柄至臀，斗身覆盖肩、前腿和腹侧。 | 原图北极星落在鼻尖，现移至尾尖。HIP 72607 在肩颈，75097 在前腿。 | 尾巴从北极星弯向斗身，双耳和口鼻在斗口外侧。 |
+| [大熊座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/ursa-major.png) UMa | 参考图沿斗柄画尾巴。本图反转熊的朝向，摇光在鼻尖，玉衡在颈部，天权在肩。 | 开阳落在眼部，HIP 41704 落在圆臀，两对足星随朝向分配到前后爪。 | 斗柄沿口鼻和颈部接到肩膀，背部收成圆臀。 |
+| [小熊座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/ursa-minor.png) UMi | 参考图的尾尖在北极星。本图把北极星放在伸出的前爪上，斗柄沿前腿回到肩部。 | 掌垫朝外，斗柄依次经过前爪、腕、肘和肩，斗身落在躯干上。 | 以趾尖对准北极星，画出掌垫，另一只前爪收在胸下。 |
 | [船帆座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/argonavis.png) Vel | 参照南船合图，帆面展开方向相近，HIP 50191 在帆边之外。 | 参考未单列船帆插画。十星覆盖帆与索具。 | 参照南船合图，帆顶与两角同向，帆底高于下侧星链。 |
 | [室女座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/virgo.png) Vir | 角宿一与麦穗同向，头脚方向相近，伸手姿态不同。 | **局部错位**　人体主轴相近，角宿一 HIP 65474 落衣裙，参考为持麦穗的手。 | 头脚和持麦穗的手同向，头部星点偏到脸外侧。 |
 | [飞鱼座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/volans.png) Vol | **反向**　头尾朝向与参考相反。本图把 HIP 34481 作为头部，参考鱼头在 HIP 39794 附近，尾部朝 HIP 35228 延伸。 | 鱼头均朝左，鱼翼与尾鳍分别落在不同星链分支。 | 鱼头朝向和双翼与参考一致，尾部沿 HIP 35228 一侧延伸。 |
