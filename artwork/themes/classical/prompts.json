@@ -921,42 +921,84 @@
     "id": "Dra",
     "initialPlan": [
       [
+        87585,
+        "76.4,26.7",
+        "nape"
+      ],
+      [
         87833,
-        "89,18",
-        "dragon eye"
+        "80.5,15.1",
+        "horn root"
       ],
       [
         85670,
-        "84,16",
-        "head"
+        "71.3,15.3",
+        "eye"
+      ],
+      [
+        85829,
+        "70.8,21.7",
+        "lower jaw"
       ],
       [
         94376,
-        "92,63",
-        "lower neck"
+        "85.7,55.9",
+        "descending neck"
+      ],
+      [
+        97433,
+        "88.0,64.8",
+        "lower neck bend"
+      ],
+      [
+        94648,
+        "79.2,66.6",
+        "throat bend"
       ],
       [
         89937,
-        "76,66",
-        "lower bend"
+        "72.1,61.2",
+        "throat"
+      ],
+      [
+        83895,
+        "61.9,43.7",
+        "shoulder"
       ],
       [
         80331,
-        "58,34",
-        "spine"
+        "51.2,34.9",
+        "middle back"
+      ],
+      [
+        78527,
+        "44.3,29.5",
+        "back ridge"
+      ],
+      [
+        75458,
+        "34.4,32.9",
+        "haunch"
       ],
       [
         68756,
-        "23,49",
-        "tail bend"
+        "21.3,53.3",
+        "tail bend at Thuban"
+      ],
+      [
+        61281,
+        "16.7,76.6",
+        "tail"
       ],
       [
         56211,
-        "8,83",
+        "10.0,88.9",
         "tail tip"
       ]
     ],
-    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Draco the classical constellation a single very elongated wingless dragon. Trace a LARGE sideways S. Small fierce crested head facing left on UPPER RIGHT; neck curves down right to lower right, sweeps up through center, arches over upper left and continues down to a long pointed tail at lower left. Rich bronze and blue green scales. No loops or extra heads. Placement targets: dragon eye at (89,18); head at (84,16); lower neck at (92,63); lower bend at (76,66); spine at (58,34); tail bend at (23,49); tail tip at (8,83)."
+    "prompt": "Edit the attached transparent illustration. Give this western flying dragon the precise look of an exquisite 18th century hand-tinted copperplate engraving for the classical star atlas. Follow the existing drawing's placement and silhouette, retain the same image size, posture, body, head, wings, neck, feet, and very long tail, but rich fine engraved crosshatching, darker blue-green petrol scaled body, ridged champagne gold underbelly, antique gold wing ribs, scalloped bronze membranes, sharp golden ivory edge highlights. Keep the two back legs visibly separate from the tail, four distinct clawed legs, the unbroken sweeping tapered tail should grow from the base of the spine behind the haunches and cross IN FRONT OF the far hind ankle on the left. Keep its downward curving course and single spade tip towards the bottom left of the canvas. Keep the lifted head with bright golden eye in the upper right corner. Keep the striking sweeping loop of the neck. No other elements, no stars or text. Real transparent background, clean matte edges.",
+    "reference": "web/assets/themes/moonlight/Dra.png",
+    "cleanup": "Correct only the background of this beautiful hand-tinted engraved medieval European dragon constellation illustration. Completely remove ALL remaining haze, light or residue of background around the illustration, including the upper left, the top, and between wings and neck. Totally transparent background with an impeccably clean cutout of the animal, no backdrop. Keep the dragon itself unchanged, same exact position in square, original colors and engraved texture, exact same anatomy, all four legs, attached wings and tapered curving tail. No ground, no text, nothing else."
   },
   {
     "id": "Equ",
@@ -2377,82 +2419,138 @@
     "initialPlan": [
       [
         67301,
-        "8,17",
+        "6.0,21.6",
         "tail tip"
       ],
       [
         65378,
-        "21,19",
-        "tail"
+        "20.4,21.9",
+        "tail arch"
       ],
       [
         62956,
-        "28,27",
+        "27.7,27.3",
+        "inner tail"
+      ],
+      [
+        59774,
+        "36.7,33.1",
         "tail root"
       ],
       [
         54061,
-        "58,40",
+        "55.7,34.9",
         "shoulder"
       ],
       [
         53910,
-        "52,49",
-        "belly"
+        "52.0,44.1",
+        "chest"
       ],
       [
         58001,
-        "36,44",
-        "hip"
+        "37.5,41.6",
+        "haunch"
+      ],
+      [
+        57399,
+        "33.2,52.0",
+        "hind thigh"
+      ],
+      [
+        54539,
+        "40.5,63.1",
+        "hind hock"
+      ],
+      [
+        50372,
+        "56.1,72.3",
+        "hind toes"
       ],
       [
         50801,
-        "48,83",
+        "53.6,74.4",
         "hind paw"
       ],
       [
+        48402,
+        "68.3,53.6",
+        "upper foreleg"
+      ],
+      [
+        46853,
+        "73.1,58.8",
+        "forearm"
+      ],
+      [
+        44471,
+        "82.0,68.2",
+        "forepaw"
+      ],
+      [
         44127,
-        "83,80",
-        "front paw"
+        "83.4,66.6",
+        "fore toes"
+      ],
+      [
+        48319,
+        "70.2,44.5",
+        "neck"
+      ],
+      [
+        41704,
+        "90.0,41.5",
+        "nose"
+      ],
+      [
+        46733,
+        "75.6,37.5",
+        "head"
       ]
     ],
-    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Ursa Major classical celestial she bear walking to the RIGHT, recognizable realistic powerful brown bear with massive shoulders and long shaggy fur, four visible paws, head on right. Crucial special constellation trait: an unusually LONG furry tail that sweeps from upper rump up toward the upper LEFT like the Big Dipper handle, not a natural short tail. Placement targets: tail tip at (8,17); tail at (21,19); tail root at (28,27); shoulder at (58,40); belly at (52,49); hip at (36,44); hind paw at (48,83); front paw at (83,80)."
+    "prompt": "Use the attached rough positional diagram as a strict blocking guide only. Render one new detailed high resolution SQUARE transparent cutout for a premium constellation atlas. Replace ALL simplified flat shapes and strokes with refined lifelike art, natural expressive anatomy, and fine detailed surface texture. Retain the subject's exact pose, placement, silhouette, spatial proportions and direction on the square, including negative space, because these match astronomical star coordinates. Do not rearrange limbs, reposition, enlarge, center, or trim. Coordinates below are percentages from the top left. Entire subject visible with clean clear margin. No stars, no holes for stars, no dots, no geometry, no labels, no type, no grid, no drop shadow, no glow cloud, no ground, no frame. Real transparent alpha background. Ursa Major. One majestic massive adult brown grizzly bear striding briskly toward the RIGHT in side profile, muzzle slightly lifted to scent the air, intense and calm intelligent expression, powerful shoulder hump, round ears, strong claws, rich golden-umber shaggy fur with a pale gold ruff. A single unusually LONG raised, smoothly tapering, furred celestial tail like the handle of the Big Dipper, arching left from rump (37,33) to (20,22) with its tip at (6,22). Preserve that tail exactly! Bear's shoulders (56,35), tip of black nose at (90,42), near hind leg bends forward at (40,63) to reach its paw at (55,74). Near foreleg extends to (83,67). Far legs stride back as seen in diagram. Keep legs clearly separate, exactly four paws. Do not merely color the diagram. Recreate a lifelike muscular wild bear. Exquisite 18th-century natural history hand-tinted copperplate engraving, sculptural volumes built from very fine luminous layered etched lines, fine hatching, burnished antique golden outlines, warm champagne highlights, touches of subdued blue verdigris in shadows, ivory edge lights from upper left, dark umber. Jewel-like and legible over a dark navy night sky. Museum quality classical celestial atlas. No cartoon or flat icon style.",
+    "cleanup": "Correct the background of this beautiful hand-tinted etched golden grizzly bear atlas illustration. Remove ALL remaining haze, light or remnants of background around the image, especially the upper left. Fully transparent background with a beautiful clean cutout of only the animal. Preserve the animal's exact pose, long raised tail with tip at 6% across 22% down, proportions, colors, fine engraved texture, separate four feet, shape, framing and existing position on the square canvas, nose 91% from left and 40% down. Real clean fully transparent alpha around it. No ground or glow, shadows, text or additional content."
   },
   {
     "id": "UMi",
     "initialPlan": [
       [
         11767,
-        "18,9",
+        "19.7,6.0",
         "tail tip"
       ],
       [
         85822,
-        "21,28",
-        "tail"
+        "22.8,24.9",
+        "upper tail"
       ],
       [
         82080,
-        "32,53",
+        "31.0,45.5",
         "tail bend"
       ],
       [
         77055,
-        "55,70",
+        "49.9,59.5",
         "rump"
       ],
       [
-        72607,
-        "82,76",
-        "head"
+        79822,
+        "45.7,72.0",
+        "flank"
       ],
       [
         75097,
-        "81,89",
-        "forepaw"
+        "70.8,80.0",
+        "foreleg"
+      ],
+      [
+        72607,
+        "72.3,64.9",
+        "shoulder"
       ]
     ],
-    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Ursa Minor one small cinnamon bear cub walking to lower right, bright alert eyes and rounded ears at lower right, with an extraordinarily LONG tapering furry tail that reaches high up to the UPPER LEFT ending near top left. In celestial charts Little Bear has a long tail like the Little Dipper handle. Do not crop the tail. Placement targets: tail tip at (18,9); tail at (21,28); tail bend at (32,53); rump at (55,70); head at (82,76); forepaw at (81,89)."
+    "prompt": "Use the attached rough positional diagram as a strict blocking guide only. Render one new detailed high resolution SQUARE transparent cutout for a premium constellation atlas. Replace ALL simplified flat shapes and strokes with refined lifelike art, natural expressive anatomy, and fine detailed surface texture. Retain the subject's exact pose, placement, silhouette, spatial proportions and direction on the square, including negative space, because these match astronomical star coordinates. Do not rearrange limbs, reposition, enlarge, center, or trim. Coordinates below are percentages from the top left. Entire subject visible with clean clear margin. No stars, no holes for stars, no dots, no geometry, no labels, no type, no grid, no drop shadow, no glow cloud, no ground, no frame. Real transparent alpha background. Ursa Minor, one charming young silvery cinnamon brown bear cub with large round ears, glossy dark eyes, black nose, soft golden brown fluffy fur, pale muzzle and thick paws, stepping lightly to the RIGHT and gazing slightly upward in wonder. Four separate anatomically natural legs, no clothing. The little bear itself MUST remain confined to the bottom right quadrant with its upraised muzzle at (89,60), shoulder (72,65), foreleg reaching (71,80), rump at (50,60). A single exceptionally LONG gently curved tapering furry celestial tail like the handle of the Little Dipper stretches up from the rump through (31,45) and (23,25) to end at (20,6) near the TOP LEFT. Preserve the precise sweep of that long tail, and keep its thickness moderate. It is traditional star atlas iconography. Keep the upper right empty. No other animal. Exquisite 18th-century natural history hand-tinted copperplate engraving, sculptural volumes built from very fine luminous layered etched lines, fine hatching, burnished antique golden outlines, warm champagne highlights, touches of subdued blue verdigris in shadows, ivory edge lights from upper left, dark umber. Jewel-like and legible over a dark navy night sky. Museum quality classical celestial atlas. No cartoon or flat icon style."
   },
   {
     "id": "Vel",

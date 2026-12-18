@@ -6,7 +6,8 @@ export async function loadPlates(layer, catalog, manifest) {
     const plates = manifest ? (await (await fetch(manifest)).json()).plates : [];
     const stars = new Map(catalog.stars.map(star => [star[0], star]));
     const pictures = plates.map(plate => {
-        const { ray } = registration(plate.anchors.map(([hip, x, y]) => {
+        // A fitted frame projects the transparent padding independently of the measured joints.
+        const { ray } = registration((plate.frame ?? plate.anchors).map(([hip, x, y]) => {
             const star = stars.get('HIP ' + hip);
             return [hip, x, y, star[1], star[2]];
         }));

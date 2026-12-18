@@ -2,7 +2,7 @@
 
 Run at the repository root after updating artwork/themes/classical/landmarks.json.
 The first point is the primary star. The other points constrain pose and scale.
-The manifest needs only three non-collinear samples of the resulting transform.
+Three samples define the global transform. A mesh retains the measured joints.
 """
 from itertools import combinations
 from pathlib import Path
@@ -81,7 +81,16 @@ def main():
         anchors, coords, errors = fit(items, catalog)
         assert (MANIFEST.parent / plates[ident]['image']).is_file()
         print(ident,round(100*max(errors),1),*(f'{x:.2f},{y:.2f}' for x,y in coords))
-        plates[ident]['anchors'] = anchors
+        plate = plates[ident]
+        if 'triangles' in plate:
+            # Keep vertex order: triangles index the measured points and padding.
+            joints = {h: [h, round(x/100, 8), round(y/100, 8), label]
+                      for h, x, y, label in items}
+            assert joints.keys() == {a[0] for a in plate['anchors'] if a[0]}, ident
+            plate['frame'] = anchors
+            plate['anchors'] = [joints.get(a[0], a) for a in plate['anchors']]
+        else:
+            plate['anchors'] = anchors
     MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n')
 
 

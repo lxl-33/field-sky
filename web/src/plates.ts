@@ -1,14 +1,16 @@
 import {registration} from './art.js'
 import {Catalog,Direction,rad,screenProject} from './sky.js'
 
-type Plate={id:string,image:string,anchors:[number,number,number,string][]}
+type Anchor=[number,number,number,string]
+type Plate={frame?:Anchor[],id:string,image:string,anchors:Anchor[]}
 const side=512
 export async function loadPlates(layer:HTMLElement,catalog:Catalog,manifest:string|null){
     const base=manifest?.slice(0,manifest.lastIndexOf('/')+1)??''
     const plates:Plate[]=manifest?(await (await fetch(manifest)).json()).plates:[]
     const stars=new Map(catalog.stars.map(star=>[star[0],star]))
     const pictures=plates.map(plate=>{
-        const {ray}=registration(plate.anchors.map(([hip,x,y])=>{
+        // A fitted frame projects the transparent padding independently of the measured joints.
+        const {ray}=registration((plate.frame??plate.anchors).map(([hip,x,y])=>{
             const star=stars.get('HIP '+hip)!
             return [hip,x,y,star[1],star[2]]
         }))

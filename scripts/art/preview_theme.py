@@ -18,11 +18,34 @@ def vectors(coords):
     return np.column_stack((np.cos(ra)*np.cos(dec), np.sin(ra)*np.cos(dec), np.sin(dec)))
 
 
+def project_mesh(source, plate, matrix, positions):
+    """Render the same triangle vertices as loadPlates in a tangent-plane preview."""
+    src = np.array([a[1:3] for a in plate['anchors']]) * source.size
+    dest = (np.column_stack((src, np.ones(len(src)))) @ matrix)[:, :2]
+    for i, (hip, *_) in enumerate(plate['anchors']):
+        if hip:
+            dest[i] = positions[hip]
+    layer = Image.new('RGBA', (SIZE, SIZE))
+    for tri in plate['triangles']:
+        pts = dest[tri]
+        lo = np.floor(pts.min(axis=0)).astype(int)
+        size = np.ceil(pts.max(axis=0)).astype(int) - lo + 1
+        local = np.column_stack((pts-lo, np.ones(3)))
+        inverse = np.linalg.solve(local, src[tri]).T
+        assert np.linalg.det(inverse[:, :2]) > 0, (plate['image'], tri)
+        tile = source.transform(tuple(size), Image.Transform.AFFINE, inverse.ravel(), Image.Resampling.BICUBIC)
+        mask = Image.new('1', tuple(size))
+        ImageDraw.Draw(mask).polygon([tuple(p) for p in pts-lo], fill=1)
+        layer.paste(tile, tuple(lo), mask)
+    return layer
+
+
 def render(plate, theme, output, stars, lookup, segments):
     ident = plate['id']
     source = Image.open(theme / plate['image']).convert('RGBA')
-    pixels = np.array([p[1:3] for p in plate['anchors']]) * source.size
-    anchor_ids = [p[0] for p in plate['anchors']]
+    frame = plate.get('frame', plate['anchors'])
+    pixels = np.array([p[1:3] for p in frame]) * source.size
+    anchor_ids = [p[0] for p in frame]
     units = vectors(np.array([lookup[hip][1:3] for hip in anchor_ids]))
     center = units.mean(axis=0)
     center /= np.linalg.norm(center)
@@ -53,8 +76,14 @@ def render(plate, theme, output, stars, lookup, segments):
     matrix = np.eye(3)
     matrix[:, :2] = oriented*scale
     matrix[2, :2] += offset
-    inverse = np.linalg.inv(matrix).T[:2].ravel()
-    layer = source.transform((SIZE, SIZE), Image.Transform.AFFINE, inverse, Image.Resampling.BICUBIC)
+    hips = sorted(set(sum(segments, [])) | set(anchor_ids))
+    coords, _ = tangent(vectors(np.array([lookup[h][1:3] for h in hips])))
+    points = dict(zip(hips, coords @ rotation * scale + offset))
+    if 'triangles' in plate:
+        layer = project_mesh(source, plate, matrix, points)
+    else:
+        inverse = np.linalg.inv(matrix).T[:2].ravel()
+        layer = source.transform((SIZE, SIZE), Image.Transform.AFFINE, inverse, Image.Resampling.BICUBIC)
     sky = Image.new('RGBA', (SIZE, SIZE), BG+(255,))
     all_coords, depth = tangent(vectors(np.array([s[1:3] for s in stars])))
     projected = all_coords @ rotation * scale + offset
@@ -69,9 +98,6 @@ def render(plate, theme, output, stars, lookup, segments):
     sky.alpha_composite(layer)
     overlay = Image.new('RGBA', sky.size)
     draw = ImageDraw.Draw(overlay)
-    hips = sorted(set(sum(segments, [])) | set(anchor_ids))
-    coords, _ = tangent(vectors(np.array([lookup[h][1:3] for h in hips])))
-    points = dict(zip(hips, coords @ rotation * scale + offset))
     for a, b in segments:
         draw.line([tuple(points[a]), tuple(points[b])], fill=(159,201,220,100), width=1)
     sky.alpha_composite(overlay)

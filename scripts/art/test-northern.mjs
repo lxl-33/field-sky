@@ -1,0 +1,50 @@
+// Run from the repository root. The 3 fitted points control only the outside
+// corners. Each real line star must be a vertex in its own right.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {registration} from '../../web/assets/js/art.js'
+import {localFrame,rad,screenProject} from '../../web/assets/js/sky.js'
+
+const read=path=>JSON.parse(readFileSync('web/assets/'+path+'.json'))
+const catalog=read('catalog')
+const stars=new Map(catalog.stars.map(([name,a,d])=>[+name.slice(4),[a,d]]))
+const frame=localFrame({lat:42,lon:118},Date.UTC(2026,11,15,17))
+const area=([a,b,c])=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
+const landmarks={
+    Dra:[[85670,'eye'],[87833,'horn root'],[68756,'tail bend at Thuban'],[56211,'tail tip']],
+    UMa:[[67301,'tail tip'],[59774,'tail root'],[41704,'nose'],[50801,'hind paw'],[44471,'forepaw']],
+    UMi:[[11767,'tail tip'],[77055,'rump'],[72607,'shoulder'],[75097,'foreleg']]
+}
+for(const theme of ['classical','moonlight']){
+    const {plates}=read('themes/'+theme+'/theme')
+    for(const [id,expected] of Object.entries(landmarks)){
+        const {anchors,triangles,frame:axes}=plates.find(p=>p.id===id)
+        const [start,count]=catalog.groups[id]
+        const hips=new Set(catalog.lines.slice(start,start+count).flat())
+        const key=theme+'/'+id
+        assert.deepEqual(new Set(anchors.map(a=>a[0]).filter(Boolean)),hips,key)
+        assert.equal(anchors.length,hips.size+4,key)
+        assert.deepEqual(new Set(triangles.flat()),new Set(anchors.keys()),key)
+        for(const [hip,role] of expected)assert.equal(anchors.find(a=>a[0]===hip)[3],role,key)
+        assert.equal(axes.length,3,key)
+        const {ray}=registration(axes.map(([hip,x,y])=>[hip,x,y,...stars.get(hip)]))
+        function direction(u,v){
+            const [x,y,z]=ray([u,v])
+            return frame(Math.atan2(y,x)/rad,Math.atan2(z,Math.hypot(x,y))/rad)
+        }
+        const center=direction(.5,.5)
+        const coords=anchors.map(([,x,y])=>({x,y}))
+        const nodes=anchors.map(([hip,u,v])=>hip?frame(...stars.get(hip)):direction(u,v))
+        const areas=triangles.map(indices=>area(indices.map(i=>coords[i])))
+        // Overlaps can survive a per-triangle orientation check.
+        assert.ok(Math.abs(areas.reduce((s,v)=>s+Math.abs(v),0)-2)<1e-8,key)
+        for(const fixed of [true,false])for(const offset of [0,12,-12])for(const fov of [25,50,85]){
+            const project=screenProject({...center,az:center.az+offset},0,fov,1080,2400,fixed)
+            const dest=nodes.map(project)
+            for(const [i,tri] of triangles.entries()){
+                assert.ok(area(tri.map(j=>dest[j]))*areas[i]>0,key+' folded at '+tri)
+            }
+        }
+        console.log(key,hips.size,'stars,',triangles.length,'triangles, 18 views')
+    }
+}
