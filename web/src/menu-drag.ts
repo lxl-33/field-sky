@@ -10,9 +10,9 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,dragga
     for(const menu of [...menus,...shortcuts]){
         const handle=menu.querySelector('summary')??menu
         const panel=menu.querySelector<HTMLElement>('.menu-frame')
-        const id=menu.id.replace(/-menu$/,'') as keyof Icons
+        const id=menu.id==='ai-chat'?'aiChat':menu.id.replace(/-menu$/,'') as keyof Icons
         const icon=icons[id]??={visible:true}
-        icon.bottomOffsetPx??={tools:52,graphics:0,follow:104,search:156,speed:208}[id]
+        icon.bottomOffsetPx??={tools:52,graphics:0,follow:104,search:156,speed:208,aiChat:72}[id]
         if(typeof icon.bottomOffsetPx==='number'&&Number.isFinite(icon.bottomOffsetPx)&&!menu.style.top)
             menu.style.setProperty('--icon-offset',icon.bottomOffsetPx+'px')
         let drag:{id:number,x:number,y:number,left:number,top:number,moved:boolean}|undefined

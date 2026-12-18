@@ -1,4 +1,11 @@
-#ai-chat::before{content:"✧";color:var(--accent);font-size:23px;width:20px;text-align:center}
+#ai-chat.shortcut{
+    left:auto;right:var(--ui-right);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);
+    background:radial-gradient(ellipse at 30% 20%,var(--tint),transparent),var(--surface)
+}
+#ai-chat::before{
+    content:"";width:25px;height:25px;background:currentColor;
+    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M10 3Q11 11 19 12Q11 13 10 22Q9 13 1 12Q9 11 10 3M19 1Q19.5 5 23 5.5Q19.5 6 19 10Q18.5 6 15 5.5Q18.5 5 19 1M19 15Q19 18 22 18.5Q19 19 19 22Q18.5 19 16 18.5Q18.5 18 19 15'/></svg>") center/contain no-repeat
+}
 main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-floating){visibility:hidden}
 #chat-editor,#chat-editor::backdrop,body.night #chat-editor{
     background:transparent;border:0;box-shadow:none;backdrop-filter:none

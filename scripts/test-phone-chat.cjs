@@ -35,7 +35,7 @@ async function test(){
                 const url=new URL(route.request().url())
                 if(url.origin!=='http://localhost')return route.abort()
                 if(url.pathname==='/fieldsky.config.toml'){
-                    const body=mode==='legacy'?config.replace(/^aiChat = .*$/m,'').replace(/\[features.aiChat\][^[]+/,'').replace('"aiChat", ',''):
+                    const body=mode==='legacy'?config.replace(/^aiChat = .*$/m,'').replace(/\[features.aiChat\][^[]+/,'').replace(/\[layout.icons.aiChat\][^[]+/,''):
                         mode==='disabled'?config.replace('[features.aiChat]\nenabled = true','[features.aiChat]\nenabled = false'):config
                     return route.fulfill({body})
                 }
@@ -43,8 +43,11 @@ async function test(){
             })
             await page.goto('http://localhost/index.html')
             await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
-            await page.locator('#tools-menu summary').click()
+
             if(mode==='legacy'){
+                const ai=page.locator('#ai-chat.shortcut')
+                assert.equal(await ai.getAttribute('aria-label'),'AI 聊天')
+                assert.ok((await ai.boundingBox()).x>250)
                 await page.click('#ai-chat')
                 for(const [query,result] of [['offline','USB'],['setup','模型和密钥'],['天狼星','<b>HIP 32349</b>']]){
                     await page.fill('#chat-input',query)
@@ -62,7 +65,7 @@ async function test(){
                 assert.ok((await page.locator('#chat-form').boundingBox()).y+44<=410)
                 await page.evaluate(()=>window.dispatchEvent(new CustomEvent('keyboardTop',{detail:0})))
                 await page.click('#chat-close')
-                await page.click('#tools-menu summary')
+                assert.equal(await page.locator('#tools-menu #ai-chat').count(),0)
                 await page.click('#ai-chat')
                 await submit('怎么找到天狼星？')
                 const history=await page.evaluate(()=>window.calls.at(-1).history)

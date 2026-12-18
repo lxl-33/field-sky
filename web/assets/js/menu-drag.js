@@ -7,9 +7,9 @@ export function configureMenuIcons(menus, icons, draggable, save) {
     for (const menu of [...menus, ...shortcuts]) {
         const handle = menu.querySelector('summary') ?? menu;
         const panel = menu.querySelector('.menu-frame');
-        const id = menu.id.replace(/-menu$/, '');
+        const id = menu.id === 'ai-chat' ? 'aiChat' : menu.id.replace(/-menu$/, '');
         const icon = icons[id] ?? (icons[id] = { visible: true });
-        icon.bottomOffsetPx ?? (icon.bottomOffsetPx = { tools: 52, graphics: 0, follow: 104, search: 156, speed: 208 }[id]);
+        icon.bottomOffsetPx ?? (icon.bottomOffsetPx = { tools: 52, graphics: 0, follow: 104, search: 156, speed: 208, aiChat: 72 }[id]);
         if (typeof icon.bottomOffsetPx === 'number' && Number.isFinite(icon.bottomOffsetPx) && !menu.style.top)
             menu.style.setProperty('--icon-offset', icon.bottomOffsetPx + 'px');
         let drag;

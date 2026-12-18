@@ -10,10 +10,11 @@ async function test(browser){
     page.on('pageerror',error=>errors.push(error))
     await page.addInitScript(()=>{
         window.calls=[]
-        window.FieldSky={configure(){},setObserver(){},follow:on=>window.calls.push(on),
+        window.FieldSky={supportsChat:()=>true,configure(){},setObserver(){},follow:on=>window.calls.push(on),
             writeConfig:value=>window.saved=value}
     })
     let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+        .replace('promptOnStart = true','promptOnStart = false')
         .replace(/\[layout.icons.search\][\s\S]*?\[layout.icons.tools\]/,'[layout.icons.tools]')
         .replace('top = [ "weather"','top = [ "search", "follow", "weather"')
         .replace('readout = [ "target" ]','readout = [ "target", "coordinates" ]')
@@ -40,6 +41,8 @@ async function test(browser){
         return end
     }
     const follow=await box('follow')
+    const chat=await drag('ai-chat',275,320)
+    assert.equal(await page.isVisible('#chat-editor'),false)
     const search=await drag('search',330,180)
     assert.deepEqual(await box('follow'),follow)
     assert.equal(await page.isVisible('#search-editor'),false)
@@ -57,6 +60,7 @@ async function test(browser){
     await page.waitForFunction(()=>window.saved)
     assert.deepEqual(await box('search'),search)
     assert.deepEqual(await box('follow'),moved)
+    assert.deepEqual(await box('ai-chat'),chat)
     await page.setViewportSize({width:820,height:390})
     await page.waitForFunction(()=>document.querySelector('#follow').getBoundingClientRect().bottom<=390)
     assert.deepEqual(errors,[])

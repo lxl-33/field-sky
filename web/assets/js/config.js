@@ -37,6 +37,10 @@ export async function loadConfig() {
     // Move legacy menu entries to independent buttons without resetting
     // placements chosen by users of the floating layout.
     const icons = (_a = c.layout).icons ?? (_a.icons = {});
+    if (c.features.aiChat && c.layout.top.includes('aiChat')) {
+        icons.aiChat ?? (icons.aiChat = { visible: true, bottomOffsetPx: 72 });
+        c.layout.top = c.layout.top.filter(key => key !== 'aiChat');
+    }
     if (!c.guide?.speed && !c.features.speed && !c.presets.speed) {
         c.features.speed = { enabled: true };
     }
@@ -124,7 +128,7 @@ export function applyLayout(c, activate) {
         controls.set(key, button);
     }
     const used = new Set();
-    for (const id of ['speed', 'search', 'follow']) {
+    for (const id of ['speed', 'search', 'follow', 'aiChat']) {
         const icon = c.layout.icons?.[id];
         const button = controls.get(id);
         if (!icon || !button)
