@@ -24,6 +24,11 @@ export async function loadConfig():Promise<Config>{
     const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
     if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
+    if(!c.guide?.aiChat&&!c.features.aiChat){
+        c.features.aiChat={enabled:true}
+        ;(c.guide??={}).aiChat='features.aiChat + skyTools: Android debug, ./dev ai'
+        if(!c.layout.top.includes('aiChat'))c.layout.top.unshift('aiChat')
+    }
     if(!c.guide?.readout){
         c.layout.readout=c.layout.readout.filter(id=>id!=='coordinates')
         ;(c.guide??={}).readout='Add coordinates to layout.readout to show azimuth and altitude.'
@@ -80,7 +85,7 @@ export function rangeInput(input:HTMLInputElement,r:Range,saved:string|null){
     return Number(input.value)
 }
 export function applyLayout(c:Config,activate:(preset:Preset)=>void){
-    const ids:Record<string,string>={speed:'speed',search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',night:'night',music:'music',
+    const ids:Record<string,string>={aiChat:'ai-chat',speed:'speed',search:'search',weather:'weather',starVerse:'verse-control',time:'time-toggle',location:'place',follow:'follow',night:'night',music:'music',
         constellations:'constellations',terrain:'terrain-control',brightness:'dimmer',magnitude:'star-filter',coordinates:'coordinates',target:'target'}
     if(!c.features.constellations&&[...c.layout.top,...c.layout.bottom,...c.layout.readout,...(c.layout.floating??[]).map(item=>item.id)].some(id=>id==='lines'||id==='art')){
         c.features.constellations={enabled:true}
@@ -103,6 +108,7 @@ export function applyLayout(c:Config,activate:(preset:Preset)=>void){
     for(const [key,id] of Object.entries(ids)){
         const node=document.getElementById(id)!
         node.hidden=true
+        if(key==='aiChat'&&(!c.features.skyTools?.enabled||!window.FieldSky?.supportsChat?.()))continue
         if(c.features[key]?.enabled&&(key!=='terrain'||c.features.ground?.enabled))controls.set(key,node)
     }
     for(const [key,preset] of Object.entries(c.presets)){

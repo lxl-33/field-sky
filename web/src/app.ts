@@ -1,3 +1,4 @@
+import {setupChat} from './chat.js'
 import {cities} from './cities.js'
 import {skyController} from './sky-tools.js'
 import {objectDetails} from './details.js'
@@ -24,7 +25,7 @@ import {loadEngine,solarNames} from './engine.js'
 import {discRadius,drawDisc,moonLight} from './discs.js'
 import {solarDirections} from './solar.js'
 import {language, MessageKey} from './i18n.js'
-declare global {interface Window {FieldSky?:{configure(settings:string):void;readState():string;writeConfig(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
+declare global {interface Window {FieldSky?:{supportsChat?():boolean;chatStep?(id:number,body:string):void;configure(settings:string):void;readState():string;writeConfig(value:string):void;languages?():string;setNightMode?(on:boolean):void;follow(b:boolean):void;gps():void;setObserver(lat:number,lon:number):void}}}
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const sky=el<HTMLCanvasElement>('sky'),overlay=el<HTMLCanvasElement>('overlay')
 const pen=overlay.getContext('2d')!
@@ -205,6 +206,10 @@ async function start() {
     const picker=speedPicker(clock,msg)
     bindEditor('speed',el<HTMLDialogElement>('speed-editor'),'speed-ones',picker.prepare)
     bindEditor('search',searchEditor,'query')
+    if(enabled('aiChat')&&enabled('skyTools')&&bridge?.supportsChat?.()){
+        bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'),'chat-input')
+        setupChat(msg)
+    }
     let hasSite=false
     const coordinateText=(axis:keyof Site)=>hasSite?site[axis].toFixed(4):''
     const city=el<HTMLSelectElement>('city')

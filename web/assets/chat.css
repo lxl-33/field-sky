@@ -1,0 +1,10 @@
+#ai-chat::before{content:"✧";color:var(--accent);font-size:23px;width:20px;text-align:center}
+#chat-editor[open]{display:flex;flex-direction:column}
+#chat-log{display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:38dvh;min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+#chat-log small{color:var(--muted);line-height:1.6}
+#chat-log p{margin:0;max-width:94%;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.6;user-select:text}
+#chat-log .question{align-self:flex-end;background:var(--tint);color:var(--accent);border-radius:14px 14px 3px 14px;padding:8px 12px}
+#chat-form{display:flex;gap:8px;margin-top:12px;flex:none}
+#chat-input{min-width:0;flex:1}
+#chat-form button{background:var(--accent);color:#09232b;font-weight:600;padding:0 14px}
+#chat-form button:disabled{opacity:.55}

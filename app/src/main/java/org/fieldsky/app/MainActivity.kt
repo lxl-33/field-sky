@@ -95,7 +95,22 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         web.loadUrl(origin + "index.html")
     }
 
+    private val chatWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val chatDebug get() = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
     inner class Bridge {
+        @JavascriptInterface fun supportsChat(): Boolean = chatDebug
+        @JavascriptInterface fun chatStep(id: Int, body: String) {
+            if (!chatDebug || body.length > 32768) return
+            chatWorker.execute {
+                val reply = try { localChatStep(filesDir, body) }
+                    catch (_: Exception) { JSONObject().put("status", 0) }
+                runOnUiThread {
+                    if (!isDestroyed && !isFinishing) emit("skyChatReply", reply.put("id", id))
+                }
+            }
+        }
+
         @JavascriptInterface fun configure(settings: String) { nativeSettings = JSONObject(settings) }
         @JavascriptInterface fun readState(): String = try { stateFile.readFully().toString(Charsets.UTF_8) }
             catch (_: java.io.FileNotFoundException) { "" }
@@ -204,5 +219,5 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         if (gpsPending) startGps()
     }
     override fun onPause() { foreground = false; updateSensor(); stopGps(); web.onPause(); super.onPause() }
-    override fun onDestroy() { web.removeJavascriptInterface("FieldSky"); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { chatWorker.shutdownNow(); web.removeJavascriptInterface("FieldSky"); web.destroy(); super.onDestroy() }
 }

@@ -9,6 +9,12 @@ export async function loadConfig() {
         localStorage.setItem('fieldsky.config.source', defaults);
     }
     const c = parse(stored ?? defaults);
+    if (!c.guide?.aiChat && !c.features.aiChat) {
+        c.features.aiChat = { enabled: true };
+        (c.guide ?? (c.guide = {})).aiChat = 'features.aiChat + skyTools: Android debug, ./dev ai';
+        if (!c.layout.top.includes('aiChat'))
+            c.layout.top.unshift('aiChat');
+    }
     if (!c.guide?.readout) {
         c.layout.readout = c.layout.readout.filter(id => id !== 'coordinates');
         (c.guide ?? (c.guide = {})).readout = 'Add coordinates to layout.readout to show azimuth and altitude.';
@@ -78,7 +84,7 @@ export function rangeInput(input, r, saved) {
 }
 export function applyLayout(c, activate) {
     var _a, _b, _c, _d;
-    const ids = { speed: 'speed', search: 'search', weather: 'weather', starVerse: 'verse-control', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night', music: 'music',
+    const ids = { aiChat: 'ai-chat', speed: 'speed', search: 'search', weather: 'weather', starVerse: 'verse-control', time: 'time-toggle', location: 'place', follow: 'follow', night: 'night', music: 'music',
         constellations: 'constellations', terrain: 'terrain-control', brightness: 'dimmer', magnitude: 'star-filter', coordinates: 'coordinates', target: 'target' };
     if (!c.features.constellations && [...c.layout.top, ...c.layout.bottom, ...c.layout.readout, ...(c.layout.floating ?? []).map(item => item.id)].some(id => id === 'lines' || id === 'art')) {
         c.features.constellations = { enabled: true };
@@ -104,6 +110,8 @@ export function applyLayout(c, activate) {
     for (const [key, id] of Object.entries(ids)) {
         const node = document.getElementById(id);
         node.hidden = true;
+        if (key === 'aiChat' && (!c.features.skyTools?.enabled || !window.FieldSky?.supportsChat?.()))
+            continue;
         if (c.features[key]?.enabled && (key !== 'terrain' || c.features.ground?.enabled))
             controls.set(key, node);
     }

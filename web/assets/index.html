@@ -1,6 +1,7 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寻星</title><link rel="stylesheet" href="style.css"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寻星</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chat.css"></head>
 <body><main><canvas id="sky" aria-label="实时星图"></canvas><div id="plates" aria-hidden="true" hidden></div><canvas id="overlay" aria-hidden="true"></canvas>
 <details class="corner tools" name="corner-menu" id="tools-menu"><summary><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a6 6 0 0 1-7.7 5.7l-8 8a2.1 2.1 0 0 1-3-3l8-8A6 6 0 0 1 18 2l-4 4 3 3 4-4z"/></svg><span class="sr-only" data-text="tools">工具</span></summary><div class="menu-frame" id="slot-top"><button id="speed" data-text="speed" aria-haspopup="dialog" hidden>时间倍速</button><button id="search" data-text="search" aria-haspopup="dialog">搜索天体</button><button id="weather" data-text="weather" aria-haspopup="dialog">天气</button>
+<button id="ai-chat" data-text="aiChat" aria-haspopup="dialog" hidden>AI 聊天</button>
 <button id="music" aria-pressed="false" data-text="music" hidden>背景音乐</button>
 <button id="verse-control" aria-haspopup="dialog" hidden><span data-text="starVerse">星语</span><span id="verse-summary"></span></button></div></details>
 <div id="slot-floating"></div>
@@ -29,6 +30,11 @@
 <div id="speed-settings"><span data-text="speed" hidden></span><output id="speed-value"></output></div>
 <div id="speed-wheels"></div>
 <div class="editor-actions"><button id="speed-live" data-text="live">回到现在</button><button id="speed-pause" data-text="speedPause">暂停</button><button id="speed-normal">1×</button><button type="submit" id="speed-apply" data-text="speedApply">应用</button></div>
+</dialog>
+<dialog class="editor" id="chat-editor" aria-labelledby="chat-title">
+<header class="editor-head"><h2 id="chat-title" data-text="aiChat">AI 聊天</h2><button data-text="close">关闭</button></header>
+<div id="chat-log" role="log" aria-live="polite"><small data-text="chatInfo"></small></div>
+<form id="chat-form"><input id="chat-input" required maxlength="4000" autocomplete="off" enterkeyhint="send"><button data-text="chatSend">发送</button></form>
 </dialog>
 <dialog class="editor" id="search-editor" aria-labelledby="search-title">
 <div class="editor-head"><h2 id="search-title" data-text="search">搜索天体</h2><button type="button" data-text="close">关闭</button></div>

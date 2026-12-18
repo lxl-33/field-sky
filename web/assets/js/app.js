@@ -1,3 +1,4 @@
+import { setupChat } from './chat.js';
 import { cities } from './cities.js';
 import { skyController } from './sky-tools.js';
 import { objectDetails } from './details.js';
@@ -217,6 +218,10 @@ async function start() {
     const picker = speedPicker(clock, msg);
     bindEditor('speed', el('speed-editor'), 'speed-ones', picker.prepare);
     bindEditor('search', searchEditor, 'query');
+    if (enabled('aiChat') && enabled('skyTools') && bridge?.supportsChat?.()) {
+        bindEditor('ai-chat', el('chat-editor'), 'chat-input');
+        setupChat(msg);
+    }
     let hasSite = false;
     const coordinateText = (axis) => hasSite ? site[axis].toFixed(4) : '';
     const city = el('city');

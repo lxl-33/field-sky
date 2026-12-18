@@ -1,6 +1,10 @@
 import type { Star } from './sky.js'
 
 const english = {
+    aiChat:'AI chat',chatSend:'Send',chatThinking:'Thinking…',chatHint:'Find and center Sirius',
+    chatInfo:'Your computer forwards requests and sky results to the model. Each message is independent.',
+    chatOffline:'Check USB and run ./dev ai on your computer.',chatSetup:'Configure the model on your computer first.',
+    chatFailed:'Request failed. Check the model and key.',chatPaused:'Sky control stopped while the app was hidden.',
     speed:'Time speed',speedPlaces:'Thousands,Hundreds,Tens,Ones',speedApply:'Apply',speedPause:'Pause',
     terrain:'Landscape', yangtze:'Yangtze River', cabin:'Prairie cabin', prairie:'Open prairie', terrainError:'Could not load landscape', starVerse:'Star verse',customVerse:'Custom',verseCount:'{count} selected',verseHint:'Choose one or more styles. A style is picked at random each time.',applyVerse:'Apply and preview',chinesePoets:'Chinese poets',foreignPoets:'Non-Chinese poets',weather:'Weather',refresh:'Refresh',tools:'Tools', graphics:'Graphics settings', constellations:'Constellations', back:'Back', layerOff:'Off', layerCenter:'Center', layerAll:'All', constellationNames:'Names', boundaries:'Borders', art:'Art', time:'Observing time', localTime:'Local date and time', scrub:'Timeline', earlier:'{hours} hours ago', present:'Now', later:'In {hours} hours', live:'Back to now',
     limit: 'Faintest visible magnitude', fewer: 'brightest only', more: 'all catalog stars', filtered: 'Hidden by star filter', brightness: 'Sky brightness', appName: 'Star Seeker', sky: 'Live sky map', place: 'Observing site',
@@ -19,6 +23,10 @@ const english = {
 type Messages = typeof english
 export type MessageKey = keyof Messages
 const chinese: Messages = {
+    aiChat:'AI 聊天',chatSend:'发送',chatThinking:'正在思考…',chatHint:'找到天狼星并居中',
+    chatInfo:'电脑会将指令和星图操作结果发给模型。每条消息独立处理。',
+    chatOffline:'请检查 USB 连接，在电脑上运行 ./dev ai。',chatSetup:'请先在电脑的本地配置页填写模型和密钥。',
+    chatFailed:'请求失败，请检查模型和密钥。',chatPaused:'应用已切到后台，星图操作已停止。',
     speed:'时间倍速',speedPlaces:'千,百,十,个',speedApply:'应用',speedPause:'暂停',
     terrain:'地景', yangtze:'长江暮色', cabin:'草原木屋', prairie:'纯草原', terrainError:'地景加载失败', starVerse:'星语',customVerse:'自定义',verseCount:'已选 {count} 种',verseHint:'可多选，每次随机显示一种风格的星语。',applyVerse:'确定并预览',chinesePoets:'中国诗人',foreignPoets:'外国诗人',weather:'天气',refresh:'刷新',tools:'工具', graphics:'图形设置', constellations:'星座', back:'返回', layerOff:'关闭', layerCenter:'居中', layerAll:'全部', constellationNames:'名称', boundaries:'边界', art:'插画',time:'观测时间',localTime:'本地日期和时间',scrub:'时间轴',earlier:'{hours} 小时前',present:'现在',later:'{hours} 小时后',live:'回到现在',
     limit: '最暗可见星等', fewer: '仅最亮恒星', more: '全部恒星', filtered: '已被星等设置隐藏', brightness: '天空亮度', appName: '寻星', sky: '实时星图', place: '观测地点', close:'关闭', search: '搜索天体', placeholder: '搜索天体名称或 HIP 编号',
