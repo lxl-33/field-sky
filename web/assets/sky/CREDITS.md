@@ -22,3 +22,9 @@ curl -fL https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a00
 node scripts/milky-way.mjs build/milkyway_2020_4k_gal.exr
 node scripts/test-milky-way.mjs
 ```
+
+## 放大时显示的暗星
+
+`faint.bin` 来自 [Stellarium 的 hip_gaia3 星表](https://github.com/Stellarium/stellarium/tree/master/stars/hip_gaia3)（ESA Hipparcos、ESA/Gaia、DPAC）。使用 stars_1_0v0_16.cat 和 stars_2_0v0_17.cat，和原有亮星表采用相同坐标约定。仅收录 6 等以暗、9 等及以上亮度的有效位置，不作为测光或精密天体测量数据。
+
+运行 `python3 scripts/zoom-stars.py /path/to/stellarium/stars/hip_gaia3` 重建。脚本核对两份原表的校验值。FSZ1 后按赤纬、赤经排列 648 个 10° 分区，每区先写小端 uint16 星数，再按星等从亮到暗写两项 uint16 区内坐标和一项 uint8 星等偏移。坐标单位为 10° / 65535，星等单位为 3 / 255。

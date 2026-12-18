@@ -1,0 +1,82 @@
+const assert=require('node:assert/strict')
+const {readFileSync}=require('node:fs')
+const {desktop,connect}=require('./fieldsky-gpt.cjs')
+const {faintLayer,zoomLimit,starFade}=require('../web/assets/js/zoom-stars.js')
+const {screenProject,localFrame}=require('../web/assets/js/sky.js')
+
+function testProjection(){
+    const data=readFileSync('web/assets/sky/faint.bin')
+    const draw=faintLayer(data.buffer.slice(data.byteOffset,data.byteOffset+data.length))
+    assert.throws(()=>faintLayer(new ArrayBuffer(8)))
+    assert.equal(zoomLimit(3,110,64),3)
+    assert.equal(zoomLimit(3,64,64),3)
+    assert.equal(starFade(4,3,4),0)
+    assert.ok(Math.abs(starFade(4,3,4.175)-.5)<.001)
+    const frame=localFrame({lat:31,lon:121},Date.UTC(2026,11,19))
+    const stars=[]
+    let p=4
+    for(let i=0;i<648;i++){
+        const n=data.readUInt16LE(p)
+        p+=2
+        let previous=0
+        for(let j=0;j<n;j++,p+=5){
+            const mag=6+data[p+4]*3/255
+            assert.ok(mag>=previous&&mag>6&&mag<=9)
+            previous=mag
+            stars.push(frame(i%36*10+data.readUInt16LE(p)*10/65535,
+                Math.floor(i/36)*10-90+data.readUInt16LE(p+2)*10/65535))
+        }
+    }
+    assert.equal(p,data.length)
+    assert.equal(stars.length,124912)
+    for(const fixed of [false,true])for(const [ra,dec] of [[0,89],[359,-30],[90,0],[180,-89]]){
+        const project=screenProject(frame(ra,dec),0,8,390,844,fixed)
+        const expected=stars.map(project).filter(q=>q.depth>0&&q.x>=-1&&q.x<=391&&q.y>=-1&&q.y<=845)
+        let count=0
+        const ctx={save(){},restore(){},beginPath(){},arc(){count++},fill(){}}
+        draw(ctx,project.fromAxes([frame(0,0),frame(90,0),frame(0,90)]),390,844,8,fixed,9.35,1,1.4,1)
+        assert.equal(count,expected.length)
+    }
+}
+async function test(){
+    testProjection()
+    const {page,close}=await desktop(true)
+    try{
+        const errors=[]
+        page.on('pageerror',e=>errors.push(e))
+        await page.setViewportSize({width:390,height:844})
+        const run=await connect(page)
+        await run('sky_speed',{rate:0})
+        await run('sky_city',{city:'成都'})
+        await run('sky_time',{localTime:'2026-12-19T02:00'})
+        await run('sky_view',{azimuth:180,altitude:60,fov:64})
+        await run('sky_adjust',{setting:'brightness',value:0})
+        await run('sky_layer',{layer:'lines',mode:'off'})
+        await run('sky_layer',{layer:'art',mode:'off'})
+        await page.evaluate(()=>{
+            const ctx=document.querySelector('#overlay').getContext('2d')
+            const arc=ctx.arc,clear=ctx.clearRect
+            ctx.clearRect=function(...args){window.count=0;return clear.apply(this,args)}
+            ctx.arc=function(x,y,r,...args){
+                if(r<5&&x>=0&&x<390&&y>=0&&y<844&&this.globalAlpha>.02)window.count++
+                return arc.call(this,x,y,r,...args)
+            }
+        })
+        const counts=[]
+        for(const fov of [64,32,16,8,64]){
+            await run('sky_zoom',{fov})
+            await page.waitForFunction(f=>document.querySelector('#limit-value').textContent.endsWith(f),Math.min(9,zoomLimit(3,fov,64)).toFixed(1),{timeout:5000})
+            if(fov===16)await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('faint.bin')),null,{timeout:5000})
+            await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
+            const loads=await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.endsWith('faint.bin')).length)
+            assert.equal(loads,counts.length>=2?1:0)
+            counts.push(await page.evaluate(()=>window.count))
+            await page.screenshot({path:'build/stars-'+fov+'.png'})
+        }
+        console.log('Star counts for 64°, 32°, 16°, 8°, 64°:',counts)
+        assert.equal(counts[0],counts[4])
+        assert.ok(counts[3]>counts[2]&&counts[2]>counts[1]&&counts[1]>counts[0])
+        assert.deepEqual(errors,[])
+    }finally{await close()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

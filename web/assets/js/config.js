@@ -10,6 +10,10 @@ export async function loadConfig() {
         localStorage.setItem('fieldsky.config.source', defaults);
     }
     const c = parse(stored ?? defaults);
+    if (!c.guide?.zoomStars && !c.features.zoomStars) {
+        c.features.zoomStars = { enabled: true, startFov: 64, file: 'sky/faint.bin' };
+        (c.guide ?? (c.guide = {})).zoomStars = '开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 64 度）时，每放大一倍多显示约 2.1 等，最深至 9 等。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。';
+    }
     if (!c.guide?.aiChat && !c.features.aiChat) {
         c.features.aiChat = { enabled: true };
         (c.guide ?? (c.guide = {})).aiChat = 'features.aiChat + skyTools: Android debug, ./dev ai';

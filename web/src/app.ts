@@ -1,6 +1,7 @@
 import {setupChat} from './chat.js'
 import {sitePicker} from './site-picker.js'
 import {skyActions} from './sky-actions.js'
+import {starFade,zoomLimit,zoomStars} from './zoom-stars.js'
 import {skyController} from './sky-tools.js'
 import {objectDetails} from './details.js'
 import {musicPicker} from './music.js'
@@ -155,6 +156,12 @@ async function start() {
         enabled('speed')?config.features.speed.swipePxPerMs:0)
     const magnitude=field('magnitude')
     let limit=rangeInput(magnitude,config.magnitude,null)
+    const zoomOptions=config.features.zoomStars
+    const startFov=enabled('zoomStars')?clamp(zoomOptions.startFov??64,1,180):0
+    const faint=startFov&&zoomOptions.file?zoomStars(zoomOptions.file,()=>{dirty=true}):null
+    const currentLimit=()=>startFov?zoomLimit(limit,fov,startFov):limit
+    const bucket=(depth:number)=>depth===limit?limit:Math.min(6,Math.ceil(depth*4)/4)
+    let plotLimit=limit
     for(const input of [dimmer,magnitude]){
         const fill=()=>input.style.setProperty('--fill',(input.valueAsNumber-Number(input.min))*100/(Number(input.max)-Number(input.min))+'%')
         input.addEventListener('input',fill)
@@ -185,7 +192,8 @@ async function start() {
     }
     let lineStars=lines||centerLines
     let focusedStars:Set<string>|undefined
-    const visible=(s:Star)=>s[3]<=limit || (lineStars && (focusedStars??constellationStars).has(s[0]))
+    const included=(s:Star,threshold:number)=>s[3]<=threshold || (lineStars && (focusedStars??constellationStars).has(s[0]))
+    const visible=(s:Star)=>included(s,currentLimit())
     // Catalogued stars are fixed in J2000. Cache only those needed at the
     // current magnitude limit and rotate their unit vectors in one basis.
     function prepare(star:Star){
@@ -200,12 +208,14 @@ async function start() {
     const layer=(id:string)=>id==='Moon'?2:id==='Sun'?1:0
     function updateVisibility(){
         // Paint the opaque discs over the star field, with the Moon nearest.
-        plotted=objects.filter(visible).sort((a,b)=>layer(a[0])-layer(b[0])).map(star=>{
+        // Rebuild only at quarter-magnitude boundaries, not every pinch frame.
+        plotLimit=bucket(currentLimit())
+        plotted=objects.filter(s=>included(s,plotLimit)).sort((a,b)=>layer(a[0])-layer(b[0])).map(star=>{
             let item=prepared.get(star)
             if(!item){item=prepare(star);prepared.set(star,item)}
             return item
         })
-        engine?.limitMagnitude(limit,lineStars)
+        engine?.limitMagnitude(plotLimit,lineStars)
         dirty=true
     }
     let motion:{from:Direction,start:number,target:string}|undefined
@@ -772,7 +782,12 @@ async function start() {
         }):null
         landscapeVisible=!!environment&&(groundOpacity>0||atmosphere)
         const gpuSky=environment&&(atmosphere||milkyWay>0)
-        const canvasSky=gpuSky||skyOpacity<1||colorful||!!galaxy||equidistant||!engine||skyLight<1
+        const depth=currentLimit()
+        const gain=startFov?clamp(Math.log2(startFov/fov)/3,0,1):0
+        if(bucket(depth)!==plotLimit)updateVisibility()
+        const readLimit=depth>limit?limit.toFixed(1)+' → '+Math.min(9,depth).toFixed(1):limit.toFixed(1)
+        if(limitValue.textContent!==readLimit)limitValue.textContent=readLimit
+        const canvasSky=depth>limit||gpuSky||skyOpacity<1||colorful||!!galaxy||equidistant||!engine||skyLight<1
         if(engine)sky.style.opacity=canvasSky?'0':'1'
         if(canvasSky){
             const resize=skyField.width!==overlay.width||skyField.height!==overlay.height
@@ -828,6 +843,7 @@ async function start() {
         const projectStar=project.fromAxes([frameAt(0,0),frameAt(90,0),frameAt(0,90)])
         for(const item of plotted){
             const s=item.star
+            if(!included(s,depth))continue
             const p=item.style?projectStar(item.x,item.y,item.z):project(directionFor(s))
             const margin=layer(s[0])?4*radius(s[0]):50
             if(p.depth<=0||p.x< -margin||p.x>w+margin||p.y< -margin||p.y>h+margin)continue
@@ -868,6 +884,7 @@ async function start() {
             pen.restore()
         }
         const visibility=starVisibility(daylight,skyLight,colorful)
+        if(depth>6)faint?.(pen,projectStar,w,h,fov,equidistant,depth,visibility,contrast,gain)
         const showNames=actions.visible('starNames')
         for(const {star:s,style:baseStyle} of onScreen){
             const p=points.get(s[0])!
@@ -876,14 +893,17 @@ async function start() {
             let strength=0
             if(emphasis&&constellationStars.has(s[0])){
                 if(lineAlpha&&(focusedStars??constellationStars).has(s[0]))strength=lineAlpha
-                if(weights.size&&s[3]<=limit)for(const id of artGroups.get(s[0])??[]){
+                if(weights.size&&s[3]<=depth)for(const id of artGroups.get(s[0])??[]){
                     strength=Math.max(strength,weights.get(id)??0)
                 }
             }
             const boost=emphasis*strength
             const light=s[0]==='Sun'?.35+.65*skyLight:s[0]==='Moon'?1:visibility
             pen.globalAlpha=Math.max(light,boost)
-            if(s[3]>limit&&constellationStars.has(s[0]))pen.globalAlpha*=lineAlpha
+            if(baseStyle&&s[3]>limit){
+                const trace=lineStars&&(focusedStars??constellationStars).has(s[0])?lineAlpha:0
+                pen.globalAlpha*=Math.max(trace,starFade(s[3],limit,depth))
+            }
             const r=radius(s[0])
             if(r){
                 const lightDirection=s[0]==='Moon'?moonLight(directions.get('Moon')!,sun,project):undefined
@@ -899,12 +919,12 @@ async function start() {
                     pen.globalAlpha=opacity*style.glow
                     pen.drawImage(haloFor(rgb),p.x-outer,p.y-outer,outer*2,outer*2)
                 }
-                const alpha=style?.alpha??1
+                const alpha=style?Math.min(1,style.alpha*(1+gain)):1
                 const core=colorful?alpha+(1-alpha)*daylight*skyLight*.55:alpha
                 pen.globalAlpha=opacity*core
                 pen.fillStyle=style?'rgb('+rgb+')':colorful?'#ffe1a6':'#cabd9e'
                 pen.beginPath()
-                pen.arc(p.x,p.y,style?.radius??Math.max(.65,2.7-s[3]*.33),0,2*Math.PI)
+                pen.arc(p.x,p.y,style?style.radius+.32*gain:Math.max(.65,2.7-s[3]*.33),0,2*Math.PI)
                 pen.fill()
                 pen.globalAlpha=opacity
             }
