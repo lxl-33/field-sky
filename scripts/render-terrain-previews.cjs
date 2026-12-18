@@ -38,11 +38,11 @@ async function render(){
                 const draw=await loadTerrain(name,galaxy)
                 const environment=draw(view,fov,w,h,1,true,{sun,brightness:.96,atmosphere:true,seconds:12,frame,milkyWay:.56*starlight})
                 environment.sky(ctx)
-                for(const [id,ra,dec,magnitude] of stars){
+                for(const [,ra,dec,magnitude,,,bv] of stars){
                     const {x,y}=project(frame(ra,dec))
                     if(x<0||x>w||y<0||y>=horizon)continue
                     const {alpha,radius}=starStyle(magnitude,.9)
-                    ctx.fillStyle='rgb('+starColor(id)+')'
+                    ctx.fillStyle='rgb('+starColor(bv,magnitude)+')'
                     ctx.globalAlpha=clamp(alpha*2*(1-y/horizon)*(.55+starlight),0,1)
                     ctx.beginPath()
                     ctx.arc(x,y,radius,0,Math.PI*2)

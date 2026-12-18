@@ -13,18 +13,26 @@ export function starStyle(magnitude:number,contrast:number,boost=0){
     }
 }
 
-// The offline catalogue has no colour index. Tint familiar bright stars by
-// spectral family and keep a neutral white for unclassified stars.
-const hues=new Map<string,string>()
-for(const [rgb,hips] of [
-    ['255,139,91',[27989,80763,21421]],
-    ['255,193,114',[69673,37826,24608,54061,3179,3419,46390,72607,88635,61084]],
-    ['146,199,255',[24436,65474,68702,7588,25336,26727,26311,25930,100751,85927,86228,78401,78820,80112,60718,62434,33579,49669,67301,58001,53910,92855,95347]],
-    ['192,224,255',[32349,91262,102098,97649,36850,113368,65378,59774,62956,90185]]
-] as const)for(const hip of hips)hues.set('HIP '+hip,rgb)
-
-export function starColor(id:string){
-    return hues.get(id)??'240,247,255'
+// Display approximation for Johnson B−V. Preserve the original measurements
+// for the information sheet. Quantise only the display to bound halo caching.
+const neutral=[240,247,255]
+const stops=[
+    [-.5,130,176,255],[-.25,151,195,255],[0,205,226,255],[.35,250,249,255],
+    [.65,255,239,209],[1,255,211,156],[1.5,255,166,111],[2,255,130,88],[3.5,255,104,77]
+]
+const palette=Array.from({length:65},(_,i)=>{
+    const bv=i/16-.5
+    let j=1
+    while(stops[j][0]<bv)j++
+    const a=stops[j-1],b=stops[j],t=(bv-a[0])/(b[0]-a[0])
+    return Array.from({length:17},(_,level)=>neutral.map((white,k)=>
+        Math.round(white+(a[k+1]+(b[k+1]-a[k+1])*t-white)*level/16)).join(','))
+})
+export function starColor(bv:number|null|undefined,mag=0,fov=64,intensity=.9){
+    if(bv==null||!Number.isFinite(bv)||bv<-.5||bv>3.5||!intensity)return '240,247,255'
+    const zoom=clamp((64-fov)/56,0,1)
+    const strength=clamp(intensity*(1-clamp((mag-1)/8,0,1)*(.8-.35*zoom)),0,1)
+    return palette[Math.round((bv+.5)*16)][Math.round(strength*16)]
 }
 
 export function starVisibility(daylight:number,brightness:number,enhance:boolean){

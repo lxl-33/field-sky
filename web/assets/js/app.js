@@ -884,6 +884,7 @@ async function start() {
         const sunlight = atmosphere ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
         const daylight = sunlight * skyOpacity;
         const colorful = actions.visible('colorStars');
+        const colourGain = colorful ? clamp(config.features.colorStars.intensity ?? .9, 0, 1) : 0;
         // Keep the Milky Way registered to the stars even with terrain hidden.
         const night = atmosphere ? clamp((-sun.alt - 2) / 12, 0, 1) : 1;
         const milkyWay = galaxy && actions.visible('milkyWay') && skyOpacity > 0 ?
@@ -1023,7 +1024,7 @@ async function start() {
         }
         const visibility = starVisibility(daylight, skyLight, colorful);
         if (depth > 6)
-            faint?.(pen, projectStar, w, h, fov, equidistant, depth, visibility, contrast, gain);
+            faint?.(pen, projectStar, w, h, fov, equidistant, depth, visibility, contrast, gain, colourGain);
         const showNames = actions.visible('starNames');
         for (const { star: s, style: baseStyle } of onScreen) {
             const p = points.get(s[0]);
@@ -1052,7 +1053,7 @@ async function start() {
             }
             else if (canvasSky || boost > 0) {
                 const style = boost ? starStyle(s[3], contrast, boost) : baseStyle;
-                const rgb = colorful ? starColor(s[0]) : '240,247,255';
+                const rgb = starColor(s[6], s[3], fov, colourGain);
                 // Reuse a GPU-backed halo sprite per spectral tint. The core
                 // stays a subpixel circle at the exact projected coordinates.
                 const opacity = pen.globalAlpha;

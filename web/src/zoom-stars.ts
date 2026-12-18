@@ -1,3 +1,4 @@
+import {starColor} from './star-style.js'
 import {clamp,rad,type screenProject} from './sky.js'
 
 export function zoomLimit(base:number,fov:number,start:number){
@@ -20,18 +21,20 @@ function vector(ra:number,dec:number){
 // the field, keeping the packed bytes for the rest of the sky.
 export function faintLayer(buffer:ArrayBuffer){
     const data=new DataView(buffer)
-    if(data.getUint32(0)!==0x46535a31)throw Error('Invalid faint star catalogue')
+    const version=data.getUint32(0)
+    const stride=version===0x46535a32?6:5
+    if(stride===5&&version!==0x46535a31)throw Error('Invalid faint star catalogue')
     let offset=4
     const tiles=Array.from({length:648},(_,index)=>{
         const count=data.getUint16(offset,true),start=offset+2
-        offset=start+count*5
+        offset=start+count*stride
         const ra=index%36*10,dec=Math.floor(index/36)*10-90
         return {center:vector(ra+5,dec+5),ra,dec,start,count,stars:null as Float32Array|null}
     })
     if(offset!==buffer.byteLength)throw Error('Incomplete faint star catalogue')
     function unpack(tile:typeof tiles[number]){
         const stars=new Float32Array(tile.count*4)
-        for(let i=0,p=tile.start;i<stars.length;i+=4,p+=5){
+        for(let i=0,p=tile.start;i<stars.length;i+=4,p+=stride){
             const ra=tile.ra+data.getUint16(p,true)*10/65535
             const dec=tile.dec+data.getUint16(p+2,true)*10/65535
             stars.set(vector(ra,dec),i)
@@ -40,7 +43,7 @@ export function faintLayer(buffer:ArrayBuffer){
         return stars
     }
     return (ctx:CanvasRenderingContext2D,project:Project,w:number,h:number,fov:number,fixed:boolean,
-            limit:number,visibility:number,contrast:number,gain:number)=>{
+            limit:number,visibility:number,contrast:number,gain:number,colourGain=0)=>{
         if(limit<=6||visibility<=0)return
         const side=Math.min(w,h),diagonal=(Math.hypot(w,h)+4)/side
         // The furthest corner of a 10° tile is at most sqrt(5²+5²)° away.
@@ -58,6 +61,10 @@ export function faintLayer(buffer:ArrayBuffer){
                 if(mag>=limit)break
                 const p=project(stars[i],stars[i+1],stars[i+2])
                 if(p.depth<=0||p.x< -1||p.y< -1||p.x>w+1||p.y>h+1)continue
+                if(colourGain&&stride===6){
+                    const code=data.getUint8(tile.start+i/4*stride+5)
+                    ctx.fillStyle='rgb('+starColor(code===255?null:code*4/254-.5,mag,fov,colourGain)+')'
+                }
                 ctx.globalAlpha=visibility*alpha*starFade(mag,6,limit)*(1-.12*(mag-6))
                 ctx.beginPath()
                 ctx.arc(p.x,p.y,.8+.32*gain-.08*(mag-6),0,2*Math.PI)

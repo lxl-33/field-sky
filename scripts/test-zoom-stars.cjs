@@ -14,20 +14,23 @@ function testProjection(){
     assert.ok(Math.abs(starFade(4,3,4.175)-.5)<.001)
     const frame=localFrame({lat:31,lon:121},Date.UTC(2026,11,19))
     const stars=[]
-    let p=4
+    assert.equal(data.toString('ascii',0,4),'FSZ2')
+    let p=4,missing=0
     for(let i=0;i<648;i++){
         const n=data.readUInt16LE(p)
         p+=2
         let previous=0
-        for(let j=0;j<n;j++,p+=5){
+        for(let j=0;j<n;j++,p+=6){
             const mag=6+data[p+4]*3/255
             assert.ok(mag>=previous&&mag>6&&mag<=9)
             previous=mag
+            if(data[p+5]===255)missing++
             stars.push(frame(i%36*10+data.readUInt16LE(p)*10/65535,
                 Math.floor(i/36)*10-90+data.readUInt16LE(p+2)*10/65535))
         }
     }
     assert.equal(p,data.length)
+    assert.equal(missing,84)
     assert.equal(stars.length,124912)
     for(const fixed of [false,true])for(const [ra,dec] of [[0,89],[359,-30],[90,0],[180,-89]]){
         const project=screenProject(frame(ra,dec),0,8,390,844,fixed)
