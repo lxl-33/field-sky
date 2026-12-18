@@ -1,4 +1,31 @@
 plugins { id 'com.android.application' version '9.1.0' }
+
+// Leave the editable artwork and browser distribution untouched. Android Studio
+// can still build directly from source on machines without the optional tools.
+def assetsRoot = file('../web/assets')
+def findTool = { name ->
+    def path = providers.environmentVariable('PATH').getOrElse('')
+    path.split(File.pathSeparator).collect { new File(it, name) }.find { it.isFile() && it.canExecute() }
+}
+def node = findTool('node')
+def magick = findTool('magick') ?: findTool('convert')
+def skyAssets = assetsRoot
+if (node && magick && !providers.gradleProperty('fieldskyRawAssets').isPresent()) {
+    def packed = tasks.register('packSkyThemes', Exec) {
+        def script = file('../scripts/pack-sky-themes.mjs')
+        def output = layout.buildDirectory.dir('generated/packedThemes').get().asFile
+        inputs.files(script, magick)
+        inputs.files(fileTree(assetsRoot) { include 'themes/moonlight/**', 'themes/glass/**' })
+        outputs.dir(output)
+        commandLine node, script, magick, assetsRoot, output
+    }
+    skyAssets = tasks.register('prepareSkyAssets', Sync) {
+        from(assetsRoot) { exclude 'themes/moonlight/**', 'themes/glass/**' }
+        from(packed)
+        into layout.buildDirectory.dir('generated/skyAssets')
+    }
+    tasks.named('preBuild').configure { dependsOn skyAssets }
+}
 android {
     namespace 'org.fieldsky.app'
     compileSdk 36
@@ -9,5 +36,5 @@ android {
         versionCode providers.gradleProperty('fieldskyVersionCode').getOrElse('16').toInteger()
         versionName providers.gradleProperty('fieldskyVersionName').getOrElse('0.1.15')
     }
-    sourceSets.main.assets.srcDirs = ['../web/assets']
+    sourceSets.main.assets.srcDirs = [skyAssets]
 }
