@@ -36,6 +36,101 @@
       "sections": [["The sword","Look south of the belt for a short string of stars. In dark skies the Orion Nebula, M42, appears as a misty patch in the middle. Try binoculars."],["Two traditions","In Greek myth Orion was a hunter. In Chinese astronomy the belt and four surrounding stars form the seven principal stars of Shen."],["Find Sirius","Extend the belt to the southeast to find Sirius in Canis Major."]]
     }
   },
+  "HIP 11767": {
+    "accent":"#ffe9b8",
+    "guide":{"ids":["HIP 53910","HIP 54061","HIP 11767"],"zh":"北斗指北","en":"Pointers to Polaris","fitFov":70,"searchable":true},
+    "related":"HIP 69673",
+    "source":"https://science.nasa.gov/solar-system/skywatching/what-is-the-north-star-and-how-do-you-find-it/",
+    "references":[
+      "https://arxiv.org/html/2407.09641v1",
+      "https://chara.gsu.edu/photos-videos/image-gallery/polaris",
+      "https://topostext.org/work/551",
+      "https://topostext.org/work/207",
+      "https://ctext.org/analects/wei-zheng/zh",
+      "https://www.folger.edu/explore/shakespeares-works/julius-caesar/read/3/1/"
+    ],
+    "zh":{
+      "subtitle":"Polaris   ·   小熊座 α",
+      "intro":"找北斗斗口远离斗柄的两颗星。从天璇经过天枢，再沿同一方向走约五倍间距，便能找到小熊尾尖的北极星。",
+      "highlights":["天璇","天枢","北极星"],
+      "facts":[["视星等","约 2.02"],["距离","约 447 光年"],["变光周期","约 4 天"]],
+      "sections":[
+        ["先用纬度估高度","北半球中纬度春夜，北斗高悬，斗口最容易用。北极星离北天极不到一度。在北纬 40°，朝正北看约 40° 高。隔两小时再看，北斗转了一个角度，北极星仍在原地附近。"],
+        ["换个地点还能用吗","秋天傍晚北斗可能贴近北方地平线，先找一处开阔地。赤道附近，北极星擦着地平线升落，地形和折射影响很大。到了南纬 34°，它整天都在地平线下，不能靠它定向。"],
+        ["位置稳，亮度却在变","主星是一颗造父变星，约四天就膨胀、收缩一回，亮度也跟着变。近伴星绕行一周约需三十年。天文学家用远伴星北极星 B 的 Gaia 视差推得这套系统离我们约 447 光年。"]
+      ],
+      "stories":[
+        {"title":"藏起宙斯的两位乳母","body":"在阿拉托斯的长诗里，克里特岛有一场隐秘的看护。小宙斯被安置在山洞里，洞外的库瑞忒斯设法瞒过他的父亲克洛诺斯。\n\n赫利刻和库诺苏拉留在身边，照料了孩子一年。后来宙斯把她们带上天空，成了大熊和小熊。\n\n许癸努斯把这一安排写成报恩。故事里的库诺苏拉是整只小熊。你沿着尾巴数到尽头，才是今天用来指北的这一颗星。","credit":"阿拉托斯《物象》26–44 行 · 许癸努斯《天文学》II.2"},
+        {"title":"水手为什么偏爱小熊","body":"天刚黑，大熊先显出轮廓。阿拉托斯说，希腊水手借它掌舵，腓尼基的航海者却把目光投向小熊。\n\n小熊暗些，初学者找起来更费力。可若从甲板上看上几个钟头，就能发现它绕天极画的圈更小。\n\n诗人用这点解释西顿船员为何能把航线走得那么直。他写的是当时辨认的一组星。今天，我们已经有一颗格外靠近天极的星可用。","credit":"古希腊 · 阿拉托斯《物象》37–44 行"},
+        {"title":"孔子所说的北辰","body":"谈到如何治理国家，孔子让听者想一想夜空。“为政以德，譬如北辰，居其所而众星共之。”\n\n把树梢当作记号，看北斗在夜里转过一段弧。众星都在走，北天中央却像留了一个静止的位置。这就是比喻最直观的地方。\n\n地轴的指向会因岁差慢慢改变。两千多年前，北天极在星群中的位置与今天有别。读到“北辰”，可以先想那片枢纽，别急着套上今天的星表编号。","credit":"《论语·为政》第一章 · NASA 北极星观测指南"}
+      ],
+      "poem":{"title":"恺撒最后的比喻","quote":"可我像北极星一样坚定。","body":"莎士比亚让几位罗马人围住恺撒。他们先后替被放逐的辛伯求情，想请恺撒收回成命。\n\n恺撒望向比喻里的天空。无数星火之中，只有一颗守着自己的位置。他也要这样坚定，于是拒绝了请求。紧接着，围在身边的人拔出了短剑。\n\n台词刚说完，眼前的局势就变了。再抬头看那颗几乎不动的星，便能听出这一幕的反讽。这是剧作家的诗行。","credit":"英国 · 莎士比亚《裘力斯·恺撒》第三幕第一场，诗行意译"}
+    },
+    "en":{
+      "subtitle":"Polaris   ·   α Ursae Minoris",
+      "intro":"Find the outer edge of the Big Dipper’s bowl. From Merak go through Dubhe and continue about five more spacings to Polaris.",
+      "highlights":["Merak","Dubhe","Polaris"],
+      "facts":[["Magnitude","~2.02"],["Distance","~447 ly"],["Pulsation","~4 days"]],
+      "sections":[
+        ["Latitude gives you a head start","On spring evenings at mid-northern latitudes the bowl rides high. Polaris is less than a degree from the north celestial pole. At 40° north, look about 40° above true north. Two hours later, the Dipper has swung round but Polaris has barely moved."],
+        ["When the route fails","On northern autumn evenings the bowl may be low behind trees. Near the equator Polaris skims the horizon, where terrain and refraction matter. At 34° south it stays below the horizon all day."],
+        ["A steady direction, a changing light","The Cepheid primary expands and contracts about every four days. A close companion takes roughly thirty years to orbit. Gaia’s parallax of the wider companion, Polaris B, puts the system about 447 light-years away."]
+      ],
+      "stories":[
+        {"title":"Two nurses in a cave","body":"In a poem by Aratus, a child is hidden in a cave on Crete. Outside, the Curetes keep his father Cronus from discovering him. The child is Zeus.\n\nHelice and Cynosura tend him for a year. Zeus later brings them up into the sky as the two Bears.\n\nHyginus describes the gift as an act of gratitude. Cynosura is the whole Little Bear in this story. Trace her tail to its tip to reach the particular star we use today.","credit":"Aratus, Phaenomena 26–44 · Hyginus, Astronomica II.2"},
+        {"title":"Why steer by the fainter Bear?","body":"At dusk the Great Bear is easy to pick out. Aratus tells us that Greek sailors steered by her, while Phoenicians trusted the smaller figure.\n\nThe Little Bear is harder to find, but watch for a few hours from the deck. Its stars trace tighter circles around the pole.\n\nThe poet credits that tighter turn with helping the sailors of Sidon keep a straight course. He describes a group of stars. Today one of them lies particularly close to the pole.","credit":"Aratus, Phaenomena 37–44"},
+        {"title":"The still point in a lesson on government","body":"Asked to consider government by virtue, readers of the Analects are invited to look north. Confucius pictures a central place around which the other stars gather.\n\nMark the Dipper against a tree and watch it move through an arc. The sky seems to turn about a still point. That is the force of the image.\n\nPrecession slowly changes the direction of Earth’s axis. More than two millennia ago the pole lay among different stars. The ancient image does not give us a modern catalogue number.","credit":"Analects 2.1 · NASA, What Is the North Star?"}
+      ],
+      "poem":{"title":"Caesar stands his ground","quote":"But I am constant as the Northern Star,","body":"In Shakespeare’s play the petitioners crowd around Caesar. One after another they plead for the return of the banished Cimber.\n\nCaesar names a single steady light among the countless fires of heaven. He will hold his position too. The sentence of banishment stands. Moments later the men around him draw their knives.\n\nLook up at that nearly motionless star. The irony lies in how quickly the scene changes around the man who claims its constancy.","credit":"William Shakespeare, Julius Caesar, Act III, scene 1 · Folger text"}
+    }
+  },
+  "HIP 69673": {
+    "accent":"#ffba79",
+    "guide":{"ids":["HIP 62956","HIP 65378","HIP 67301","HIP 69673"],"zh":"沿斗柄找大角","en":"Arc to Arcturus","searchable":true,"fitFov":92},
+    "related":"HIP 11767",
+    "source":"https://science.nasa.gov/resource/whats-up-september-2021/",
+    "references":[
+      "https://arxiv.org/pdf/1309.3148",
+      "https://topostext.org/work/207",
+      "https://zh.wikisource.org/zh-hans/史記/卷027",
+      "https://www.lib.uchicago.edu/collex/exhibits/capturing-the-stars-the-untold-history-of-women-at-yerkes-observatory/a-century-of-progress/",
+      "https://www.theoi.com/Text/HesiodWorksDays.html"
+    ],
+    "zh":{
+      "subtitle":"Arcturus   ·   牧夫座 α",
+      "intro":"沿北斗斗柄，从玉衡、开阳走到摇光。手指照着弯势再划一道长弧，最先遇到的那颗橙黄色亮星就是大角星。",
+      "highlights":["北斗斗柄","摇光","橙黄色"],
+      "facts":[["视星等","−0.05"],["距离","约 36.7 光年"],["类型","红巨星"]],
+      "sections":[
+        ["斗柄要拐弯","北半球春末的晚上，先用眼睛描一遍斗柄的弯，再把弧线向外续约 31°，相当于伸直手臂并排摆约三个拳头。入冬后同一钟点，大角星可能还没升起。"],
+        ["南半球换个找法","在南纬 34°，五月晚间向北找橙黄色的亮星。大角星最高约 37°，斗柄却很贴近地平线。再往南，到南纬 75°，连大角星也不会升起。"],
+        ["颜色与距离","大角星是 K 型巨星，表面比太阳凉。依巴谷视差给出的距离约 36.7 光年，误差折成光行时间有几个月，适合估算年代，很难指定出发月份。"]
+      ],
+      "stories":[
+        {"title":"追熊的人为何成了守熊人","body":"阿尔卡斯在林中遇到一头熊。他紧追不舍，没认出眼前的熊是变了模样的母亲卡利斯托。\n\n熊躲进朱庇特的圣所，儿子也追了进去。按许癸努斯记下的当地规矩，擅入者要偿命。母子同时陷入绝境。\n\n朱庇特把他们举到天上。从此，追在大熊身后的猎人有了守熊人的名字。这个版本讲的是牧夫座，顺着斗柄遇到的大角星是辨认牧夫的路标。","credit":"许癸努斯《天文学》II.4.1 · 守熊人"},
+        {"title":"斗柄指向谁的朝廷","body":"顺着弧线找到大角，先别把手放下。司马迁在《天官书》中写到大角两旁各有三颗星，合称摄提。\n\n在这幅天上的朝廷图里，大角居中，两侧的星像分列而立的随从。古人还留心北斗的柄朝向哪里，借它辨认时节。\n\n隔一个月，在相同钟点再画一次这条弧。星与星之间的队形大致没变，整把勺子却已经转了方向。","credit":"西汉 · 司马迁《史记》卷二十七《天官书》"},
+        {"title":"一颗星点亮芝加哥","body":"1933 年，芝加哥又要办世界博览会。上一次是 1893 年。人们想把相隔四十年的两次盛会连起来，选中了当时估计在四十光年外的大角星。\n\n耶基斯天文台用 40 英寸折射望远镜接住星光，把它变成电信号送往芝加哥。信号经放大，触发了会场的灯光。\n\n今天量得的距离约为 36.7 光年。那束光其实晚出发了几年。星光给出了开灯的信号，供电还得靠芝加哥。","credit":"芝加哥大学图书馆 · A Century of Progress"}
+      ],
+      "poem":{"title":"黎明看见大角，就去剪葡萄","quote":"当曙光看见大角星，\n佩尔塞斯啊，把成串的葡萄剪回家。","body":"赫西俄德写给弟弟佩尔塞斯的长诗里，有一段忙碌的清晨。猎户和天狼已到中天，天边开始发亮，大角星刚露面。\n\n接下来是很具体的活计。把葡萄剪下，晒上十昼夜，再搁到阴处五天。第六天，轮到把酒装进容器。\n\n我们春夜沿斗柄去找它，诗人守候的是古希腊葡萄成熟时的黎明。换一个季节、换一个钟点，同一颗星成了农人的日历。","credit":"古希腊 · 赫西俄德《工作与时日》609–614 行，节译"}
+    },
+    "en":{
+      "subtitle":"Arcturus   ·   α Boötis",
+      "intro":"Trace the curve of the Big Dipper’s handle through Alioth, Mizar and Alkaid. Continue the arc to the bright orange star Arcturus.",
+      "highlights":["Big Dipper’s handle","Alkaid","Arcturus"],
+      "facts":[["Magnitude","−0.05"],["Distance","~36.7 ly"],["Type","Red giant"]],
+      "sections":[
+        ["Keep the curve","On late spring evenings in the north, follow the handle’s bend another 31° beyond Alkaid, about three fists at arm’s length. At the same hour in winter Arcturus may still be below the horizon."],
+        ["A route for southern skies","At 34° south look north for an orange star on May evenings. Arcturus reaches about 37° high, while the handle barely clears the horizon. At 75° south even Arcturus never rises."],
+        ["A cooler surface","This K giant has a cooler surface than the Sun. Its Hipparcos distance of about 36.7 light-years is uncertain by several months of light travel. A departure month would be misleading."]
+      ],
+      "stories":[
+        {"title":"The hunter who became a guardian","body":"Arcas spotted a bear in the woods and gave chase. He had no idea that the bear was his own mother Callisto, transformed.\n\nShe took refuge in a sanctuary of Zeus. Arcas followed. In the tradition recorded by Hyginus, entering the sacred place carried a penalty of death for both.\n\nJupiter lifted them into the sky. The hunter who follows the Great Bear became her keeper. This is one story of Boötes, and Arcturus is the beacon that helps us find him.","credit":"Hyginus, Astronomica II.4.1, The Bear-Watcher"},
+        {"title":"A court at the end of the handle","body":"Keep your finger at the end of the arc. The Han historian Sima Qian described three stars on each side of Dajiao, the star we call Arcturus. He called the flanking groups Sheti.\n\nHis image is a royal court, with attendants on either side. The direction of the Dipper’s handle also helped observers mark the seasons.\n\nTrace the curve a month from now at the same hour. The stars have kept their formation, yet the whole ladle has turned.","credit":"Sima Qian, Records of the Grand Historian, chapter 27"},
+        {"title":"The star that switched on Chicago","body":"Chicago hosted a world’s fair in 1893 and another in 1933. To bridge the forty years, organisers chose a star then thought to be forty light-years away.\n\nAt Yerkes Observatory a 40-inch refractor collected light from Arcturus. An electrical signal went to Chicago, where amplification helped trigger the lights.\n\nToday we put the distance at about 36.7 light-years. The light left a few years later than the organisers imagined. The star supplied the cue and Chicago supplied the power.","credit":"University of Chicago Library · A Century of Progress"}
+      ],
+      "poem":{"title":"When dawn sees Arcturus, cut the grapes","quote":"When dawn catches sight of Arcturus,\ncut the bunches, Perses, and bring them home.","body":"In his long poem addressed to his brother Perses, Hesiod describes a busy morning. Orion and Sirius are high in the sky. Arcturus appears as the eastern sky grows light.\n\nNow come the instructions. Cut the grapes, leave them in the sun for ten days and nights and keep them in shade for five. On the sixth day the wine goes into vessels.\n\nWe followed the Dipper on a spring evening. Hesiod watched at dawn in the grape harvest season of ancient Greece. At a different hour and season the same star served as a calendar.","credit":"Hesiod, Works and Days 609–614 · free translation"}
+    }
+  },
   "HIP 24436": {
     "accent":"#a1d3ff",
     "guide":{"ids":["HIP 27989","HIP 24436"],"zh":"猎户座冷暖对照","en":"Orion’s colour contrast","fitFov":42},

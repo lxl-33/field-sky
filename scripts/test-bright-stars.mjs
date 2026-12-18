@@ -53,3 +53,37 @@ for(const event of events){
 const plan=(id,lat,date='2026-12-19')=>observationPlan(star(id),{lat,lon:0},Date.parse(date+'T12:00Z'),12)
 for(const lat of [40,-34])assert.equal(plan(procyon,lat).rises[0]<plan(sirius,lat).rises[0],lat===40)
 console.log('Winter guides, HIP positions, rising order and Procyon light-time dates passed')
+
+const polaris='HIP 11767',arcturus='HIP 69673'
+const pointers=['HIP 53910','HIP 54061',polaris]
+const arc=['HIP 62956','HIP 65378','HIP 67301',arcturus]
+check(polaris,2.02,arcturus,pointers)
+check(arcturus,-.05,polaris,arc)
+for(const id of [polaris,arcturus])assert.equal(entries[id].lightMonths,undefined)
+const angle=(a,b)=>{
+    const [,ra,dec]=star(a),[,rb,db]=star(b),rad=Math.PI/180
+    return Math.acos(Math.sin(dec*rad)*Math.sin(db*rad)+Math.cos(dec*rad)*Math.cos(db*rad)*Math.cos((ra-rb)*rad))/rad
+}
+const extensions=angle(pointers[1],polaris)/angle(...pointers)
+assert.ok(extensions>5&&extensions<5.5)
+assert.ok(Math.abs(angle(arc[2],arcturus)-31)<1)
+for(const date of ['2026-05-18','2026-12-19']){
+    const north=plan(polaris,40,date),south=plan(polaris,-34,date)
+    assert.equal(north.horizon,'always_above')
+    assert.ok(Math.abs(north.highest.altitude-40)<1)
+    assert.equal(south.horizon,'always_below')
+    assert.equal(south.windows.length,0)
+    assert.equal(plan(polaris,0,date).horizon,'crosses')
+    assert.equal(plan(arcturus,75,date).horizon,'always_above')
+    assert.equal(plan(arcturus,-75,date).horizon,'always_below')
+    assert.ok(Math.abs(plan(arcturus,-34,date).highest.altitude-37)<1)
+}
+function evening(lat,date,id){
+    const [,ra,dec]=star(id)
+    return localFrame({lat,lon:0},Date.parse(date+'T21:00Z'))(ra,dec).alt
+}
+for(const id of [...pointers,...arc])assert.ok(evening(40,'2026-05-18',id)>30)
+assert.ok(evening(40,'2026-12-19',arcturus)<0)
+assert.ok(evening(-34,'2026-05-18',arcturus)>30)
+assert.ok(arc.slice(0,3).every(id=>evening(-34,'2026-05-18',id)<8))
+console.log('Polaris and Arcturus: guide separations, five latitudes, two seasons and low/hidden routes passed')

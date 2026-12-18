@@ -5,7 +5,9 @@ const entries=require('../web/assets/encyclopedia/index.json')
 const {stars}=require('../web/assets/catalog.json')
 const cases=[
     ['HIP 24436','2026-12-19T00:15'],
-    ['HIP 37279','2026-12-19T00:15']
+    ['HIP 37279','2026-12-19T00:15'],
+    ['HIP 11767','2026-05-18T22:00'],
+    ['HIP 69673','2026-05-18T22:00']
 ]
 
 async function test(){
@@ -49,7 +51,8 @@ async function test(){
                 assert.equal(await sheet.locator('h2').textContent(),name(id))
                 assert.equal((await run('sky_read',{id})).intro,entry[lang].intro)
                 assert.ok(await sheet.locator('.open-model').isVisible())
-                await sheet.locator('.guide-toggle').click()
+                const toggle=sheet.locator('.guide-toggle')
+                if(await toggle.getAttribute('aria-pressed')!=='true')await toggle.click()
                 await frames()
                 assert.equal(await sheet.locator('.guide-toggle').getAttribute('aria-pressed'),'true')
                 await page.screenshot({path:file+'.png'})
