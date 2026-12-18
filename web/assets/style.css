@@ -401,7 +401,6 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
     color:#f4f6fc;border:0;margin:0;padding:0;overflow:hidden;background:#04070e;
     user-select:none;touch-action:none
 }
-#star-model::backdrop{background:#04070e}
 body.night #star-model{filter:grayscale(1) sepia(1) saturate(10) hue-rotate(310deg) brightness(.65)}
 #star-model canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 #star-model canvas:active{cursor:grabbing}
@@ -429,4 +428,11 @@ body.night #star-model{filter:grayscale(1) sepia(1) saturate(10) hue-rotate(310d
     #star-model footer{padding:15px 10px 8px}
     #star-model footer div{margin-bottom:3px}
     #star-model footer span{display:none}
+}
+
+#star-model::backdrop{background:transparent}
+@media(prefers-reduced-motion:no-preference){
+    #star-model[open]:not(.from-sky){animation:enter-star .4s ease-out}
+    #star-model.from-sky[open]{animation:enter-star .24s ease-out}
+    @keyframes enter-star{from{opacity:0}to{opacity:1}}
 }

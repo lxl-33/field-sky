@@ -40,6 +40,7 @@ async function test(){
             await open.click()
             await model.waitFor()
             assert.ok((await model.textContent()).includes(id))
+            await canvas.evaluate(c=>Promise.all(c.getAnimations().map(a=>a.finished)))
             const first=await snapshot()
             assert.ok(first.width>300&&first.width<370,JSON.stringify(first))
             if(id==='HIP 24436')assert.ok(first.r<first.b)

@@ -48,7 +48,7 @@ function surface(star:Star,intensity:number){
             offsets.set(i,v)
         }
     }
-    function paint(image:ImageData,diameter:number){
+    function paint(image:ImageData,diameter:number,sprite=false){
         const {width:w,height:h,data}=image
         const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch)
         const level=Math.max(0,Math.floor(stops)),fraction=stops-level
@@ -91,14 +91,15 @@ function surface(star:Star,intensity:number){
             data[p]=4+light*(r+(255-r)*heat)
             data[p+1]=7+light*(g+(255-g)*heat)
             data[p+2]=14+light*(blue+(255-blue)*heat)
-            data[p+3]=255
+            data[p+3]=sprite&&rr>1?Math.min(255,light*400):255
         }
     }
     return {turn,paint,zoom:(change:number)=>{stops=Math.max(-1,stops+change)},
         reset(){yaw=pitch=stops=0;offsets.clear()},get stops(){return stops}}
 }
 
-export function starModel(zh:boolean){
+const fittedDiameter=(w:number,h:number)=>Math.min(w*.88,h*.5)
+export function starModel(zh:boolean,returnToSky:(stops:number)=>void){
     const dialog=document.createElement('dialog')
     dialog.id='star-model'
     dialog.setAttribute('aria-labelledby','model-name')
@@ -130,8 +131,40 @@ export function starModel(zh:boolean){
     add(footer,'small',zh?'球面纹理为模拟，尺寸不代表真实比例。':'Simulated surface · Size not to scale')
     document.body.append(dialog)
     const pointers=new Map<number,{x:number,y:number}>()
+    // Cache just one disc. Pinching in the sky only resamples it, with no
+    // per-frame noise evaluation or additional textures for the other stars.
+    const preview=document.createElement('canvas')
+    let cached='',fromSky=false
+    function draw(ctx:CanvasRenderingContext2D,star:Star,intensity:number,x:number,y:number,size:number){
+        const key=star[0]+'/'+intensity
+        if(cached!==key){
+            preview.width=preview.height=448
+            const brush=preview.getContext('2d')!,pixels=brush.createImageData(448,448)
+            surface(star,intensity).paint(pixels,320,true)
+            brush.putImageData(pixels,0,0)
+            cached=key
+        }
+        ctx.save()
+        const w=ctx.canvas.clientWidth,h=ctx.canvas.clientHeight
+        const edge=Math.min(x,w-x,y,h-y)
+        ctx.globalAlpha*=clamp((size/fittedDiameter(w,h)-.12)/.88,0,1)*clamp(edge/(size/2),0,1)
+        ctx.fillStyle='#04070e'
+        ctx.fillRect(0,0,w,h)
+        ctx.globalAlpha=clamp((size-3)/8,0,1)
+        ctx.imageSmoothingQuality='medium'
+        const width=size*1.4
+        ctx.drawImage(preview,x-width/2,y-width/2,width,width)
+        if(size>48){
+            ctx.globalAlpha*=clamp((size-48)/52,0,1)
+            ctx.font='12px system-ui'
+            ctx.textAlign='center'
+            ctx.fillStyle='#c1cedf'
+            ctx.fillText(zh?'3D · 模拟星面':'3D · Simulated surface',x,y+size/2+30)
+        }
+        ctx.restore()
+    }
     let model:ReturnType<typeof surface>,frame=0,timer=0
-    const diameter=()=>Math.min(canvas.clientWidth*.88,canvas.clientHeight*.5)
+    const diameter=()=>fittedDiameter(canvas.clientWidth,canvas.clientHeight)
     function render(moving=false){
         if(!dialog.open)return
         const w=canvas.clientWidth,h=canvas.clientHeight
@@ -151,7 +184,26 @@ export function starModel(zh:boolean){
         clearTimeout(timer)
         timer=window.setTimeout(()=>render(),140)
     }
-    const zoom=(change:number)=>{model.zoom(change);update()}
+    // Retain pointer capture until both fingers lift, even when a single
+    // pinch crosses the boundary back to the sky and then changes direction.
+    let below=0
+    function zoom(change:number){
+        const next=(below||model.stops)+change
+        if(fromSky&&next<0){
+            below=next
+            dialog.style.opacity='0'
+            returnToSky(-next)
+            if(pointers.size<2)dialog.close()
+            return
+        }
+        if(below){
+            below=0
+            dialog.style.opacity=''
+            returnToSky(0)
+        }
+        model.zoom(next-model.stops)
+        update()
+    }
     reset.setAttribute('aria-label',zh?'复位模型':'Reset model')
     reset.onclick=()=>{model.reset();update()}
     reduce.onclick=()=>zoom(-1)
@@ -169,26 +221,45 @@ export function starModel(zh:boolean){
         canvas.setPointerCapture(e.pointerId)
         pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
     }
-    canvas.onlostpointercapture=e=>{pointers.delete(e.pointerId)}
+    canvas.onlostpointercapture=e=>{
+        pointers.delete(e.pointerId)
+        if(below&&pointers.size<2)dialog.close()
+    }
     canvas.onpointermove=e=>{
         const point=pointers.get(e.pointerId)
         if(!point)return
         const before=pointers.size===2?gap():0
         if(pointers.size===1)model.turn((e.clientX-point.x)*2/diameter(),(point.y-e.clientY)*2/diameter())
         point.x=e.clientX;point.y=e.clientY
-        if(before)model.zoom(Math.log2(gap()/before))
-        update()
+        if(before)zoom(Math.log2(gap()/before))
+        else update()
     }
     new ResizeObserver(()=>{if(dialog.open)update()}).observe(canvas)
-    return (star:Star,label:string,intensity:number)=>{
+    function open(star:Star,label:string,intensity:number,overflow?:number,origin?:{x:number,y:number,size:number}){
         if(dialog.open||!isStellar(star[0]))return
+        below=0
+        dialog.style.opacity=''
+        fromSky=overflow!==undefined
+        dialog.classList.toggle('from-sky',fromSky)
         model=surface(star,intensity)
+        model.zoom(overflow??0)
         name.textContent=label||star[0]
         const colour=star[6]==null?(zh?'色指数缺测 · 中性白':'B−V unavailable · Neutral white'):
             'B−V '+star[6].toFixed(2)+(intensity?'':zh?' · 已关闭星色':' · Colour off')
         meta.textContent=(label&&label!==star[0]?star[0]+'   ·   ':'')+colour
         dialog.style.setProperty('--stellar','rgb('+starColor(star[6],0,0,intensity)+')')
         dialog.showModal()
+        render(true)
+        canvas.getAnimations().forEach(a=>a.cancel())
+        if(origin&&!fromSky&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+            const x=origin.x-canvas.clientWidth/2,y=origin.y-canvas.clientHeight/2
+            const scale=clamp(origin.size/diameter(),.018,1)
+            canvas.animate([{transform:`translate(${x}px,${y}px) scale(${scale})`},{transform:'none'}],
+                {duration:460,easing:'cubic-bezier(.3,.02,.18,1)'})
+        }
         update()
     }
+    return {draw,open,get active(){return dialog.open&&fromSky},zoom,
+        size:(w:number,h:number,fov:number,min:number)=>fittedDiameter(w,h)*Math.min(min,.25)/fov}
+
 }
