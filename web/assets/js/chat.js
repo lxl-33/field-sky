@@ -1,3 +1,4 @@
+import { ChatHistory } from './chat-history.js';
 import { renderReply } from './chat-markdown.js';
 let sequence = 0;
 function request(body) {
@@ -23,7 +24,9 @@ function request(body) {
         }
     });
 }
-export function setupChat(msg) {
+export function setupChat(msg, historyTurns) {
+    const history = new ChatHistory(historyTurns);
+    const reset = document.getElementById('chat-reset');
     const form = document.querySelector('#chat-form');
     const input = document.querySelector('#chat-input');
     const button = form.querySelector('button');
@@ -31,7 +34,8 @@ export function setupChat(msg) {
     input.placeholder = msg.chatHint;
     input.setAttribute('aria-label', msg.aiChat);
     async function ask(prompt) {
-        let body = { prompt };
+        const turn = history.begin(prompt);
+        let body = turn.body;
         for (let i = 0; i <= 10; i++) {
             const { status, step } = await request(body);
             if (status === 0 || status === 401)
@@ -40,13 +44,17 @@ export function setupChat(msg) {
                 return msg.chatSetup;
             if (status !== 200 || !step)
                 return msg.chatFailed;
-            if (typeof step.text === 'string')
+            if (typeof step.text === 'string') {
+                turn.finish(step.text);
                 return step.text;
+            }
             if (document.hidden)
                 return msg.chatPaused;
             if (i === 10 || !step.cursor || !window.fieldSkyTool)
                 return msg.chatFailed;
-            body = { cursor: step.cursor, result: window.fieldSkyTool(step.name, step.args) };
+            const result = window.fieldSkyTool(step.name, step.args);
+            turn.record(step.name, step.args, result);
+            body = { cursor: step.cursor, result };
         }
         return msg.chatFailed;
     }
@@ -59,12 +67,22 @@ export function setupChat(msg) {
         log.scrollTop += latest.getBoundingClientRect().top - log.getBoundingClientRect().top;
     }
     const resize = new ResizeObserver(revealLatest);
+    reset.onclick = () => {
+        history.clear();
+        resize.disconnect();
+        log.querySelectorAll('article').forEach(node => node.remove());
+        log.style.height = '';
+        reset.hidden = true;
+        input.value = '';
+        input.placeholder = msg.chatHint;
+        input.focus();
+    };
     form.onsubmit = async (event) => {
         event.preventDefault();
         const prompt = input.value.trim();
         if (!prompt || button.disabled)
             return;
-        button.disabled = true;
+        reset.disabled = button.disabled = true;
         input.value = '';
         input.placeholder = msg.chatNext;
         input.blur();
@@ -88,7 +106,8 @@ export function setupChat(msg) {
             answer.textContent = msg.chatFailed;
         }
         finally {
-            button.disabled = false;
+            reset.hidden = false;
+            reset.disabled = button.disabled = false;
             revealLatest();
         }
     };

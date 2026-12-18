@@ -10,7 +10,13 @@ async function test(){
     const mock=http.createServer(async(req,res)=>{
         let data=''
         for await(const chunk of req)data+=chunk
-        const last=JSON.parse(data).messages.at(-1)
+        const messages=JSON.parse(data).messages
+        const last=messages.at(-1)
+        if(last.content==='它是什么？'){
+            const content=messages.at(-2).role==='assistant'?'月球':'无上下文'
+            res.end(JSON.stringify({choices:[{finish_reason:'stop',message:{content}}]}))
+            return
+        }
         const done=last.role==='tool'
         const message=done?{content:JSON.parse(last.content).state.selected}:
             {role:'assistant',tool_calls:[{id:'one',type:'function',function:{name:'sky_center',arguments:'{"id":"Moon"}'}}]}
@@ -47,6 +53,12 @@ async function test(){
         await page.fill('#prompt','月球')
         await page.click('#ask button')
         await page.waitForFunction(()=>document.querySelector('#reply').textContent==='Moon')
+        for(const text of ['月球','无上下文']){
+            if(text==='无上下文')await page.click('#reset')
+            await page.fill('#prompt','它是什么？')
+            await page.click('#ask button')
+            await page.waitForFunction(text=>document.querySelector('#reply').textContent===text,text)
+        }
         console.log('Local setup, permissions, restart and Moon command passed')
     }finally{
         child?.kill()

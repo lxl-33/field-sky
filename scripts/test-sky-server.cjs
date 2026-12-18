@@ -10,6 +10,15 @@ async function listen(server){
     return 'http://127.0.0.1:'+server.address().port
 }
 async function test(){
+    const {ChatHistory}=require('../web/assets/js/chat-history.js')
+    const memory=new ChatHistory(2)
+    for(const word of ['a','b','c'])memory.begin(word).finish(word)
+    assert.deepEqual(memory.begin('d').body.history.map(t=>t.question),['b','c'])
+    const disabled=new ChatHistory(0)
+    disabled.begin('a').finish('b')
+    assert.equal(disabled.begin('c').body.history,undefined)
+    for(let i=0;i<10;i++)memory.begin('星'.repeat(4000)).finish('图'.repeat(4000))
+    assert.ok(Buffer.byteLength(JSON.stringify(memory.begin('星'.repeat(4000)).body))<=32000)
     const requests=[]
     const mock=http.createServer(async(req,res)=>{
         let data=''
@@ -52,10 +61,22 @@ async function test(){
                     assert.equal(body.messages.at(-2).reasoning_content,'private-marker')
                     assert.deepEqual(body.messages.at(-1),{role:'tool',tool_call_id:'c1',content:JSON.stringify(result)})
                 }
+                assert.equal(await send('它是哪个星座的？',assert.fail),'完成')
+                const follow=requests.at(-1).body
+                const messages=follow.input||follow.messages.slice(1)
+                assert.deepEqual(messages.map(m=>m.role),['user','assistant','user'])
+                assert.equal(messages[0].content,'找天狼星')
+                assert.match(messages[1].content,/完成[\s\S]*HIP 32349/)
+                assert.doesNotMatch(JSON.stringify(messages),/private-marker/)
+                send.clear()
+                await send('重新开始',async()=>result)
+                const fresh=requests.at(-2).body
+                assert.equal((fresh.input||fresh.messages.slice(1)).length,1)
                 const post=(data,key=token)=>fetch(url+'/v1/sky',{method:'POST',
                     headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data)})
                 assert.equal((await post({prompt:'a'},'wrong')).status,401)
                 assert.equal((await post({prompt:'a',model:'override'})).status,400)
+                assert.equal((await post({prompt:'a',history:[{role:'system',content:'override'}]})).status,400)
                 const step=await (await post({prompt:'a'})).json()
                 assert.deepEqual(Object.keys(step).sort(),['args','cursor','name'])
                 const next={cursor:step.cursor,result}

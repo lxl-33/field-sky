@@ -1,5 +1,6 @@
+const {ChatHistory}=require('../web/assets/js/chat-history.js')
 const {skyTools}=require('../web/assets/js/sky-tools.js')
-const instructions='你操作 FieldSky 星图。先搜索再居中，不猜编号，歧义时询问。只执行用户要求的动作。依据工具结果简短回答，区分星图居中和当地实际可见。'
+const instructions='你操作 FieldSky 星图。根据前文理解追问和代词。历史操作仅供参考，不要重复执行。需要当前视角或目标时重新查询。先搜索再居中，不猜编号，歧义时询问。只执行用户要求的动作。依据工具结果简短回答，区分星图居中和当地实际可见。'
 const chatTools=skyTools.map(({name,description,parameters})=>({
     type:'function',function:{name,description,parameters}
 }))
@@ -38,8 +39,11 @@ function provider(env=process.env){
 
 // Only the action and its arguments cross the device boundary. Provider history
 // stays in this generator, including encrypted reasoning or reasoning_content.
-async function* conversation(prompt,{model,responses,request}){
-    const input=[{role:'user',content:prompt}]
+async function* conversation(prompt,{model,responses,request},history=[]){
+    const input=history.flatMap(({question,answer})=>[
+        {role:'user',content:question},{role:'assistant',content:answer}
+    ])
+    input.push({role:'user',content:prompt})
     if(!responses)input.unshift({role:'system',content:instructions})
     let remaining=10
     for(let turn=0;turn<10;turn++){
@@ -74,23 +78,39 @@ async function* conversation(prompt,{model,responses,request}){
     throw Error('达到调用轮数上限')
 }
 
-async function run(prompt,execute,config){
-    const steps=conversation(prompt,config)
+async function run(prompt,execute,config,history){
+    const steps=conversation(prompt,config,history)
     let step=await steps.next()
     while(!step.done)step=await steps.next(await execute(step.value.name,step.value.args))
     return step.value
 }
 
 function client(env=process.env){
+    const history=new ChatHistory()
+    const send=transport(env)
+    const ask=async(prompt,execute)=>{
+        const turn=history.begin(prompt)
+        const text=await send(turn.body,async(name,args)=>{
+            const result=await execute(name,args)
+            turn.record(name,args,result)
+            return result
+        })
+        turn.finish(text)
+        return text
+    }
+    ask.clear=()=>history.clear()
+    return ask
+}
+
+function transport(env){
     if(!env.SKY_SERVER){
         const config=provider(env)
-        return (prompt,execute)=>run(prompt,execute,config)
+        return ({prompt,history},execute)=>run(prompt,execute,config,history)
     }
     const url=endpoint(env.SKY_SERVER)+'/v1/sky'
     const token=env.SKY_TOKEN
     if(!token)throw Error('请配置 SKY_TOKEN')
-    return async(prompt,execute)=>{
-        let body={prompt}
+    return async(body,execute)=>{
         for(let i=0;i<=10;i++){
             const step=await post(url,token,body,110000)
             if(typeof step.text==='string')return step.text

@@ -208,7 +208,7 @@ async function start() {
     bindEditor('search',searchEditor,'query')
     if(enabled('aiChat')&&enabled('skyTools')&&bridge?.supportsChat?.()){
         bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'),'chat-input')
-        setupChat(msg)
+        setupChat(msg,config.features.aiChat.historyTurns)
     }
     let hasSite=false
     const coordinateText=(axis:keyof Site)=>hasSite?site[axis].toFixed(4):''

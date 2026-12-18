@@ -2,6 +2,12 @@ const http=require('node:http')
 const {randomBytes,timingSafeEqual}=require('node:crypto')
 const {provider,conversation}=require('./sky-model.cjs')
 
+function validHistory(history){
+    return Array.isArray(history)&&history.length<=20&&history.every(turn=>
+        turn&&Object.keys(turn).length===2&&typeof turn.question==='string'&&turn.question.trim()&&
+        turn.question.length<=4000&&typeof turn.answer==='string'&&turn.answer.trim()&&turn.answer.length<=6000)
+}
+
 function createServer(token,config){
     if(!token||token.length<32||!/^[!-~]+$/.test(token))throw Error('SKY_TOKEN 至少需要 32 个非空白 ASCII 字符')
     const secret=Buffer.from('Bearer '+token)
@@ -29,9 +35,10 @@ function createServer(token,config){
         }catch{return send(400,{error:'invalid_json'})}
         if(!body||typeof body!=='object'||Array.isArray(body))return send(400,{error:'invalid_body'})
         let steps
-        if(Object.keys(body).length===1&&typeof body.prompt==='string'&&body.prompt.trim()&&body.prompt.length<=4000){
+        if(Object.keys(body).every(key=>key==='prompt'||key==='history')&&
+            (body.history===undefined||validHistory(body.history))&&typeof body.prompt==='string'&&body.prompt.trim()&&body.prompt.length<=4000){
             if(active+pending.size>=32)return send(429,{error:'busy'})
-            steps=conversation(body.prompt,config)
+            steps=conversation(body.prompt,config,body.history)
         }else if(Object.keys(body).length===2&&typeof body.cursor==='string'&&body.result&&
             typeof body.result==='object'&&!Array.isArray(body.result)){
             const entry=pending.get(body.cursor)

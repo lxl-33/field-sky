@@ -55,9 +55,10 @@ async function main(){
     session.page.once('close',()=>terminal.close())
     try{
         const execute=await connect(session.page)
-        console.log(offline?'输入 JSON 数组 [工具名, 参数]，/quit 退出':'输入星图指令，/quit 退出')
+        console.log(offline?'输入 JSON 数组 [工具名, 参数]，/quit 退出':'输入星图指令，/new 新对话，/quit 退出')
         for await(const line of terminal){
             if(line.trim()==='/quit')break
+            if(send&&line.trim()==='/new'){send.clear();console.log('已开启新对话');continue}
             if(!line.trim())continue
             try{
                 if(offline){

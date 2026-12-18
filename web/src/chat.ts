@@ -1,3 +1,4 @@
+import {ChatHistory} from './chat-history.js'
 import {renderReply} from './chat-markdown.js'
 import type {language} from './i18n.js'
 import type {skyController} from './sky-tools.js'
@@ -24,7 +25,9 @@ function request(body:unknown){
     })
 }
 
-export function setupChat(msg:ReturnType<typeof language>['messages']){
+export function setupChat(msg:ReturnType<typeof language>['messages'],historyTurns?:number){
+    const history=new ChatHistory(historyTurns)
+    const reset=document.getElementById('chat-reset') as HTMLButtonElement
     const form=document.querySelector<HTMLFormElement>('#chat-form')!
     const input=document.querySelector<HTMLInputElement>('#chat-input')!
     const button=form.querySelector('button')!
@@ -32,16 +35,22 @@ export function setupChat(msg:ReturnType<typeof language>['messages']){
     input.placeholder=msg.chatHint
     input.setAttribute('aria-label',msg.aiChat)
     async function ask(prompt:string){
-        let body:unknown={prompt}
+        const turn=history.begin(prompt)
+        let body:unknown=turn.body
         for(let i=0;i<=10;i++){
             const {status,step}=await request(body)
             if(status===0||status===401)return msg.chatOffline
             if(status===503)return msg.chatSetup
             if(status!==200||!step)return msg.chatFailed
-            if(typeof step.text==='string')return step.text
+            if(typeof step.text==='string'){
+                turn.finish(step.text)
+                return step.text
+            }
             if(document.hidden)return msg.chatPaused
             if(i===10||!step.cursor||!window.fieldSkyTool)return msg.chatFailed
-            body={cursor:step.cursor,result:window.fieldSkyTool(step.name,step.args)}
+            const result=window.fieldSkyTool(step.name,step.args)
+            turn.record(step.name,step.args,result)
+            body={cursor:step.cursor,result}
         }
         return msg.chatFailed
     }
@@ -53,11 +62,21 @@ export function setupChat(msg:ReturnType<typeof language>['messages']){
         log.scrollTop+=latest.getBoundingClientRect().top-log.getBoundingClientRect().top
     }
     const resize=new ResizeObserver(revealLatest)
+    reset.onclick=()=>{
+        history.clear()
+        resize.disconnect()
+        log.querySelectorAll('article').forEach(node=>node.remove())
+        log.style.height=''
+        reset.hidden=true
+        input.value=''
+        input.placeholder=msg.chatHint
+        input.focus()
+    }
     form.onsubmit=async event=>{
         event.preventDefault()
         const prompt=input.value.trim()
         if(!prompt||button.disabled)return
-        button.disabled=true
+        reset.disabled=button.disabled=true
         input.value=''
         input.placeholder=msg.chatNext
         input.blur()
@@ -76,7 +95,8 @@ export function setupChat(msg:ReturnType<typeof language>['messages']){
         try{renderReply(answer,await ask(prompt))}
         catch{answer.textContent=msg.chatFailed}
         finally{
-            button.disabled=false
+            reset.hidden=false
+            reset.disabled=button.disabled=false
             revealLatest()
         }
     }

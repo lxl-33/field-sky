@@ -22,8 +22,8 @@ section{width:100vw;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;
 <button id="back" hidden>返回星图</button>
 </main>
 <section id="workspace" hidden>
-<header><span id="current"></span><button id="edit">更换配置</button></header>
+<header><span id="current"></span><button id="reset">新对话</button><button id="edit">更换配置</button></header>
 <iframe title="寻星" id="sky"></iframe>
 <footer><div id="reply" aria-live="polite"></div><form id="ask"><input id="prompt" required maxlength="4000" placeholder="试试「找到天狼星并居中」" aria-label="星图指令"><button>发送</button></form></footer>
 </section>
-<script src="/local.js"></script></html>
+<script type="module" src="/local.js"></script></html>

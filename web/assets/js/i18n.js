@@ -1,6 +1,6 @@
 const english = {
     aiChat: 'AI chat', chatSend: 'Send', chatThinking: 'Thinking…', chatNext: 'Ask about the sky…', chatHint: 'Find and center Sirius',
-    chatInfo: 'Your computer forwards requests and sky results to the model. Each message is independent.',
+    chatReset: 'New chat', chatInfo: 'Your computer sends recent messages and sky results to the model. Start a new chat to clear them.',
     chatOffline: 'Check USB and run ./dev ai on your computer.', chatSetup: 'Configure the model on your computer first.',
     chatFailed: 'Request failed. Check the model and key.', chatPaused: 'Sky control stopped while the app was hidden.',
     speed: 'Time speed', speedPlaces: 'Thousands,Hundreds,Tens,Ones', speedApply: 'Apply', speedPause: 'Pause',
@@ -20,7 +20,7 @@ const english = {
 };
 const chinese = {
     aiChat: 'AI 聊天', chatSend: '发送', chatThinking: '正在思考…', chatNext: '问问星空…', chatHint: '找到天狼星并居中',
-    chatInfo: '电脑会将指令和星图操作结果发给模型。每条消息独立处理。',
+    chatReset: '新对话', chatInfo: '电脑会把近期对话和星图操作结果发给模型。点击「新对话」可清空记录。',
     chatOffline: '请检查 USB 连接，在电脑上运行 ./dev ai。', chatSetup: '请先在电脑的本地配置页填写模型和密钥。',
     chatFailed: '请求失败，请检查模型和密钥。', chatPaused: '应用已切到后台，星图操作已停止。',
     speed: '时间倍速', speedPlaces: '千,百,十,个', speedApply: '应用', speedPause: '暂停',
