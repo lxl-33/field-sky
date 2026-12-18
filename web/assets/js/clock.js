@@ -38,8 +38,22 @@ export function observationClock(locale, options, redraw, swipePxPerMs = 0) {
     let rate = 1;
     let drag;
     let glide;
+    let framePhase = 0;
     function frameDue(elapsed) {
-        return !!glide || (!drag && elapsed >= 1000 / Math.min(30, Math.max(1, Math.abs(rate))));
+        if (glide)
+            return true;
+        if (drag || rate === 0)
+            return false;
+        const period = 1000 / Math.min(60, Math.abs(rate));
+        // A 60 Hz WebView may report 16.6 ms. Keep small timing errors from
+        // costing a whole refresh, and carry fractions on e.g. 90 Hz screens.
+        const jitter = 2;
+        const late = elapsed + framePhase - period;
+        if (late < -jitter)
+            return false;
+        // Never replay missed frames after a stall.
+        framePhase = late >= period - jitter ? 0 : late;
+        return true;
     }
     const now = () => {
         if (drag)
@@ -57,6 +71,7 @@ export function observationClock(locale, options, redraw, swipePxPerMs = 0) {
             rate = 0;
             epoch = bounded(ms);
             offsetMinutes = (epoch - Date.now()) / minute;
+            redraw();
         }
         return bounded(ms);
     };
@@ -66,6 +81,7 @@ export function observationClock(locale, options, redraw, swipePxPerMs = 0) {
     const set = (ms) => {
         drag = undefined;
         glide = undefined;
+        framePhase = 0;
         epoch = ms === null ? (rate === 1 ? null : Date.now()) : bounded(ms);
         offsetMinutes = epoch === null ? 0 : (epoch - Date.now()) / minute;
         base = performance.now();
