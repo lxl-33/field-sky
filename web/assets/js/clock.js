@@ -60,8 +60,12 @@ export function observationClock(locale, options, redraw) {
             day.textContent = dayText;
         if (digits.textContent !== timeText)
             digits.textContent = timeText;
-        strip.value = String(Math.round((d.getTime() - Date.now()) / minute));
-        strip.setAttribute('aria-valuetext', format.format(new Date(Date.now() + Number(strip.value) * minute)));
+        strip.value = '0';
+        // A fixed cursor over a moving scale. One full width spans twice hoursEachSide.
+        const span = options.hoursEachSide * 120 * minute;
+        const phase = (d.getTime() % span) / span;
+        strip.parentElement.style.setProperty('--offset', -phase * Math.max(1, strip.clientWidth - 16) + 'px');
+        strip.setAttribute('aria-valuetext', format.format(d));
         if (document.activeElement !== date)
             date.value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     }
@@ -77,41 +81,41 @@ export function observationClock(locale, options, redraw) {
             refresh();
         }
     };
-    function selectOffset() {
-        const offset = Number(strip.value) * minute;
-        set(offset === 0 ? null : Date.now() + offset);
+    function shift(minutes) {
+        if (!minutes)
+            return;
+        set(now() + minutes * minute);
         refresh();
     }
-    strip.oninput = selectOffset;
-    let pointer = null;
+    strip.oninput = () => shift(Number(strip.value));
+    strip.onwheel = e => {
+        e.preventDefault();
+        shift(Math.sign(e.deltaY || e.deltaX) * options.stepMinutes);
+    };
+    let drag;
     function scrub(x) {
-        const rect = strip.getBoundingClientRect();
-        const fraction = (x - rect.left - 8) / Math.max(1, rect.width - 16);
-        const min = Number(strip.min), max = Number(strip.max);
-        strip.value = String(Math.round(min + (max - min) * fraction));
-        selectOffset();
+        if (!drag)
+            return;
+        const steps = Math.round((drag.x - x) * drag.minutesPerPixel / options.stepMinutes);
+        set(drag.ms + steps * options.stepMinutes * minute);
+        refresh();
     }
     strip.onpointerdown = e => {
-        if (pointer !== null || e.button !== 0)
+        if (drag || e.button !== 0)
             return;
         e.preventDefault();
-        strip.focus();
-        pointer = e.pointerId;
-        strip.setPointerCapture(pointer);
-        scrub(e.clientX);
+        strip.setPointerCapture(e.pointerId);
+        drag = { id: e.pointerId, x: e.clientX, ms: now(), minutesPerPixel: options.hoursEachSide * 120 / Math.max(1, strip.clientWidth - 16) };
     };
-    strip.onpointermove = e => { if (e.pointerId === pointer)
+    strip.onpointermove = e => { if (e.pointerId === drag?.id)
         scrub(e.clientX); };
     strip.onpointerup = e => {
-        if (e.pointerId === pointer) {
-            scrub(e.clientX);
-            pointer = null;
-        }
+        if (e.pointerId !== drag?.id)
+            return;
+        scrub(e.clientX);
+        drag = undefined;
     };
-    strip.onlostpointercapture = strip.onpointercancel = e => {
-        if (e.pointerId === pointer)
-            pointer = null;
-    };
+    strip.onlostpointercapture = strip.onpointercancel = () => { drag = undefined; };
     function live() { rate = 1; set(null); refresh(); }
     function setRate(value) {
         if (!Number.isInteger(value) || value < 0 || value > maxRate || value === rate)

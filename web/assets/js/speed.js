@@ -21,6 +21,7 @@ export function speedPicker(clock, msg) {
     const digits = [0, 0, 0, 0];
     const thousands = Math.floor(maxRate / 1000);
     const limit = (i) => i === 0 ? thousands : digits[0] === thousands ? (i === 3 ? maxRate % 10 : 0) : 9;
+    const wrapDigit = (n, max) => ((n % (max + 1)) + max + 1) % (max + 1);
     const value = () => Number(digits.join(''));
     function preview(active = -1, offset = 0) {
         columns.forEach(({ wheel, rows }, i) => {
@@ -30,7 +31,7 @@ export function speedPicker(clock, msg) {
             wheel.setAttribute('aria-valuenow', String(digits[i]));
             rows.forEach((row, j) => {
                 const n = digits[i] + j - 2;
-                row.textContent = max === 9 ? String((n + 10) % 10) : n < 0 || n > max ? '' : String(n);
+                row.textContent = max === 0 && j !== 2 ? '' : String(wrapDigit(n, max));
                 row.style.transform = 'translateY(' + (active === i ? offset : 0) + 'px)';
             });
         });
@@ -63,10 +64,10 @@ export function speedPicker(clock, msg) {
         });
         function render(n, offset = 0) {
             const max = limit(i);
-            digits[i] = max === 9 ? (n % 10 + 10) % 10 : Math.max(0, Math.min(n, max));
+            digits[i] = wrapDigit(n, max);
             if (value() > maxRate)
                 load(maxRate);
-            preview(i, max !== 9 && digits[i] !== n ? 0 : offset);
+            preview(i, offset);
         }
         let drag;
         wheel.onpointerdown = e => {
@@ -98,7 +99,7 @@ export function speedPicker(clock, msg) {
             if (e.key === 'ArrowUp' || e.key === 'ArrowDown')
                 render(digits[i] + (e.key === 'ArrowUp' ? 1 : -1));
             else if (/^\d$/.test(e.key))
-                render(Number(e.key));
+                render(Math.min(limit(i), Number(e.key)));
             else
                 return;
             e.preventDefault();
