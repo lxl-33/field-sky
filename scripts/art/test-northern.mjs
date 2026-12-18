@@ -1,5 +1,5 @@
-// Run from the repository root. The 3 fitted points control only the outside
-// corners. Each real line star must be a vertex in its own right.
+// Run from the repository root. The frame positions the corners and any
+// nonstellar supports. Every real line star has its own vertex.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {registration} from '../../web/assets/js/art.js'
@@ -24,7 +24,7 @@ const landmarks={
 const classicalLandmarks={
     ...landmarks,
     Boo:[[73555,'head'],[74666,'crook hand'],[71075,'cloaked shoulder'],
-        [71795,'trailing sandal'],[67459,'leading sandal'],[69673,'greave strap']],
+        [71795,'trailing sandal'],[67459,'leading sandal'],[69673,'golden knee clasp'],[67927,'cloak hem']],
     CMi:[[37279,'haunch'],[36188,'ear base']],
     CMa:[[32349,'gold collar'],[33160,'crown'],[34045,'ear tip'],[35904,'tail tip'],
         [30324,'raised forepaw'],[30122,'lowered forepaw'],[32759,'hind paw']]
@@ -39,7 +39,9 @@ for(const theme of ['classical','moonlight']){
         // Canis Minor needs a third star to set the frame, outside its single segment.
         const vertices=[...anchors.keys()].filter(i=>anchors[i][3]!=='registration reference')
         assert.deepEqual(new Set(vertices.map(i=>anchors[i][0]).filter(Boolean)),hips,key)
-        assert.equal(vertices.length,hips.size+4,key)
+        const supports=anchors.filter(([hip,,,role])=>!hip&&role)
+        assert.equal(supports.length,key==='classical/Boo'?5:0,key)
+        assert.equal(vertices.length,hips.size+4+supports.length,key)
         assert.deepEqual(new Set(triangles.flat()),new Set(vertices),key)
         if(id==='CMi'){
             assert.deepEqual(axes.map(a=>a[0]),[37279,36188,36723],key+' frame')
@@ -62,11 +64,25 @@ for(const theme of ['classical','moonlight']){
         if(id==='Boo'){
             const [head,arm,shoulder,back,front]=expected.map(([hip])=>anchors.find(a=>a[0]===hip))
             // Measured on the forehead (classical) and temple (moonlight).
-            const [x,y]=theme==='classical'?[.419,.040]:[.373,.093]
+            const [x,y]=theme==='classical'?[.422,.057]:[.373,.093]
             assert.ok(Math.hypot(head[1]-x,head[2]-y)<.02,key+' HIP 73555 inside head')
             assert.ok(anchors.every(([h,,y])=>!h||h===73555||head[2]<y),key+' head at kite tip')
             assert.ok(arm[1]<head[1]&&head[1]<shoulder[1],key+' head between arms')
             assert.ok(back[1]<front[1]&&Math.min(back[2],front[2])>.8,key+' sandals')
+            if(theme==='classical'){
+                // The clasp centre was measured on the padded 1302 px texture.
+                const [,u,v]=anchors.find(([hip])=>hip===69673)
+                assert.ok(Math.hypot(u*1302-724,v*1302-925)<1,key+' Arcturus on clasp')
+                // Project the rim in the same frame as the clasp centre.
+                assert.deepEqual(axes[0].slice(0,3),[69673,u,v],key+' clasp origin')
+                const knee=anchors.findIndex(([h])=>h===69673)
+                const fan=triangles.filter(tri=>tri.includes(knee))
+                assert.equal(fan.length,4,key+' clasp rim')
+                assert.ok(fan.flat().every(i=>i===knee||anchors[i][3]==='clasp support'),key+' clasp supports')
+                // The old edge between the rear foot and cloak hem crossed the shin.
+                const seams=triangles.map(tri=>tri.map(i=>anchors[i][0]))
+                assert.ok(!seams.some(t=>t.includes(71795)&&t.includes(67927)),key+' continuous shin')
+            }
         }
         // Older moonlight plates derive the tangent plane from all their stars.
         if(key!=='moonlight/Boo')assert.equal(axes.length,3,key)
@@ -94,7 +110,7 @@ for(const theme of ['classical','moonlight']){
         const nodes=anchors.map(([hip,u,v])=>hip?frame(...stars.get(hip)):direction(u,v))
         const areas=triangles.map(indices=>area(indices.map(i=>coords[i])))
         // Overlaps can survive a per-triangle orientation check.
-        const [a,b,c,d]=anchors.flatMap(([hip],i)=>hip?[]:[coords[i]])
+        const [a,b,c,d]=anchors.flatMap(([hip,,,role],i)=>hip||role?[]:[coords[i]])
         const coverage=Math.abs(area([a,b,c]))+Math.abs(area([a,c,d]))
         assert.ok(coverage>=2-1e-8,key+' full texture')
         assert.ok(Math.abs(areas.reduce((s,v)=>s+Math.abs(v),0)-coverage)<1e-8,key)

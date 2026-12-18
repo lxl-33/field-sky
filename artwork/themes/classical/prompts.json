@@ -222,52 +222,54 @@
     "initialPlan": [
       [
         73555,
-        "49.0,11.0",
+        "41.9,4.0",
         "head"
       ],
       [
         74666,
-        "33.1,25.7",
+        "18.7,25.2",
         "crook hand"
       ],
       [
         71075,
-        "61.5,23.4",
-        "mantle at shoulder"
+        "56.4,19.5",
+        "cloaked shoulder"
       ],
       [
         71053,
-        "53.2,44.2",
-        "belt"
+        "48.6,38.7",
+        "belt buckle"
       ],
       [
         72105,
-        "42.3,49.5",
-        "hip"
+        "35.9,47.9",
+        "hip pouch"
       ],
       [
         69673,
-        "51.4,76.9",
-        "forward shin"
+        "52,72",
+        "golden knee clasp"
       ],
       [
         71795,
-        "29.7,84.9",
+        "23,87",
         "trailing sandal"
       ],
       [
         67927,
-        "63.8,83.7",
-        "forward ankle"
+        "69,74",
+        "cloak hem"
       ],
       [
         67459,
-        "64.9,92.0",
-        "forward sandal"
+        "71,94",
+        "leading sandal"
       ]
     ],
-    "prompt": "Redraw the attached transparent Boötes, the herdsman, for the same high-end classical astronomy atlas. Replace his whole pose and composition with a new illustration. The input image is a reference for the elegant palette and copperplate hand-engraving technique only. The pose and locations have changed completely. Deliver one SQUARE isolated full-body adult male shepherd with a truly TRANSPARENT background. No text, lines of a star chart, star dots, glints, coordinates, decoration outside the figure, other subjects, borders, ground, scenery or cast shadows. Keep clear transparent margins on every side, all hair, crook, cloak and sandals completely visible.\n\nIt is absolutely critical that THE TOPMOST PART IS THE MAN'S HEAD in the top CENTER, with the arched end of his wooden shepherd's crook distinctly lower and well to the viewer's LEFT of the head, separated from the head by clear air. His calm handsome bearded face is large, clear, ideally at (49% from left,11% from top); brown curls with gold highlights, compact curly beard, no hat or hood. He is a strong, graceful adult Greek pastoral figure standing upright, torso facing us almost straight-on, eyes gazing up slightly toward the LEFT of the page, weight shifting in a sweeping, long confident stride with separated legs. Build a clear, memorable silhouette. Shoulders below the head, not hunched. His RIGHT fist on the LEFT side of the picture at (32%,26%) grasps a single elegant tall wooden shepherd's crook, a slim plain honey-gold hooked staff with a clearly carved rounded spiral ending below the level of the forehead, shaft slanting slightly away from his body to reach near the ground at the far LEFT. Bend that arm. His other arm, at picture RIGHT, bends naturally from the shoulder near (61%,23%) toward his waist, hand gathering his cloak at a broad dark leather belt, gold buckle at (53%,44%). A small leather purse on viewer-left hip (42%,49%). Cream linen knee-length belted tunic, an antique round gold brooch and a deep petrol-teal heavy mantle swept back dramatically to the RIGHT in a few bold sculptural folds with a fine gold edging. The cloak must be lower than his head and leave his two legs completely readable.\n\nExactly two naturally proportioned athletic legs in laced leather Greek calf-high sandals, visible knees and ankles: left side of picture has one trailing foot with heel lifted at (30%,85%). The other lower leg strides diagonally from just below the middle of the tunic toward viewer RIGHT, a burnished gold clasp on the greave below the knee near (52%,75%), leading down to the ankle at (64%,84%) and the forward planted sandal near (65%,92%). Keep the feet clearly separated. Convey an easy walking motion with balanced human anatomy, two hands with normal fingers. The percentages are silent design guidance ONLY.\n\nMake it a jewel of an 18th century hand-tinted engraved celestial atlas. Rich natural warm skin, subtle antique-gold highlights and expressive chiselled features against deep ink shadows, a beautiful illuminated face catching the light, meticulous fine curved hatch marks following folds and muscles, clean strong silhouette and restrained surface detail. High contrast for a dark star field but deliver the isolated figure alone on true transparent alpha.",
-    "reference": "8ed91c0:web/assets/themes/classical/figures/Boo.webp"
+    "prompt": "Edit the supplied transparent classical atlas illustration of Boötes the shepherd. This is a very localized anatomical correction of his legs and his one round gold knee clasp, for precise placement on a constellation map. Retain the existing square registration, the same scale, same camera, the off-center position and the same full silhouette of the upper body. Keep all pixels from the belt upward as faithful to the original as possible, especially his face, hair, gaze, shoulder brooch, dark teal cloak, hand holding the hooked wooden crook and other hand on the belt. Keep the original eighteenth-century finely engraved and hand-tinted, gold and warm ivory style. Everything outside the single figure remains clean transparent alpha.\n\nBelow the robe redraw two very natural, graceful, evenly proportioned legs in a wider walking stride. The anatomical correction MUST be visible: The forward leg, on our RIGHT, has a well-shaped kneecap directly BELOW THE BELT BUCKLE, not out to its right. There is ONE bright circular burnished gold clasp, clearly defined, on a leather knee strap just under the kneecap. MOVE THE GOLD CLASP TOWARD THE LEFT, to approximately 46% from the LEFT edge and 75% from the TOP of the full square, vertically a little LEFT of the belt buckle. It should be at the front center of the knee strap, facing the viewer. From this clasp the naturally shaped lower leg angles diagonally DOWN AND TO OUR RIGHT in a smooth, straight, strong line, calf tapering gracefully to a slim ankle. Set the planted forward foot farther right than in the supplied image, with the upper sandal lacing at (60%,84%), ankle at (63%,90%) and foot in profile facing right across (61% to 73%,94%). Show this whole foot, with toes resting naturally in the sandal, a single heel and correctly foreshortened toes. Keep this bend anatomically normal. Do not exaggerate calf muscles, do not kink, bulge or twist the shin. The other leg extends diagonally back towards our LEFT on the far side, tapering down to a sandal with lifted heel at (23%,87%), toes angled down touching at about (27%,95%). A clear inverted V of transparent space between the two calves. No crossed legs. Two separate human legs and two normal, consistent, finely laced brown leather sandals, both in the same perspective. Keep a little clear padding below both feet. The round knee medallion is the single most important point on the lower body, an elegant antique lion relief with a gold rim lit by warm sunlight. Match the original subtle crosshatching, slim athletic proportions and smooth contour throughout. Retain the white tunic and flowing teal mantle. No base, floor, background, stars, drawn lines, shadows outside the subject, labels, text or symbols. Leave the staff perfectly straight and intact. Use square 1:1 transparent canvas.",
+    "reference": "cddcc93:web/assets/themes/classical/figures/Boo.webp",
+    "refinement": "Please correct the two legs of this exact classical illustration. The first image is your edit target. Produce a precise book illustration restoration on a transparent background, preserve the original 1:1 composition and upper half exactly. The hero's face, emerald cloak with gold hem, belted ivory tunic, tall shepherd's crook, lighting, all colors, and meticulous copperplate linework stay as they are. Change ONLY the legs and how they emerge from the tunic. There is no background. \n\nIMPORTANT ANATOMICAL CHANGE: the leg which steps forward to the RIGHT must be extended in ONE STRAIGHT DIAGONAL all the way from the thigh to the ankle, like a straight, weight-bearing leg in a classical Greek sculpture. Position the hem opening for the thigh much further LEFT under the center of the tunic, with the thigh then pointing DIAGONALLY DOWN RIGHT from its very beginning. Keep the knee fully extended in a straight natural stance, with the kneecap protruding slightly to viewer's right AHEAD of the shin. No hyperextension, no backwards bend, no kink below the kneecap. The knee must be on or slightly to the RIGHT of the straight line between the thigh and ankle. Lean athletic proportions, normal anatomical joints, smooth, beautifully shaped slim calf. The line of the shin continues the same slope as the thigh. The front flat sandal is planted with toes pointing to the RIGHT, heel visible and grounded, natural toes and ankle. Keep the elegant small, circular burnished gold lion medallion on the leather strap directly at the knee facing the viewer. DO NOT PUT THE MEDALLION PART WAY DOWN THE SHIN. It should lie a little below and to the right of the center of the picture, at 52% across and 72% down from the top. Keep the gold circle perfectly round. The other leg is behind him on the left, naturally posed with lifted heel, stepping softly with toes down. Keep both sandals, both feet separated from each other and from the wooden staff. Keep all the dark teal mantle intact, low and flowing on the right behind him. Keep the original framing and clear transparent space around the full man. No dots, text, stars, lines, background, ground, pedestal or glow.",
+    "registrationNote": "Use 24 px of transparent padding around the 1254 px square artwork. HIP 69673 is the primary anchor on the circular knee clasp (724, 925 in the 1302 px texture). Four nonstellar points keep the rim and centre together. HIP 67927 touches the gold hem, with HIP 71795 and 67459 at the sandals."
   },
   {
     "id": "CMa",
