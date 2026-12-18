@@ -27,31 +27,39 @@ export function localFrame(site, utc) {
     const z = (2306.2181 * t + 1.09468 * t * t + .018203 * t ** 3) * rad / 3600;
     const theta = (2004.3109 * t - .42665 * t * t - .041833 * t ** 3) * rad / 3600;
     const phi = site.lat * rad;
+    // These rotations are shared by every star in the same observation frame.
+    const cosTheta = Math.cos(theta), sinTheta = Math.sin(theta);
+    const cosHour = Math.cos(sidereal - z), sinHour = Math.sin(sidereal - z);
+    const cosPhi = Math.cos(phi), sinPhi = Math.sin(phi);
     return (ra, dec) => {
         const a = ra * rad + zeta, d = dec * rad;
-        const x = Math.cos(theta) * Math.cos(d) * Math.cos(a) - Math.sin(theta) * Math.sin(d);
-        const y = Math.cos(d) * Math.sin(a);
-        const pole = Math.sin(theta) * Math.cos(d) * Math.cos(a) + Math.cos(theta) * Math.sin(d);
-        const meridian = x * Math.cos(sidereal - z) + y * Math.sin(sidereal - z);
-        const east = y * Math.cos(sidereal - z) - x * Math.sin(sidereal - z);
-        const north = pole * Math.cos(phi) - meridian * Math.sin(phi);
-        const up = pole * Math.sin(phi) + meridian * Math.cos(phi);
+        const cosA = Math.cos(a), cosD = Math.cos(d), sinD = Math.sin(d);
+        const x = cosTheta * cosD * cosA - sinTheta * sinD;
+        const y = cosD * Math.sin(a);
+        const pole = sinTheta * cosD * cosA + cosTheta * sinD;
+        const meridian = x * cosHour + y * sinHour;
+        const east = y * cosHour - x * sinHour;
+        const north = pole * cosPhi - meridian * sinPhi;
+        const up = pole * sinPhi + meridian * cosPhi;
         return { az: wrap(Math.atan2(east, north) / rad), alt: Math.asin(clamp(up, -1, 1)) / rad };
     };
 }
 export function screenProject(view, roll, fov, w, h, equidistant = true) {
     const tilt = view.alt * rad, r = roll * rad;
+    const cosTilt = Math.cos(tilt), sinTilt = Math.sin(tilt), cosRoll = Math.cos(r), sinRoll = Math.sin(r);
     const scale = Math.min(w, h) / (equidistant ? fov * rad : 2 * Math.tan(fov * rad / 2));
     return (p) => {
         const delta = (p.az - view.az) * rad, alt = p.alt * rad;
-        const right = Math.sin(delta) * Math.cos(alt);
-        const forward = Math.cos(delta) * Math.cos(alt);
-        const up = Math.sin(alt) * Math.cos(tilt) - forward * Math.sin(tilt);
-        const depth = Math.sin(alt) * Math.sin(tilt) + forward * Math.cos(tilt);
-        const x = right * Math.cos(r) + up * Math.sin(r), y = right * Math.sin(r) - up * Math.cos(r);
+        const cosAlt = Math.cos(alt), sinAlt = Math.sin(alt);
+        const right = Math.sin(delta) * cosAlt;
+        const forward = Math.cos(delta) * cosAlt;
+        const up = sinAlt * cosTilt - forward * sinTilt;
+        const depth = sinAlt * sinTilt + forward * cosTilt;
+        const x = right * cosRoll + up * sinRoll, y = right * sinRoll - up * cosRoll;
         if (equidistant) {
             // Azimuthal equidistant: distance from the centre is the great-circle angle.
-            const radius = Math.hypot(x, y);
+            // x and y are unit-vector components, so their squares are bounded.
+            const radius = Math.sqrt(x * x + y * y);
             const angle = Math.atan2(radius, depth);
             const factor = radius > 1e-10 ? scale * angle / radius : scale;
             return { x: w / 2 + factor * x, y: h / 2 + factor * y, dx: x, dy: y, depth: angle < Math.PI - 1e-8 ? 1 : -1 };

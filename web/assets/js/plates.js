@@ -5,6 +5,34 @@ export async function loadPlates(layer, catalog, manifest) {
     const base = manifest?.slice(0, manifest.lastIndexOf('/') + 1) ?? '';
     const plates = manifest ? (await (await fetch(manifest)).json()).plates : [];
     const stars = new Map(catalog.stars.map(star => [star[0], star]));
+    // Keep the original stacking order and only load a texture on first sight.
+    function makeImage(url) {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.hidden = true;
+        layer.append(image);
+        return { image, url, opacity: 0, transform: '', seen: 0 };
+    }
+    const visible = new Set();
+    let generation = 0;
+    function show(tile, opacity, transform) {
+        const { image } = tile;
+        if (!tile.seen) {
+            if (!image.hasAttribute('src'))
+                image.src = tile.url;
+            image.hidden = false;
+            visible.add(tile);
+        }
+        if (tile.opacity !== opacity) {
+            image.style.opacity = String(opacity);
+            tile.opacity = opacity;
+        }
+        if (tile.transform !== transform) {
+            image.style.transform = transform;
+            tile.transform = transform;
+        }
+        tile.seen = generation;
+    }
     const pictures = plates.map(plate => {
         // A fitted frame projects the transparent padding independently of the measured joints.
         const { ray } = registration((plate.frame ?? plate.anchors).map(([hip, x, y]) => {
@@ -17,39 +45,34 @@ export async function loadPlates(layer, catalog, manifest) {
         }
         const center = coordinate([.5, .5]);
         const corners = [coordinate([0, 0]), coordinate([1, 0]), coordinate([0, 1])];
-        const image = document.createElement('img');
-        image.alt = '';
-        image.hidden = true;
-        layer.append(image);
-        return { id: plate.id, center, corners, image, url: base + plate.image };
+        const image = makeImage(base + plate.image);
+        return { id: plate.id, center, corners, image };
     });
     return {
         ids: new Set(plates.map(p => p.id)),
         draw(weights, frame, project, view, w, h, fov, equidistant) {
-            layer.hidden = !weights.size;
-            if (!weights.size)
+            const hidden = weights.size === 0;
+            if (layer.hidden !== hidden)
+                layer.hidden = hidden;
+            if (hidden)
                 return;
-            for (const { id, center, corners, image, url } of pictures) {
+            generation++;
+            const scale = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
+            for (const { id, center, corners, image } of pictures) {
                 const weight = weights.get(id);
-                if (!weight) {
-                    image.hidden = true;
+                if (!weight)
                     continue;
-                }
-                image.style.opacity = String(weight);
                 const origin = frame(center.ra, center.dec);
                 const anchor = project(origin);
+                if (anchor.depth <= 0)
+                    continue;
                 // Project each plate in its own tangent frame. Its corners can straddle
                 // the antipode of the camera, where screen coordinates wrap abruptly.
-                if (anchor.depth <= 0) {
-                    image.hidden = true;
-                    continue;
-                }
                 const local = screenProject(origin, 0, fov, w, h, true);
                 const back = local(view);
                 const rotation = Math.hypot(back.dx, back.dy) < 1e-9 ? 0 :
                     Math.atan2(-anchor.dy, -anchor.dx) - Math.atan2(back.dy, back.dx);
                 const cos = Math.cos(rotation), sin = Math.sin(rotation);
-                const scale = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));
                 // Keep ray lengths so homogeneous coordinates vary linearly across the plate.
                 const [o, u, v] = corners.map(c => {
                     const direction = frame(c.ra, c.dec);
@@ -63,15 +86,19 @@ export async function loadPlates(layer, catalog, manifest) {
                     return [w / 2 * depth + scale * p.dx * c.length, h / 2 * depth + scale * p.dy * c.length, depth];
                 });
                 const quad = [o, u, v, u.map((n, i) => n + v[i] - o[i])];
-                image.hidden = quad.some(p => p[2] <= 0) || quad.every(p => p[0] < 0) || quad.every(p => p[1] < 0)
-                    || quad.every(p => p[0] > w * p[2]) || quad.every(p => p[1] > h * p[2]);
-                if (image.hidden)
+                if (quad.some(p => p[2] <= 0) || quad.every(p => p[0] < 0) || quad.every(p => p[1] < 0)
+                    || quad.every(p => p[0] > w * p[2]) || quad.every(p => p[1] > h * p[2]))
                     continue;
-                if (!image.hasAttribute('src'))
-                    image.src = url;
                 const column = (p) => [(p[0] - o[0]) / side, (p[1] - o[1]) / side, 0, (p[2] - o[2]) / side];
-                image.style.transform = 'matrix3d(' + [...column(u), ...column(v), 0, 0, 1, 0, o[0], o[1], 0, o[2]].join(',') + ')';
+                show(image, weight, 'matrix3d(' + [...column(u), ...column(v), 0, 0, 1, 0, o[0], o[1], 0, o[2]].join(',') + ')');
             }
+            // Visit only the images that were on screen, even in a large theme.
+            for (const tile of visible)
+                if (tile.seen !== generation) {
+                    tile.image.hidden = true;
+                    tile.seen = 0;
+                    visible.delete(tile);
+                }
         }
     };
 }
