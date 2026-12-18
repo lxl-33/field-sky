@@ -1,7 +1,7 @@
 import {setupChat} from './chat.js'
 import {sitePicker} from './site-picker.js'
 import {skyActions} from './sky-actions.js'
-import {isStellar,starModel} from './star-model.js'
+import {starLens} from './star-model.js'
 import {starCards} from './star-cards.js'
 import {traditionalNames} from './star-names.js'
 import {starFade,zoomLimit,zoomStars} from './zoom-stars.js'
@@ -223,9 +223,9 @@ async function start() {
         dirty=true
     }
     let motion:{from:Direction,start:number,target:string}|undefined
-    let zoomAnchor:Direction|undefined
+    let zoomTarget:number|undefined,zoomTime=0
     function stopMotion(){
-        zoomAnchor=undefined
+        zoomTarget=undefined
         motion=undefined
         if(aimingAtTarget){
             aimingAtTarget=false
@@ -234,7 +234,7 @@ async function start() {
         if(trackingTarget)setTargetTracking(false)
     }
     function centerOn(star:Star,tracking=false){
-        zoomAnchor=undefined
+        zoomTarget=undefined
         if(following)track(false)
         aimingAtTarget=true
         setTargetTracking(tracking)
@@ -383,7 +383,7 @@ async function start() {
         if([p.azimuth,p.altitude].some(Number.isFinite))track(false)
         if(Number.isFinite(p.azimuth))view.az=wrap(p.azimuth!)
         if(Number.isFinite(p.altitude))view.alt=clamp(p.altitude!,-90,90)
-        if(Number.isFinite(p.fov))fov=clamp(p.fov!,config.view.minFov,config.view.maxFov)
+        if(Number.isFinite(p.fov)){zoomTarget=undefined;fov=clamp(p.fov!,config.view.minFov,config.view.maxFov)}
         if(enabled('time')&&Number.isFinite(p.offsetMinutes))clock.setOffset(p.offsetMinutes!)
         dirty=true
     })
@@ -494,30 +494,14 @@ async function start() {
             const id=regions.at(frameAt(s[1],s[2]),frameAt)
             return regions.labels.find(l=>l.id===id)?.name??''
         },()=>hasSite?site:null,locale.tag.startsWith('zh'),detailOptions.parameters??'sky/physics.bin'):undefined
-    const {minFov,maxFov}=config.view
-    const modelFov=clamp(config.features.starModel?.fitFov??8,minFov,maxFov)
-    let entryFov=modelFov,wideFov=fov
-    const model=enabled('starModel')?starModel(locale.tag.startsWith('zh'),stops=>{
-        fov=clamp(stops===undefined?wideFov:entryFov*2**stops,minFov,maxFov)
-        if(stops===undefined)zoomAnchor=undefined
-        dirty=true
-    }):undefined
-    function showModel(id:string,overflow?:number){
-        const star=targets.get(id)
-        if(!star||!model)return
-        const w=sky.clientWidth,h=sky.clientHeight
-        const p=screenProject(view,0,fov,w,h,equidistant)(directionFor(star))
-        const inView=p.depth>0&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h
-        const intensity=actions.visible('colorStars')?clamp(config.features.colorStars.intensity??.9,0,1):0
-        model.open(star,title(star),intensity,overflow,{
-            x:inView?p.x:w/2,y:inView?p.y:h/2,size:inView&&zoomAnchor?model.size(w,h,fov,modelFov):0
-        })
-    }
+    const lens=starLens()
+    const model=config.features.starModel
+    const lensEnabled=enabled('starModel')
     const details=enabled('objectDetails')&&(detailOptions.catalog||cards)
         ?await objectDetails(detailOptions,locale.tag.startsWith('zh'),id=>title(targets.get(id)!),id=>{
             if(details?.current===id)centerOn(targets.get(id)!)
             else selectTarget(targets.get(id)!,true)
-        },()=>{dirty=true},cards,model?showModel:undefined).catch(error=>{console.warn(error);return null}):null
+        },()=>{dirty=true},cards).catch(error=>{console.warn(error);return null}):null
     let faintSelectable=false,opaqueGround=false
     const hits=new Map<string,LabelBox[]>()
     function selectTarget(s:Star,open:boolean){
@@ -572,34 +556,17 @@ async function start() {
     let tap:{x:number,y:number}|undefined
     let anchor:{x:number,y:number}|undefined
     let panning=false
-    function zoomSky(next:number){
-        let value=clamp(next,minFov,maxFov)
-        if(model?.active){
-            model.zoom(Math.log2(fov/Math.max(next,1e-9)))
-            return
-        }
-        if(model&&selected&&isStellar(selected[0])&&!following&&next<fov){
-            const w=sky.clientWidth,h=sky.clientHeight,d=directionFor(selected)
-            const p=screenProject(view,0,fov,w,h,equidistant)(d)
-            if(p.depth>0&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h&&(!opaqueGround||d.alt>=0)){
-                // Keep the selected point in view, easing its screen offset to
-                // zero as the disc reaches the same size as the model viewer.
-                if(!zoomAnchor)wideFov=fov
-                entryFov=Math.min(fov,modelFov)
-                value=Math.max(entryFov,value)
-                const scale=fov===entryFov?0:(value/fov)*(value-entryFov)/(fov-entryFov)
-                motion=undefined
-                const offset={az:(wrap(view.az-d.az+180)-180)*scale,alt:(view.alt-d.alt)*scale}
-                view={az:wrap(d.az+offset.az),alt:d.alt+offset.alt}
-                zoomAnchor=offset
-                if(next<=entryFov)showModel(selected[0],Math.log2(entryFov/Math.max(next,1e-9)))
-            }
-        }
-        fov=value
+    const pinchGain=setting(config.features.zoom?.pinchGain,.5,.1,1)
+    const wheelGain=setting(config.features.zoom?.wheelGain,.0008,.0001,.003)
+    function zoomSky(factor:number){
+        const target=clamp((zoomTarget??fov)*factor,config.view.minFov,config.view.maxFov)
+        if(zoomTarget===undefined)zoomTime=performance.now()
+        zoomTarget=target
+        if(motion&&'toFov' in motion)motion.toFov=undefined
         dirty=true
     }
     function startGesture(e:PointerEvent){
-        ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+        (e.currentTarget as Element).setPointerCapture(e.pointerId)
         const point={x:e.clientX,y:e.clientY}
         tap=!pointers.size&&e.button===0?point:undefined
         pointers.set(e.pointerId,point)
@@ -625,7 +592,8 @@ async function start() {
         const dim=faintSelectable?faint?.pick(e.clientX,e.clientY,Math.min(best,10),
             s=>!opaqueGround||frameAt(s[1],s[2]).alt>=0):undefined
         if(dim)nearest=targets.get(dim[0])??dim
-        const target=dim||best<=5?nearest:label??nearest
+        const magnified=cards&&details?lens.hit(e.clientX,e.clientY):undefined
+        const target=magnified??(dim||best<=5?nearest:label??nearest)
         if(target){
             if(!targets.has(target[0]))targets.set(target[0],target)
             selectTarget(target,true)
@@ -636,7 +604,7 @@ async function start() {
         if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap=undefined
         const before=pointers.size===2?distance():0
         pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
-        if(before>0&&enabled('zoom'))zoomSky(fov*before/Math.max(1,distance()))
+        if(before>0&&enabled('zoom'))zoomSky((Math.max(24,before)/Math.max(24,distance()))**pinchGain)
         else if(pointers.size===1&&anchor&&enabled('pan')){
             // Keep raw pointers for pinch. Move the pan anchor only outside the jitter band.
             let dx=e.clientX-anchor.x,dy=e.clientY-anchor.y
@@ -694,7 +662,7 @@ async function start() {
             dismiss=false
         }
     }
-    sky.onwheel=e=>{if(!enabled('zoom'))return;e.preventDefault();zoomSky(fov*Math.exp(e.deltaY*.002))}
+    sky.onwheel=e=>{if(!enabled('zoom'))return;e.preventDefault();zoomSky(Math.exp(clamp(e.deltaY*wheelGain,-.16,.16)))}
     if(enabled('follow')&&state.following===true)track(true)
     if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
     if(enabled('speed')){
@@ -838,14 +806,21 @@ async function start() {
             landscapeTime=now
             dirty=true
         }
+        if(zoomTarget!==undefined){
+            // Follow the gesture in log space, so equal finger ratios feel
+            // alike at every scale. Do not accumulate overshoot at the stops.
+            const dt=clamp(now-zoomTime,1,50)
+            const delta=Math.log(zoomTarget/fov)
+            zoomTime=now
+            if(reducedMotion.matches||Math.abs(delta)<.002){
+                fov=zoomTarget
+                zoomTarget=undefined
+            }else fov*=Math.exp(clamp(delta*(1-Math.exp(-dt/56)),-.006*dt,.006*dt))
+            dirty=true
+        }
         if(!dirty)return
         // Reuse the current frame's direction, including moving solar system objects.
-        if(fov>wideFov)zoomAnchor=undefined
         if(trackingTarget&&selected&&!motion)view={...directionFor(selected)}
-        else if(zoomAnchor&&selected&&!motion&&!following){
-            const d=directionFor(selected)
-            view={az:wrap(d.az+zoomAnchor.az),alt:clamp(d.alt+zoomAnchor.alt,-90,90)}
-        }
         dirty=false;engine?.view(view,0,fov)
         pen.setTransform(dpr,0,0,dpr,0,0);pen.clearRect(0,0,w,h)
         const project=screenProject(view,0,fov,w,h,equidistant)
@@ -981,8 +956,11 @@ async function start() {
         const visibility=starVisibility(daylight,skyLight,colorful)
         faintSelectable=!!(cards&&details&&depth>6)
         opaqueGround=!!drawGround&&groundOpacity===1
-        if(depth>6)faint?.(pen,projectStar,w,h,fov,equidistant,depth,visibility,contrast,gain,colourGain,faintSelectable)
-        const disc=model&&zoomAnchor&&selected&&isStellar(selected[0])?model.size(w,h,fov,modelFov):0
+        const enlarge=lens.begin(w,h,fov,config.view.minFov,model?.startFov??8,lensEnabled?model.maxDiameter??.42:0)
+        const near=enlarge?(s:Star,x:number,y:number)=>{
+            if(Math.abs(x-w/2)<w*.065&&Math.abs(y-h/2)<h*.065&&(!opaqueGround||directionFor(s).alt>=0))lens.add(s,x,y)
+        }:undefined
+        if(depth>6)faint?.(pen,projectStar,w,h,fov,equidistant,depth,visibility,contrast,gain,colourGain,faintSelectable,near,lens.gain)
         const showNames=actions.visible('starNames')
         for(const {star:s,style:baseStyle} of onScreen){
             const p=points.get(s[0])!
@@ -1022,15 +1000,16 @@ async function start() {
                 pen.globalAlpha=opacity*core
                 pen.fillStyle=style?'rgb('+rgb+')':colorful?'#ffe1a6':'#cabd9e'
                 pen.beginPath()
-                pen.arc(p.x,p.y,style?style.radius+.32*gain:Math.max(.65,2.7-s[3]*.33),0,2*Math.PI)
+                pen.arc(p.x,p.y,style?style.radius*(1+lens.gain)+.32*gain:Math.max(.65,2.7-s[3]*.33),0,2*Math.PI)
                 pen.fill()
                 pen.globalAlpha=opacity
             }
-            if(showNames&&(s[4]||s[5])&&s[3]<1.5&&!(s===selected&&disc>10)){
+            if(baseStyle&&near&&pen.globalAlpha>0)near(s,p.x,p.y)
+            if(showNames&&(s[4]||s[5])&&s[3]<1.5){
                 pen.fillStyle=colorful&&daylight>.25?'#e2efff':'#82969b'
                 pen.font='12px sans-serif'
                 const name=title(s)
-                const labelX=p.x+r+6
+                const labelX=p.x+Math.max(r,lens.radius(s[0])*1.15)+6
                 if(r||colorful&&daylight>.25){
                     pen.save()
                     pen.strokeStyle='rgba(8,28,55,.8)'
@@ -1055,11 +1034,7 @@ async function start() {
         else regions.drawNames(pen,frameAt,project,w,h,occupied,constellationNames,layers.opacity,centerNames?centers:undefined)
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directionFor(targets.get(id)!).alt>=0))hits.set(id,[box])
-        if(model&&selected&&disc>3&&(!opaqueGround||d.alt>=0)){
-            const p=project(d)
-            if(p.depth>0&&p.x> -disc&&p.x<w+disc&&p.y> -disc&&p.y<h+disc)
-                model.draw(pen,selected,colourGain,p.x,p.y,disc)
-        }
+        if(enlarge)lens.draw(pen,colourGain)
         if(layers.active())dirty=true
         if(environment&&groundOpacity>0){
             pen.globalAlpha=groundOpacity
@@ -1077,8 +1052,7 @@ async function start() {
             pen.globalAlpha=!drawGround||d.alt>=0?1:1-groundOpacity
             const p=project(d);pen.strokeStyle='#c59e61';pen.lineWidth=2
             if(p.depth>0&&p.x>20&&p.x<w-20&&p.y>20&&p.y<h-20){
-                pen.globalAlpha*=clamp((30-disc)/20,0,1)
-                pen.beginPath();pen.arc(p.x,p.y,Math.max(12,disc/2+5,radius(selected[0])+5),0,Math.PI*2);pen.stroke()
+                pen.beginPath();pen.arc(p.x,p.y,Math.max(12,lens.radius(selected[0])+5,radius(selected[0])+5),0,Math.PI*2);pen.stroke()
             }else{
                 const angle=Math.abs(p.dx)+Math.abs(p.dy)<1e-7?0:Math.atan2(p.dy,p.dx)
                 const r=Math.min(w*.43/Math.max(.001,Math.abs(Math.cos(angle))),h*.28/Math.max(.001,Math.abs(Math.sin(angle))))
@@ -1123,6 +1097,7 @@ async function start() {
         }),
         stopTracking:stopMotion,
         zoom:zoom=>{
+            zoomTarget=undefined
             if(motion&&'toFov' in motion)motion.toFov=undefined
             fov=zoom
             dirty=true
@@ -1138,7 +1113,7 @@ async function start() {
             dirty=true
         },
         view:(az,alt,zoom)=>{
-            zoomAnchor=undefined
+            zoomTarget=undefined
             track(false)
             details?.show('')
             view={az:wrap(az),alt}

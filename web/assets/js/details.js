@@ -1,4 +1,3 @@
-import { isStellar } from './star-model.js';
 // Distances are approximate. Use calendar months and avoid day-of-month rollover.
 export function lightJourney(ms, months, events) {
     const date = new Date(ms);
@@ -9,7 +8,7 @@ export function lightJourney(ms, months, events) {
     });
     return { departure: new Date(Math.floor(month / 12), month % 12, 1), nearby };
 }
-export async function objectDetails(options, zh, name, go, redraw, cards, showModel) {
+export async function objectDetails(options, zh, name, go, redraw, cards) {
     let entries = {};
     try {
         if (!options.catalog)
@@ -179,8 +178,6 @@ export async function objectDetails(options, zh, name, go, redraw, cards, showMo
     }
     const actions = add(sheet, 'footer');
     const center = add(actions, 'button', zh ? '居中观测' : 'Center');
-    const model = add(actions, 'button', zh ? '3D 模型' : '3D model', 'open-model');
-    model.onclick = () => showModel?.(current);
     const more = add(actions, 'button');
     let current = '', level = 1;
     function resize(next) {
@@ -234,8 +231,7 @@ export async function objectDetails(options, zh, name, go, redraw, cards, showMo
         lastMonth = -1;
         journey = undefined;
         earth.hidden = true;
-        model.hidden = !showModel || !isStellar(id);
-        sheet.classList.toggle('stellar', isStellar(id));
+        sheet.classList.toggle('stellar', /^(HIP|Gaia|FS) /.test(id));
         sheet.classList.toggle('basic-star', !Object.hasOwn(entries, id));
         const label = name(id);
         const longId = label === id && id.startsWith('Gaia ');

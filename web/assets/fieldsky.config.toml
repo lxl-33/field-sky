@@ -7,8 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
-starModel = "features.starModel 开启恒星卡的 3D 模型。选中可见恒星后用双指或滚轮放大，星点逐渐变成小球。fitFov 指定进入三维近景的视场角（默认 8 度，值越大进入越早）。反向捏合退回星图，关闭回到放大前的视场。平移松开星点，无目标时仍可到 view.minFov。拖动旋转，双指缩放，点倍率复位。颜色沿用 colorStars 和 B−V，缺测显示中性白。模型尺寸、表面和连续放大的纹理均为示意。"
-deepZoom = "view.minFov 控制双指、滚轮和 sky_zoom 的最小视场角。默认 0.25 度，相对 64 度起始视场放大 256 倍。星表仍到 9 等，日月圆面为示意图。"
+boundedZoom = "双指和滚轮直接缩放，默认视场 64 度，view.minFov 为 4 度（16 倍上限）。features.zoom 的 pinchGain 控制双指增益，默认 0.5，即间距翻倍时放大约 1.41 倍。wheelGain 默认 0.0008。features.starModel.startFov 为星点开始变大的视场角，默认小于 8 度才放大中央的星点。maxDiameter 为最大直径占屏幕短边比例，默认 0.42。颜色按 B−V 近似，圆面大小仅用于辨星。"
 gaiaSearch = "开启 features.search 和 features.zoomStars 后，searchById 默认允许按完整 Gaia DR3 编号查暗星。可粘贴数字，或输入 Gaia 2965695877329800960。手动搜索与 sky_search 共用按需加载的 FSZ3 星表。关闭 searchById 后仍可检索已有名称和已点选的星。文件不可用时保留原搜索。"
 starParameters = "features.objectDetails.parameters 指向离线光谱、有效温度与距离表。首次打开恒星卡时加载，空字符串停用。无可靠匹配则略去该项，人工百科保留专门核对的距离。"
 starCards = "features.objectDetails.basicStars 开启普通恒星资料卡，点选可见星点或搜索查看。showObservation 控制方位与未来 24 小时几何升落，使用设备时区，不计折射和地形。已有百科优先。关闭 basicStars 只保留原有百科。"
@@ -76,7 +75,7 @@ projection = "fixed"
 azimuth = 180
 altitude = 14
 fov = 64
-minFov = 0.25
+minFov = 4
 maxFov = 110
 
 [brightness]
@@ -207,11 +206,14 @@ file = "sky/faint.bin"
 
 [features.starModel]
 enabled = true
-fitFov = 8
-description = "恒星 3D 模型与模拟表面缩放"
+startFov = 8
+maxDiameter = 0.42
+description = "高倍率下在星图中央放大恒星色点"
 
 [features.zoom]
 enabled = true
+pinchGain = 0.5
+wheelGain = 0.0008
 description = "双指或滚轮缩放"
 
 [features.night]

@@ -1,4 +1,3 @@
-import {isStellar} from './star-model.js'
 import type {starCards} from './star-cards.js'
 import type {Direction} from './sky.js'
 type Story={title:string,body:string,credit:string,quote?:string}
@@ -20,7 +19,7 @@ export function lightJourney(ms:number,months:number,events:EarthEvent[]){
     return {departure:new Date(Math.floor(month/12),month%12,1),nearby}
 }
 
-export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void,cards?:ReturnType<typeof starCards>,showModel?:(id:string)=>void){
+export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:string)=>string,go:(id:string)=>void,redraw:()=>void,cards?:ReturnType<typeof starCards>){
     let entries:Record<string,Entry>={}
     try{
         if(!options.catalog)throw Error('No encyclopedia configured')
@@ -170,8 +169,6 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
     }
     const actions=add(sheet,'footer')
     const center=add(actions,'button',zh?'居中观测':'Center')
-    const model=add(actions,'button',zh?'3D 模型':'3D model','open-model')
-    model.onclick=()=>showModel?.(current)
     const more=add(actions,'button')
     let current='',level=1
     function resize(next:number){
@@ -211,8 +208,7 @@ export async function objectDetails(options:DetailsOptions,zh:boolean,name:(id:s
         lastMonth=-1
         journey=undefined
         earth.hidden=true
-        model.hidden=!showModel||!isStellar(id)
-        sheet.classList.toggle('stellar',isStellar(id))
+        sheet.classList.toggle('stellar',/^(HIP|Gaia|FS) /.test(id))
         sheet.classList.toggle('basic-star',!Object.hasOwn(entries,id))
         const label=name(id)
         const longId=label===id&&id.startsWith('Gaia ')

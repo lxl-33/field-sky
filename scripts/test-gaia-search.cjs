@@ -66,7 +66,7 @@ async function test(){
         const pos=await run('sky_position',{id})
         await page.screenshot({path:'build/gaia-search.png'})
         await page.locator('#object-details .dismiss').click()
-        await run('sky_view',{azimuth:pos.azimuth,altitude:pos.altitude,fov:.25})
+        await run('sky_view',{azimuth:pos.azimuth,altitude:pos.altitude,fov:4})
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
         await page.mouse.click(195,422)
         await page.locator('#object-details').waitFor()

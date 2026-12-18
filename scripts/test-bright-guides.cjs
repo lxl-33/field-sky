@@ -50,7 +50,7 @@ async function test(){
                 await sheet.waitFor()
                 assert.equal(await sheet.locator('h2').textContent(),name(id))
                 assert.equal((await run('sky_read',{id})).intro,entry[lang].intro)
-                assert.ok(await sheet.locator('.open-model').isVisible())
+                assert.equal(await sheet.locator('.open-model').count(),0)
                 const toggle=sheet.locator('.guide-toggle')
                 if(await toggle.getAttribute('aria-pressed')!=='true')await toggle.click()
                 await frames()

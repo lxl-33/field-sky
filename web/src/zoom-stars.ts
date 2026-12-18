@@ -75,7 +75,7 @@ export function faintLayer(buffer:ArrayBuffer){
         return best
     }
     const draw=(ctx:CanvasRenderingContext2D,project:Project,w:number,h:number,fov:number,fixed:boolean,
-            limit:number,visibility:number,contrast:number,gain:number,colourGain=0,selectable=false)=>{
+            limit:number,visibility:number,contrast:number,gain:number,colourGain=0,selectable=false,near?:((s:Star,x:number,y:number)=>void),enlargement=0)=>{
         used=0
         if(limit<=6||visibility<=0)return
         const side=Math.min(w,h),diagonal=(Math.hypot(w,h)+4)/side
@@ -99,6 +99,8 @@ export function faintLayer(buffer:ArrayBuffer){
                     ctx.fillStyle='rgb('+starColor(code===255?null:code*4/254-.5,mag,fov,colourGain)+')'
                 }
                 ctx.globalAlpha=visibility*alpha*starFade(mag,6,limit)*(1-.12*(mag-6))
+                if(near&&ctx.globalAlpha>0&&Math.abs(p.x-w/2)<side*.065&&Math.abs(p.y-h/2)<side*.065)
+                    near(record(tile,i/4),p.x,p.y)
                 if(selectable&&ctx.globalAlpha>0){
                     if(used===visible.length){
                         const larger=new Float32Array(used*2)
@@ -111,7 +113,7 @@ export function faintLayer(buffer:ArrayBuffer){
                     visible[used++]=i/4
                 }
                 ctx.beginPath()
-                ctx.arc(p.x,p.y,.8+.32*gain-.08*(mag-6),0,2*Math.PI)
+                ctx.arc(p.x,p.y,.8+.32*gain-.08*(mag-6)+1.35*enlargement,0,2*Math.PI)
                 ctx.fill()
             }
         }
