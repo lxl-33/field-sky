@@ -29,7 +29,16 @@ async function test(browser){
         await page.keyboard.press('Escape') // Dismiss the startup verse.
     }
     const run=(name,args={})=>page.evaluate(([name,args])=>window.fieldSkyTool(name,args),[name,args])
-    const star=page.locator('button#target-name')
+    const star=page.locator('#target-name')
+    async function staticLabel(name){
+        assert.equal(await page.locator('button#target-name').count(),0)
+        assert.ok(await star.isVisible())
+        assert.match(await star.textContent(),name)
+        assert.deepEqual(await star.evaluate(label=>[label.tagName,label.tabIndex,label.getAttribute('aria-pressed'),
+            getComputedStyle(label).pointerEvents,getComputedStyle(label,'::before').content]),['SPAN',-1,null,'none','none'])
+        await star.evaluate(label=>label.click())
+        assert.equal((await run('sky_state')).state.trackingTarget,false)
+    }
     async function check(on,following=false){
         const {state}=await run('sky_state')
         assert.equal(state.trackingTarget,on)
@@ -59,6 +68,18 @@ async function test(browser){
     // Use ordinary centering at two paused instants as independent reference views.
     const at=localTime=>run('sky_time',{localTime})
     const sirius=()=>run('sky_center',{id:'HIP 32349'})
+    await at('2026-12-22T00:00')
+    const view=(await sirius()).state
+    await staticLabel(/天狼星/)
+    await at('2026-12-22T03:00')
+    await centered(view)
+    await page.tap('#follow')
+    assert.equal((await run('sky_state')).state.following,true)
+    await page.tap('#follow')
+    // The explicit opt-in remains available for custom configurations.
+    config=config.replace('trackOnTap = false','trackOnTap = true')
+    await page.reload()
+    await ready()
     await at('2026-12-22T03:00')
     const later=(await sirius()).state
     await at('2026-12-22T00:00')
@@ -117,27 +138,24 @@ async function test(browser){
     await check(true)
     await centered(moon)
 
-    // Reopen the saved Android configuration without the new option, then opt out.
+    // Old Android installations saved trackOnTap=true before the static label.
     config=await page.evaluate(()=>{
         document.dispatchEvent(new Event('visibilitychange'))
         return window.saved
     })
-    config=config.replace(/^trackOnTap = true\n/m,'')
+    config=config.replace(/^targetLabel = .*$/m,'')
+    assert.match(config,/^trackOnTap = true$/m)
     await page.reload()
     await ready()
-    assert.match(await star.textContent(),/月球/)
-    await check(false)
-    await tap()
-    config=config.replace('[features.target]','[features.target]\ntrackOnTap = false')
+    await staticLabel(/月球/)
+    config=await page.evaluate(()=>window.saved)
+    assert.match(config,/^trackOnTap = false$/m)
+    config=config.replace(/^trackOnTap = false$/m,'')
     await page.reload()
     await ready()
-    assert.equal(await star.isVisible(),true)
-    assert.match(await star.textContent(),/月球/)
-    assert.ok(await star.isDisabled())
-    await star.evaluate(button=>button.click())
-    assert.equal((await run('sky_state')).state.trackingTarget,false)
+    await staticLabel(/月球/)
     assert.deepEqual(errors,[])
-    console.log('Target centering, time tracking, gestures, sensor handoff and saved selection passed')
+    console.log('Static target names, Android upgrade, optional tracking, centering and sensor follow passed')
 }
 ;(async()=>{
     const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})

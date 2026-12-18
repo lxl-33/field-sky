@@ -17,7 +17,8 @@ discScale = "view.discScale 控制日月显示大小（0.5–2，默认 1）。�
 starVerse = "运行 python3 scripts/verse-picker.py 在本机浏览器选稿。features.starVerse.library 指向完整句库，selection 指向入选 ID 数组，null 预览全部。应用后刷新星图或重新打包。句库读取失败仅保留自定义内容。点击星语读诗词全文或选段、点评和背景，点击别处收起。自定义条目可加 full、comment、context。"
 speed = "features.speed.enabled 启用观测时间倍速。首页倍速图标可见时，工具菜单中的 time 自动并入该面板。隐藏图标或停用倍速后，time 仍在工具菜单中。layout.icons.speed 设置主屏入口位置和可见性。点时钟选日期时间，两侧按钮前后移动一小时。展开自定义后选择方向和四位倍速，后退最多 1101 倍，前进最多 2003 倍。features.speed.defaultRate 设置启动倍速（−1101 至 2003，默认 300），负数后退，0 暂停，1 正常走时。"
 pan = "features.pan 的 startPx 控制单指或鼠标起拖距离（0–16 CSS 像素），jitterPx 过滤拖动时各轴的小幅往返（0–4 CSS 像素）。两项设为 0 可关闭防抖。maxYawGain 限制高仰角水平转速倍率（1–5，越小越稳）。"
-readout = "底部默认显示目标名称。点名称转向并持续跟踪目标，再点一次或拖动星图即可退出。缩放和调时会保留跟踪，切换目标、开启举机跟随或重启应用会退出。将 features.target.trackOnTap 设为 false 可只显示名称。如需方位和高度，在 layout.readout 中加入 coordinates。"
+readout = "底部默认只显示所选天体的名称。如需方位和高度，在 layout.readout 中加入 coordinates。"
+targetLabel = "星名默认是纯文字。将 features.target.trackOnTap 设为 true 可恢复点击星名居中并跟踪天体，再点一次或拖动星图退出。底栏的跟随控制手机朝向。"
 objectDetails = "点击星座名称、恒星或其名称打开百科，轻点或滑动卡片标题切换高度。catalog 为包内 JSON，以星座缩写或 HIP 编号关联中英文条目。加载失败时保留原有星图和搜索。"
 music = "工具菜单的 music 控制离线循环播放。每次启动默认关闭，退到后台暂停。features.music.file 为包内音频路径，volume 为 0–1。播放失败时关闭并提示。"
 musicTracks = "工具 → 背景音乐，点曲名切换并循环播放，再点同一首暂停。右侧开关可直接暂停或继续。开启 rememberPreferences 会把选中的路径记入 features.music.file。catalog 指向离线 JSON 曲单，可按现有条目填写 file、zh、en、styleZh、styleEn 和时长 duration，路径均相对于 web/assets。曲单缺失或无效时仍可播放 file。"
@@ -259,8 +260,8 @@ description = "方位与高度读数"
 
 [features.target]
 enabled = true
-trackOnTap = true
-description = "显示选中天体名称。trackOnTap 默认开启，点击名称可居中并跟踪天体。举机跟随与天体跟踪互斥。"
+trackOnTap = false
+description = "显示选中天体名称，默认不响应点击。"
 
 [features.colorStars]
 enabled = true

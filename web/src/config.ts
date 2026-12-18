@@ -39,7 +39,14 @@ export async function loadConfig():Promise<Config>{
         c.layout.readout=c.layout.readout.filter(id=>id!=='coordinates')
         ;(c.guide??={}).readout='Add coordinates to layout.readout to show azimuth and altitude.'
     }
-    if(c.features.target)c.features.target.trackOnTap??=true
+    // Saved Android settings contain the old tracking button default.
+    if(!c.guide?.targetLabel){
+        if(c.features.target)Object.assign(c.features.target,{trackOnTap:false,description:'显示选中天体名称，默认不响应点击。'})
+        const guide=c.guide??={}
+        guide.readout='底部默认只显示所选天体的名称。如需方位和高度，在 layout.readout 中加入 coordinates。'
+        guide.targetLabel='星名默认是纯文字。将 features.target.trackOnTap 设为 true 可恢复点击星名跟踪天体。'
+    }
+    if(c.features.target)c.features.target.trackOnTap??=false
     if(c.features.ground){
         c.features.ground.keepGroundOnPan??=true
         c.features.ground.initial??=true

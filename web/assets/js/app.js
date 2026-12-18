@@ -161,9 +161,7 @@ async function start() {
         toggle.setAttribute('aria-expanded', String(!limitPanel.hidden));
     };
     const title = locale.name;
-    const targetName = el('target-name');
-    targetName.disabled = !enabled('target') || !config.features.target.trackOnTap;
-    targetName.dataset.tracking = msg.tracking;
+    let targetName = el('target-name');
     let trackingTarget = false;
     function setTargetTracking(tracking) {
         trackingTarget = tracking;
@@ -171,7 +169,7 @@ async function start() {
             return;
         const name = title(selected);
         targetName.textContent = name;
-        if (targetName.disabled)
+        if (!(targetName instanceof HTMLButtonElement))
             return;
         targetName.title = (tracking ? msg.stopTracking : msg.trackTarget).replace('{name}', name);
         targetName.setAttribute('aria-label', targetName.title);
@@ -206,12 +204,20 @@ async function start() {
         motion = { from: { ...view }, start: performance.now(), target: star[0] };
         lastTime = 0;
     }
-    targetName.onclick = () => {
-        if (trackingTarget)
-            stopMotion();
-        else if (selected)
-            centerOn(selected, true);
-    };
+    if (enabled('target') && config.features.target.trackOnTap) {
+        const button = document.createElement('button');
+        button.id = targetName.id;
+        button.type = 'button';
+        button.dataset.tracking = msg.tracking;
+        button.onclick = () => {
+            if (trackingTarget)
+                stopMotion();
+            else if (selected)
+                centerOn(selected, true);
+        };
+        targetName.replaceWith(button);
+        targetName = button;
+    }
     updateVisibility();
     magnitude.oninput = () => {
         limit = Number(magnitude.value);
