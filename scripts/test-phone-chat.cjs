@@ -9,7 +9,7 @@ async function test(){
         const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
             .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
         for(const mode of ['legacy','english','disabled','release']){
-            const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740}})
+            const page=await browser.newPage({viewport:{width:mode==='english'?320:360,height:740},hasTouch:mode==='english'})
             page.setDefaultTimeout(10000)
             const errors=[]
             page.on('pageerror',error=>errors.push(error.message))
@@ -70,6 +70,25 @@ async function test(){
                 await page.waitForSelector('#chat-editor[open]')
                 assert.equal(await page.locator('#chat-title').innerText(),'Fomalhaut')
                 assert.match(await page.locator('#chat-intro').innerText(),/southern sky/)
+                const text=await page.locator('#chat-title').boundingBox()
+                const x=text.x+30,y=text.y+text.height/2
+                const beforeDrag=await state()
+                await page.mouse.move(x,y)
+                await page.mouse.down()
+                await page.mouse.move(x+56,y+30,{steps:4})
+                await page.mouse.up()
+                const afterDrag=await state()
+                assert.notEqual(afterDrag.azimuth,beforeDrag.azimuth)
+                assert.notEqual(afterDrag.altitude,beforeDrag.altitude)
+                assert.equal(await page.isVisible('#chat-editor'),true)
+                const session=await page.context().newCDPSession(page)
+                const pinch=(type,...points)=>session.send('Input.dispatchTouchEvent',{
+                    type,touchPoints:points.map((position,id)=>({x:position,y,id}))
+                })
+                await pinch('touchStart',x+20,x+60)
+                await pinch('touchMove',x+5,x+85)
+                await pinch('touchEnd')
+                await page.waitForFunction(fov=>window.fieldSkyTool('sky_state',{}).state.fov<fov,afterDrag.fov)
                 assert.equal(await page.evaluate(()=>window.calls.length),0)
             }else if(mode==='legacy'){
                 const ai=page.locator('#ai-chat.shortcut')

@@ -703,7 +703,7 @@ async function start() {
                 selectAt(x, y);
             }, 300) };
     };
-    function selectAt(x, y) {
+    function selectAt(x, y, open = true) {
         if (actions.restoreHome())
             return;
         // Choose the closest point, independently of catalogue draw order.
@@ -731,7 +731,7 @@ async function start() {
         if (target) {
             if (!targets.has(target[0]))
                 targets.set(target[0], target);
-            selectTarget(target, true);
+            selectTarget(target, open);
         }
     }
     function moveGesture(e) {
@@ -785,6 +785,15 @@ async function start() {
     sky.onpointerdown = startGesture;
     sky.onpointermove = moveGesture;
     sky.onlostpointercapture = endGesture;
+    const chatLog = el('chat-log');
+    chatLog.onpointerdown = e => {
+        e.preventDefault();
+        startGesture(e);
+    };
+    chatLog.onwheel = e => {
+        if (e.ctrlKey || chatLog.scrollHeight <= chatLog.clientHeight)
+            zoomAtPointer(e);
+    };
     // Modal backdrops receive events on the dialog itself, even over the sky.
     for (const id of ['speed-editor', 'chat-editor']) {
         const dialog = el(id);
@@ -802,7 +811,12 @@ async function start() {
         dialog.onpointermove = moveGesture;
         dialog.onlostpointercapture = endGesture;
         dialog.onpointerup = e => {
-            dismiss = pointers.has(e.pointerId) && !!tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) <= 8;
+            if (!pointers.has(e.pointerId) || !tap || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)
+                return;
+            if (e.target === chatLog)
+                selectAt(e.clientX, e.clientY, false);
+            else
+                dismiss = true;
         };
         dialog.onclick = e => {
             if (dismiss && e.target === dialog)
@@ -810,14 +824,15 @@ async function start() {
             dismiss = false;
         };
     }
-    sky.onwheel = e => {
+    sky.onwheel = zoomAtPointer;
+    function zoomAtPointer(e) {
         if (!enabled('zoom'))
             return;
         e.preventDefault();
         if (lensEnabled)
             lens.pointAt(e.clientX, e.clientY);
         zoomSky(Math.exp(clamp(e.deltaY * wheelGain, -.16, .16)));
-    };
+    }
     if (enabled('follow') && state.following === true)
         track(true);
     if (enabled('time'))

@@ -622,7 +622,7 @@ async function start() {
             selectAt(x,y)
         },300)}
     }
-    function selectAt(x:number,y:number){
+    function selectAt(x:number,y:number,open=true){
         if(actions.restoreHome())return
         // Choose the closest point, independently of catalogue draw order.
         let nearest:Star|undefined,label:Star|undefined,best=15
@@ -643,7 +643,7 @@ async function start() {
         const target=magnified??(dim||best<=5?nearest:label??nearest)
         if(target){
             if(!targets.has(target[0]))targets.set(target[0],target)
-            selectTarget(target,true)
+            selectTarget(target,open)
         }
     }
     function moveGesture(e:PointerEvent){
@@ -690,6 +690,14 @@ async function start() {
     sky.onpointerdown=startGesture
     sky.onpointermove=moveGesture
     sky.onlostpointercapture=endGesture
+    const chatLog=el('chat-log')
+    chatLog.onpointerdown=e=>{
+        e.preventDefault()
+        startGesture(e)
+    }
+    chatLog.onwheel=e=>{
+        if(e.ctrlKey||chatLog.scrollHeight<=chatLog.clientHeight)zoomAtPointer(e)
+    }
     // Modal backdrops receive events on the dialog itself, even over the sky.
     for(const id of ['speed-editor','chat-editor']){
         const dialog=el<HTMLDialogElement>(id)
@@ -705,14 +713,17 @@ async function start() {
         dialog.onpointermove=moveGesture
         dialog.onlostpointercapture=endGesture
         dialog.onpointerup=e=>{
-            dismiss=pointers.has(e.pointerId)&&!!tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=8
+            if(!pointers.has(e.pointerId)||!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)return
+            if(e.target===chatLog)selectAt(e.clientX,e.clientY,false)
+            else dismiss=true
         }
         dialog.onclick=e=>{
             if(dismiss&&e.target===dialog)dialog.close()
             dismiss=false
         }
     }
-    sky.onwheel=e=>{
+    sky.onwheel=zoomAtPointer
+    function zoomAtPointer(e:WheelEvent){
         if(!enabled('zoom'))return
         e.preventDefault()
         if(lensEnabled)lens.pointAt(e.clientX,e.clientY)
