@@ -253,31 +253,61 @@
     "initialPlan": [
       [
         32349,
-        "69,29",
-        "brilliant gold collar"
+        "69,32",
+        "plain gold collar"
+      ],
+      [
+        33160,
+        "68,11",
+        "crown"
+      ],
+      [
+        34045,
+        "53,21",
+        "ear"
+      ],
+      [
+        31592,
+        "69,45",
+        "chest"
       ],
       [
         30324,
-        "89,44",
-        "raised paw"
-      ],
-      [
-        35904,
-        "11,67",
-        "tail"
-      ],
-      [
-        33579,
-        "35,75",
-        "hind leg"
+        "91,46",
+        "raised forepaw"
       ],
       [
         30122,
-        "67,91",
-        "front paw"
+        "67,89",
+        "lowered forepaw"
+      ],
+      [
+        33977,
+        "40,52",
+        "flank"
+      ],
+      [
+        34444,
+        "31,59",
+        "hip"
+      ],
+      [
+        35904,
+        "8,65",
+        "tail tip"
+      ],
+      [
+        33579,
+        "34,73",
+        "bent hind leg"
+      ],
+      [
+        32759,
+        "35,87",
+        "hind paw"
       ]
     ],
-    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Canis Major large powerful spotted classical hunting hound, bounding diagonally up toward the right with its nose upper right, hind legs left. Fine silky coat, flying ears, gold collar with a tiny unlettered jewel. Placement targets: brilliant gold collar at (69,29); raised paw at (89,44); tail at (11,67); hind leg at (35,75); front paw at (67,91)."
+    "prompt": "Create ONE square transparent PNG illustration for the Canis Major figure in a classical celestial atlas. One full-body young English yellow Labrador retriever in profile, making an exuberant yet graceful diagonal leap UP TOWARDS THE UPPER RIGHT. A single isolated cutout with clean, genuine alpha transparency around the whole silhouette and every gap between the legs. Leave a comfortable transparent border on all four sides. The dog is the entire picture.\n\nPaint a healthy, beautifully proportioned, appealing young Labrador with a broad, kindly face, a short smooth uniform pale honey-gold coat, soft rich brown eyes with one subtle catchlight, a dark brown nose, small naturally folded floppy ears sweeping back gently in motion, sturdy athletic chest and compact paws. Its head is held high and the snout tilts up, gaze to the upper right, mouth gently closed with a happy relaxed upward corner. The only accessory is a narrow, simple, smooth plain golden collar without a tag or hardware. The dog should evoke warmth, trust and gentle delight.\n\nThe silhouette and placement are important. Side view with shoulders high and rump low. All FOUR complete legs visible separately, each ending in its own distinct anatomical paw, with obvious air between them. One front leg lifts out to the right with gently bent wrist, the other front leg stretches DOWN toward the lower right. One back leg flexes beneath the hip and the other kicks back diagonally DOWN LEFT. ONE natural smooth Labrador otter tail, thick at the base, gently tapering and extending leftwards, clearly separate from both hind legs. Across the square canvas the approximate placement is as follows, measured in percentages from the top-left and used solely for composition. Crown of head (68,11), raised nose (84,9), back edge of the small ear (53,21), center of collar (69,32), chest (69,45), lifted front paw (91,46), lowered front paw (67,89), waist (40,52), hip (31,59), tail tip (8,65), near hind leg (34,73) with paw (35,87), far hind paw around (13,90). Use natural realistic canine proportions, keep all toes and the tail tip in frame.\n\nStyle: an exquisite original vintage hand-tinted copperplate natural-history illustration. Subtle hand-drawn contours, translucent warm watercolor modeling in broad quiet planes of pale golden light and warm ochre shadow, spare delicate brushstrokes following the very short silky fur. Readable at small size against a dark navy sky, warm and luminous with a crisp cutout edge. A smooth clear unpatterned coat is essential. No spots or speckles anywhere, no mottling, stripes, decorative patterns, clustered dots, pores, grain, stipple, holes, curls, shaggy hair, long or wavy ears, bared teeth, tongue, gemstone, rivet, wings or extra limbs. No stars, decorative lines, diagram, numbers, lettering, watermark, outline glow, pedestal, ground, drop shadow, frame, paper, celestial objects or background whatsoever."
   },
   {
     "id": "CMi",

@@ -19,9 +19,14 @@ const landmarks={
     Cnc:[[40526,'left pincer'],[44066,'right pincer'],[40843,'left rear leg'],
         [43103,'right rear leg'],[42911,'front carapace'],[42806,'rear carapace']]
 }
+const classicalLandmarks={
+    ...landmarks,
+    CMa:[[32349,'gold collar'],[33160,'crown'],[34045,'ear tip'],[35904,'tail tip'],
+        [30324,'raised forepaw'],[30122,'lowered forepaw'],[32759,'hind paw']]
+}
 for(const theme of ['classical','moonlight']){
     const {plates}=read('themes/'+theme+'/theme')
-    for(const [id,expected] of Object.entries(landmarks)){
+    for(const [id,expected] of Object.entries(theme==='classical'?classicalLandmarks:landmarks)){
         const {anchors,triangles,frame:axes}=plates.find(p=>p.id===id)
         const [start,count]=catalog.groups[id]
         const hips=new Set(catalog.lines.slice(start,start+count).flat())
@@ -35,6 +40,11 @@ for(const theme of ['classical','moonlight']){
             // The cub is walking in the source image. Polaris marks the planted paw.
             const [paw,wrist,elbow,shoulder]=expected.slice(0,4).map(([hip])=>anchors.find(a=>a[0]===hip))
             assert.ok(paw[2]>wrist[2]&&wrist[2]>elbow[2]&&elbow[2]>shoulder[2],key+' foreleg')
+        }
+        if(id==='CMa'){
+            const [collar,head,ear,tail,raised,lowered,hind]=expected.map(([hip])=>anchors.find(a=>a[0]===hip))
+            assert.ok(head[2]<ear[2]&&ear[2]<collar[2]&&collar[2]<raised[2]&&raised[2]<lowered[2],key+' leap')
+            assert.ok(tail[1]<hind[1]&&hind[1]<lowered[1]&&lowered[1]<raised[1],key+' paws')
         }
         if(id==='Cnc'){
             // In the upright illustration each fork straddles the shell.
