@@ -1,5 +1,5 @@
 // Run from the repository root with playwright-core and Chrome available.
-// Bake the three horizons once so opening the picker never allocates a WebGL context.
+// Bake the two horizons once so opening the picker never allocates a WebGL context.
 const {chromium}=require('playwright-core')
 const {writeFileSync}=require('node:fs')
 
@@ -20,17 +20,14 @@ async function render(){
             const {landscape}=await import('/js/landscape.js')
             const {galaxyLayer}=await import('/js/galaxy.js')
             const {starColor,starStyle}=await import('/js/star-style.js')
-            const {solarDirections}=await import('/js/solar.js')
-            const {drawDisc,moonLight,discRadius}=await import('/js/discs.js')
             const {stars}=await (await fetch('/catalog.json')).json()
             const galaxy=galaxyLayer()
             const canvas=document.createElement('canvas')
-            const w=canvas.width=900,h=canvas.height=252
+            const w=canvas.width=900,h=canvas.height=312
             const ctx=canvas.getContext('2d')
             const scenes={
-                yangtze:{az:119,alt:1,fov:24,lat:30,time:Date.UTC(2026,1,15,11),light:.95,sky:['#223961','#696e96','#f2b090']},
-                cabin:{az:177,alt:1,fov:18,lat:23,time:Date.UTC(2026,3,15,16),light:.56,sky:['#08142c','#173963','#55829a']},
-                prairie:{az:72,alt:2.6,fov:24,lat:43,time:Date.UTC(2026,1,3,12),light:.88,sky:['#213365','#617aac','#c5b3c9']}
+                yangtze:{az:178,alt:2,fov:36,lat:30,time:Date.UTC(2026,1,15,11),light:.95,sky:['#223961','#696e96','#f2b090']},
+                cabin:{az:177,alt:1,fov:32,lat:23,time:Date.UTC(2026,3,15,16),light:.3,sky:['#091331','#314e7c','#b7a5ac']},
             }
             const output={}
             for(const [name,view] of Object.entries(scenes)){
@@ -46,7 +43,7 @@ async function render(){
                 ctx.fillStyle=dusk
                 ctx.fillRect(0,0,w,h)
                 if(name==='yangtze'){
-                    const glow=ctx.createRadialGradient(715,147,0,715,147,252)
+                    const glow=ctx.createRadialGradient(685,179,0,685,179,310)
                     glow.addColorStop(0,'#ffb967ac')
                     glow.addColorStop(1,'#ff874600')
                     ctx.fillStyle=glow
@@ -64,12 +61,6 @@ async function render(){
                     ctx.fill()
                 }
                 ctx.globalAlpha=1
-                if(name==='prairie'){
-                    const positions=solarDirections(site,time)
-                    const moon=positions.get('Moon')
-                    const {x,y}=project(moon)
-                    drawDisc(ctx,x,y,discRadius('Moon',fov,.74),moonLight(moon,positions.get('Sun'),project))
-                }
                 const terrain=await loadTerrain(name)
                 terrain(ctx,view,fov,w,h,true,light)
                 output[name]=canvas.toDataURL('image/webp',.9).split(',')[1]

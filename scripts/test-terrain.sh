@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Check the WebGL 1 repeat texture and its north-facing wrap with ImageMagick.
+# Check both WebGL 1 repeat textures and their north-facing wraps with ImageMagick.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-image=web/assets/terrain/yangtze.webp
-test "$(identify -format '%wx%h' "$image")" = 4096x1024
-convert "$image" -depth 8 rgba:- | node --input-type=module -e '
+for image in web/assets/terrain/{yangtze,cabin}.webp; do
+    echo "Checking $image"
+    test "$(identify -format '%wx%h' "$image")" = 4096x1024
+    convert "$image" -depth 8 rgba:- | node --input-type=module -e '
 import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 const pixels=readFileSync(0)
@@ -16,7 +17,11 @@ for(let x=0;x<4096;x++){
 }
 let delta=0
 for(let y=0;y<1024;y++){
-    for(let c=0;c<4;c++)delta+=Math.abs(pixels[at(0,y)+c]-pixels[at(4095,y)+c])
+    const a=at(0,y),b=at(4095,y)
+    // Ignore RGB values under transparent sky, but catch a step in the skyline itself.
+    delta+=Math.abs(pixels[a+3]-pixels[b+3])
+    for(let c=0;c<3;c++)delta+=Math.abs(pixels[a+c]*pixels[a+3]-pixels[b+c]*pixels[b+3])/255
 }
 assert.ok(delta/(1024*4)<5,"visible discontinuity at north")
 '
+done

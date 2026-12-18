@@ -284,7 +284,7 @@ terrain = "yangtze"
 blackBelowHorizon = true
 fadeDegrees = 40
 maxTransparency = 0.8
-description = "terrain 可选 yangtze（长江暮色，江面朝正南，贴图 terrain/yangtze.webp）、cabin（草原木屋，朝南偏西）或 prairie（纯草原）。旧版地景自动切换为 cabin。fadeDegrees 为完成渐变所需的俯角（1–90 度），设为 0 停用渐变并保留地景。仅在 blackBelowHorizon 关闭时使用 maxTransparency 限制地景透明度（0–0.8，0.8 保留 20% 地景）。"
+description = "terrain 可选 yangtze（长江暮色，向南看江峡与货船）或 cabin（草原木屋，向南偏西看木屋，转身可见马群）。两幅全景贴图在 terrain 目录下。已移除的旧地景自动切换为 cabin。fadeDegrees 为完成渐变所需的俯角（1–90 度），设为 0 停用渐变并保留地景。仅在 blackBelowHorizon 关闭时使用 maxTransparency 限制地景透明度（0–0.8，0.8 保留 20% 地景）。"
 
 [features.directions]
 enabled = true
