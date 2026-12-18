@@ -16,8 +16,8 @@ const landmarks={
         [41704,'rump'],[50372,'forepaw'],[44471,'hind paw']],
     UMi:[[11767,'forepaw'],[85822,'wrist'],[82080,'elbow'],[77055,'shoulder'],
         [79822,'flank'],[72607,'back'],[75097,'upper rump']],
-    Cnc:[[40526,'left pincer'],[44066,'right pincer'],[40843,'left rear leg'],
-        [43103,'right rear leg'],[42911,'front carapace'],[42806,'rear carapace']]
+    Cnc:[[44066,'left pincer'],[43103,'right pincer'],[40526,'left rear leg'],
+        [40843,'right rear leg'],[42911,'left carapace'],[42806,'right carapace']]
 }
 const classicalLandmarks={
     ...landmarks,
@@ -55,19 +55,21 @@ for(const theme of ['classical','moonlight']){
             assert.ok(head[2]<ear[2]&&ear[2]<collar[2]&&collar[2]<raised[2]&&raised[2]<lowered[2],key+' leap')
             assert.ok(tail[1]<hind[1]&&hind[1]<lowered[1]&&lowered[1]<raised[1],key+' paws')
         }
-        if(id==='Cnc'){
-            // In the upright illustration each fork straddles the shell.
-            const byRole=new Map(anchors.map(([,x,y,role])=>[role,{x,y}]))
-            const front=byRole.get('front carapace'),rear=byRole.get('rear carapace')
-            assert.ok(front.y<rear.y,key+' shell orientation')
-            for(const [limb,joint,sign] of [['pincer',front,-1],['rear leg',rear,1]]){
-                const left=byRole.get('left '+limb),right=byRole.get('right '+limb)
-                assert.ok(left.x<joint.x&&joint.x<right.x,key+' '+limb+' pair')
-                assert.ok([left,right].every(p=>sign*(p.y-joint.y)>0),key+' '+limb+' fork')
-            }
-        }
         assert.equal(axes.length,3,key)
         const {ray}=registration(axes.map(([hip,x,y])=>[hip,x,y,...stars.get(hip)]))
+        if(id==='Cnc'){
+            // In the upright texture each fork joins one claw and the leg on the same side.
+            const byRole=new Map(anchors.map(([,x,y,role])=>[role,{x,y}]))
+            for(const [side,sign] of [['left',-1],['right',1]]){
+                const [claw,shell,leg]=['pincer','carapace','rear leg'].map(part=>byRole.get(side+' '+part))
+                assert.ok(claw.y<shell.y&&shell.y<leg.y,key+' '+side+' fork')
+                assert.ok(sign*(shell.x-.5)>0&&[claw,leg].every(p=>sign*(p.x-shell.x)>0),key+' '+side+' limbs')
+            }
+            // The claws face east (left with north up), independent of camera roll.
+            const [x,y]=ray([.5,.5]),top=ray([.5,0])
+            const [dx,dy,dz]=ray([.5,1]).map((v,i)=>top[i]-v)
+            assert.ok(x*dy-y*dx>.97*Math.hypot(x,y)*Math.hypot(dx,dy,dz),key+' claw direction')
+        }
         function direction(u,v){
             const [x,y,z]=ray([u,v])
             return frame(Math.atan2(y,x)/rad,Math.atan2(z,Math.hypot(x,y))/rad)

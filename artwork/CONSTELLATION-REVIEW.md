@@ -11,7 +11,7 @@
 | 天龙座 | 龙眼 85670、角根 87833、下颌 85829、颈背 87585。长颈经 94376、97433、94648、89937 回转，肩背经 83895、80331、78527、75458，长尾经 68756、61281 收至 56211。 |
 | 大熊座 | 北斗斗柄沿头颈伸展。摇光 67301 在鼻尖，开阳 65378 在眼部，玉衡 62956 在颈部，天权 59774 在肩部。天枢 54061 在背上，天璇 53910 和天玑 58001 在胸腹。前腿经 57399、54539 到 50372 和 50801，后腿经 48402、46853 到 44471 和 44127。48319、46733 和 41704 落在腰背和圆臀。 |
 | 小熊座 | 小熊四足行走，北极星 11767 落在向前迈出的爪尖，星线经腕部 85822、肘部 82080 到达肩部 77055。79822 在体侧，72607 在背部，75097 在臀背。 |
-| [巨蟹座](previews/cancer.jpg) | 按对照图的方向，HIP 43103、40843 落在上方左、右后腿，44066、40526 落在下方左、右螯。两颗分叉星 42806、42911 分别在甲壳后部和前部。 |
+| [巨蟹座](previews/cancer.jpg) | 固定星位，以双螯朝上的原图为起点向左转 90°。图左上、左下的 HIP 43103、44066 对应双螯，右上、右下的 40843、40526 对应两侧后腿。42806、42911 分别在甲壳上、下两侧。 |
 
 [《天空与望远镜》的天龙座星图与古图](https://skyandtelescope.org/astronomy-news/meet-the-draco-constellation-the-dragon-between-the-dippers/)给出了两种龙眼画法。这里采用侧脸，把一颗亮星放在眼睛，另一颗放在角根。膜翼和四爪是这次重绘的造型选择。
 
@@ -62,7 +62,7 @@
 | [鲸鱼座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/cetus.png) Cet | 头尾同向。颈侧 HIP 10324 在轮廓外，本地也缺 HIP 10826 两段连线。 | 鲸头和海怪头都在左，尾都在右。参考多连 HIP 10826。 | 头尾同向，头部星环在头顶，尾卷高于对应星链。 |
 | [蝘蜓座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/chamaeleon.png) Cha | 头和卷尾分别贴近星链两端。 | 眼在右，蜷尾在左。 | 头、脊和卷尾同向，四肢简化。 |
 | [圆规座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/circinus.png) Cir | 铰链和两脚尖与参考同向。 | **反向**　HIP 71908 是本图闭合的针尖，参考为圆规铰链端。 | 双脚和铰链同向，尖端附近有轻微偏离。 |
-| [巨蟹座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/cancer.png) Cnc | 参考图的 HIP 44066 在螯下方。新版用青玉色甲壳和橙红双螯，44066 和 40526 分别在两只螯的外弧上。 | 以 42911 连接双螯，以 42806 连接最后一对步足。 | 与彩色版同向，四个端点各占一只螯或一条后腿。 |
+| [巨蟹座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/cancer.png) Cnc | 参考图的 HIP 44066 在螯下方。本图将 43103、44066 对到橙红双螯。 | 两条分叉各连接同侧的一只螯和一条后腿。 | 与彩色版同向，四颗端星分别落在双螯和两侧后腿。 |
 | [天鸽座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/columba.png) Col | 喙与尾羽同向，胸部标记 HIP 27628 靠近翼根。 | 鸟首仍向右，参考一翼向下，本图下方星链落尾羽。 | 头尾和举翼同向，鸟喙高于参考，省略了橄榄枝。 |
 | [后发座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/coma-berenices.png) Com | 发卷延展方向相近，蝴蝶结固定在不同端点。 | 发束都呈折角，束带和发梢摆放不同。 | 发结和发梢同向，发卷内弯比参考明显。 |
 | [南冕座](https://raw.githubusercontent.com/Stellarium/stellarium/c13f4e136ecb612c7ba4ecf06a7f57fa1c6d50bf/skycultures/modern/illustrations/corona-australis.png) CrA | 冠环随星弧延伸，叶枝开口位置不同。 | 月桂冠开口及两端星链一致。 | 叶冠开口和星弧同向。 |
