@@ -217,7 +217,7 @@ async function start() {
         };
     }
     const picker = speedPicker(clock, msg);
-    bindEditor('speed', el('speed-editor'), 'speed-ones', picker.prepare);
+    bindEditor('speed', el('speed-editor'), 'speed-custom', picker.prepare);
     bindEditor('search', searchEditor, 'query');
     if (enabled('aiChat') && enabled('skyTools') && bridge?.supportsChat?.()) {
         bindEditor('ai-chat', el('chat-editor'), 'chat-input');

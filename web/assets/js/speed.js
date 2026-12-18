@@ -4,6 +4,20 @@ export function speedPicker(clock, msg) {
     const trigger = document.getElementById('speed');
     const output = document.getElementById('speed-value');
     const wheels = document.getElementById('speed-wheels');
+    const custom = document.getElementById('speed-custom');
+    const precision = document.getElementById('speed-precision');
+    const presets = Array.from(dialog.querySelectorAll('[data-speed]'));
+    function expand(open) {
+        precision.hidden = !open;
+        custom.setAttribute('aria-expanded', String(open));
+    }
+    custom.onclick = () => {
+        expand(precision.hidden);
+        load(clock.rate());
+        preview();
+        if (!precision.hidden)
+            document.getElementById('speed-ones').focus();
+    };
     const digits = [0, 0, 0, 0];
     const thousands = Math.floor(maxRate / 1000);
     const limit = (i) => i === 0 ? thousands : digits[0] === thousands ? (i === 3 ? maxRate % 10 : 0) : 9;
@@ -20,6 +34,8 @@ export function speedPicker(clock, msg) {
                 row.style.transform = 'translateY(' + (active === i ? offset : 0) + 'px)';
             });
         });
+        for (const preset of presets)
+            preset.setAttribute('aria-pressed', String(Number(preset.dataset.speed) === value()));
         output.textContent = value() === 0 ? msg.speedPause : value() + '×';
     }
     const columns = msg.speedPlaces.split(',').map((place, i) => {
@@ -94,6 +110,7 @@ export function speedPicker(clock, msg) {
         digits.forEach((_, i) => digits[i] = Number(current[i]));
     }
     function prepare() {
+        expand(false);
         clock.refresh(true);
         columns.forEach(column => column.reset());
         load(clock.rate());
@@ -104,6 +121,8 @@ export function speedPicker(clock, msg) {
         if (trigger.dataset.rate === text)
             return;
         trigger.dataset.rate = text;
+        for (const preset of presets)
+            preset.setAttribute('aria-pressed', String(Number(preset.dataset.speed) === clock.rate()));
         trigger.toggleAttribute("data-long", text.length > 4);
         const combined = dialog.contains(document.getElementById('time-panel'));
         const title = combined ? msg.time : msg.speed;
@@ -117,8 +136,8 @@ export function speedPicker(clock, msg) {
         dialog.close();
     }
     document.getElementById('speed-live').onclick = () => { clock.live(); dialog.close(); };
-    document.getElementById('speed-pause').onclick = () => apply(0);
-    document.getElementById('speed-normal').onclick = () => apply(1);
+    for (const preset of presets)
+        preset.onclick = () => apply(Number(preset.dataset.speed));
     document.getElementById('speed-apply').onclick = () => apply(value());
     return { prepare, update };
 }

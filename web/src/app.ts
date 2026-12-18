@@ -205,7 +205,7 @@ async function start() {
         }
     }
     const picker=speedPicker(clock,msg)
-    bindEditor('speed',el<HTMLDialogElement>('speed-editor'),'speed-ones',picker.prepare)
+    bindEditor('speed',el<HTMLDialogElement>('speed-editor'),'speed-custom',picker.prepare)
     bindEditor('search',searchEditor,'query')
     if(enabled('aiChat')&&enabled('skyTools')&&bridge?.supportsChat?.()){
         bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'),'chat-input')

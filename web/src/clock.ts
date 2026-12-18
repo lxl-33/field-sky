@@ -15,7 +15,16 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     for(const node of Array.from(document.querySelectorAll<HTMLElement>('.time-scale [data-hours]'))){
         node.textContent=node.textContent!.replace('{hours}',String(options.hoursEachSide))
     }
-    const output = document.getElementById('clock-value')!
+    const day=document.getElementById('clock-date')!
+    const digits=document.getElementById('clock-digits')!
+    const dayFormat=new Intl.DateTimeFormat(locale,{year:'numeric',month:'short',day:'numeric'})
+    const timeFormat=new Intl.DateTimeFormat(locale,{hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+    for(const [id,delta] of [['hour-back',-1],['hour-next',1]] as const){
+        document.getElementById(id)!.onclick=()=>{set(now()+delta*3600000);refresh()}
+    }
+    date.onclick=()=>{
+        try{date.showPicker?.()}catch{/* Native picker may already be open. */}
+    }
     const format = new Intl.DateTimeFormat(locale,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'})
     let epoch:number|null = null
     let offsetMinutes = 0
@@ -43,7 +52,9 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     function refresh(opening=false) {
         if(panel.hidden||(!opening&&panel.closest("dialog:not([open])")))return
         const d = new Date(now())
-        output.textContent = format.format(d)
+        const dayText=dayFormat.format(d),timeText=timeFormat.format(d)
+        if(day.textContent!==dayText)day.textContent=dayText
+        if(digits.textContent!==timeText)digits.textContent=timeText
         strip.value = String(Math.round((d.getTime()-Date.now())/minute))
         strip.setAttribute('aria-valuetext',format.format(new Date(Date.now()+Number(strip.value)*minute)))
         if(document.activeElement !== date)
