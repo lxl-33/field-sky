@@ -10,6 +10,12 @@ export async function loadConfig() {
         localStorage.setItem('fieldsky.config.source', defaults);
     }
     const c = parse(stored ?? defaults);
+    // Older Android installations keep the bundled 8° stop in the saved TOML.
+    if (!c.guide?.deepZoom) {
+        if (c.view.minFov === 8)
+            c.view.minFov = .25;
+        (c.guide ?? (c.guide = {})).deepZoom = 'view.minFov 控制双指、滚轮和 sky_zoom 的最小视场角。默认 0.25 度，相对 64 度起始视场放大 256 倍。星表仍到 9 等，日月圆面为示意图。';
+    }
     if (!c.guide?.zoomStars && !c.features.zoomStars) {
         c.features.zoomStars = { enabled: true, startFov: 64, file: 'sky/faint.bin' };
         (c.guide ?? (c.guide = {})).zoomStars = '开启 features.zoomStars 后，星等滑杆设置广角基准。视场小于 startFov（默认 64 度）时，每放大一倍多显示约 2.1 等，最深至 9 等。file 为离线分区星表，仅在需要 6 等以外的星点时加载。加载失败仍可显示原有亮星。';

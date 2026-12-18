@@ -3,7 +3,7 @@ import {clamp,Direction,rad,screenProject} from './sky.js'
 export function discRadius(id:string,fov:number,scale=1){
     if(id!=='Sun'&&id!=='Moon')return 0
     const size=Number.isFinite(scale)?clamp(scale,.5,2):1
-    return (id==='Sun'?21:19)*clamp(Math.sqrt(64/fov),.85,2.8)*size
+    return (id==='Sun'?21:19)*clamp(Math.sqrt(64/fov),.85,16)*size
 }
 
 // Project a short step toward the Sun so the bright limb follows the local

@@ -6,6 +6,7 @@ assert.equal(discRadius('Venus',64),0)
 for(const id of ['Sun','Moon']){
     const r=discRadius(id,64)
     assert.ok(r>=18 && discRadius(id,8)>r)
+    assert.ok(discRadius(id,.25)>discRadius(id,1)&&discRadius(id,1)>discRadius(id,8))
     assert.equal(discRadius(id,64,3),2*r)
     assert.equal(discRadius(id,64,NaN),r)
 }
