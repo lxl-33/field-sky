@@ -1,4 +1,4 @@
-import {search, type Star} from './sky.js'
+import {searchTargets, type Star} from './sky.js'
 import {minRate,maxRate} from './clock.js'
 import {observe,type ObservationScene} from './sky-observations.js'
 
@@ -33,7 +33,7 @@ export const skyTools=[
     tool('sky_guide','按 sky_guides 返回的条目 id 展开百科并点亮星群。只在用户要求展示或标记时调用。',{id:{type:'string'}}),
     tool('sky_panel','打开应用面板。只有用户要求打开时使用。',{panel:choice('time','location','weather','starVerse','search','constellations','graphics','tools')}),
 
-    tool('sky_search','搜索全部 88 个星座、恒星和日月行星。传中文名、英文名、星座缩写或 HIP 编号，例如「小犬座」「Canis Minor」「CMi」。无需百科条目。',{query:{type:'string'}}),
+    tool('sky_search','搜索全部 88 个星座、恒星和日月行星。传中文名、英文名、星座缩写、HIP 或完整 Gaia DR3 编号（用字符串），例如「小犬座」「Canis Minor」「CMi」。无需百科条目。',{query:{type:'string'}}),
     tool('sky_position','按搜索得到的 id 查星图时刻的方位角（北0东90）、高度角、星座和是否在视野中。地平线上不代表肉眼可见。不会移动星图。',{id:{type:'string'}}),
     tool('sky_visible','列出地平线上的最亮恒星，按视星等排序，日月行星单列。view 限当前画面及星等筛选，sky 查全天。未考虑天气或天光遮蔽。',{scope:choice('view','sky'),limit:{type:'integer',minimum:1,maximum:20}}),
     tool('sky_separation','测量星图时刻两个目标的球面角距（度），用搜索结果 id。星座取名称锚点。',{id:{type:'string'},otherId:{type:'string'}}),
@@ -52,6 +52,7 @@ export const skyTools=[
 type Controls={
     enabled:(id:string)=>boolean
     targets:Map<string,Star>
+    findGaia?:(key:bigint)=>Promise<Star|undefined>
     scene:()=>ObservationScene
     state:()=>{minFov:number,maxFov:number,selected:string|null,trackingTarget:boolean}
     center:(s:Star,track?:boolean)=>void
@@ -82,8 +83,11 @@ export function skyController(c:Controls){
             sky_track:'target',sky_shift:'time',sky_guides:'search'} as Record<string,string>)[name]
         if(feature&&!c.enabled(feature))return {error:'feature_disabled',feature}
         switch(name){
-            case 'sky_search':
-                return {matches:search(c.targets.values(),args.query as string).map(([id,,,,zh,en])=>({id,zh,en}))}
+            case 'sky_search':{
+                const list=searchTargets(c.targets,args.query as string,c.findGaia)
+                const result=(stars:Star[])=>({matches:stars.map(([id,,,,zh,en])=>({id,zh,en}))})
+                return Array.isArray(list)?result(list):list.then(result)
+            }
             case 'sky_position':case 'sky_visible':case 'sky_separation':case 'sky_plan':
                 return observe(name,args,c.targets,c.scene())
             case 'sky_center': {

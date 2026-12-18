@@ -4,9 +4,26 @@ export const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 export function validSite(s) {
     return !!s && Number.isFinite(s.lat) && Number.isFinite(s.lon) && Math.abs(s.lat) <= 90 && Math.abs(s.lon) <= 180;
 }
+const queryText = (s) => s.toLowerCase().replace(/\s/g, '').replace(/在(?:哪里|那里|哪儿|哪|何处)[呢呀啊]?[？?。]*$/, '');
+export function searchTargets(targets, query, find) {
+    const number = queryText(query).match(/^(?:gaia(?:dr3)?)?([1-9]\d{12,18})$/)?.[1];
+    if (!number)
+        return search(targets.values(), query);
+    const id = 'Gaia ' + number, known = targets.get(id);
+    if (known)
+        return [known];
+    if (!find)
+        return [];
+    return find(BigInt(number)).then(star => {
+        if (!star || star[0] !== id)
+            return [];
+        targets.set(id, star);
+        return [star];
+    });
+}
 export function search(stars, query) {
     const normalize = (s) => s.toLowerCase().replace(/\s/g, '');
-    const q = normalize(query).replace(/在(?:哪里|那里|哪儿|哪|何处)[呢呀啊]?[？?。]*$/, '');
+    const q = queryText(query);
     if (!q)
         return [];
     const exact = [], partial = [];

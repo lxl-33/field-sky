@@ -24,7 +24,7 @@ import {loadTerrain,Terrain} from './terrain.js'
 import {landscape} from './landscape.js'
 import {speedPicker} from './speed.js'
 import {minRate,maxRate,observationClock} from './clock.js'
-import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,search,validSite,wrap} from './sky.js'
+import {Catalog,Direction,Site,Star,clamp,localFrame,rad,screenProject,searchTargets,validSite,wrap} from './sky.js'
 import {loadEngine,solarNames} from './engine.js'
 import {discRadius,drawDisc,moonLight} from './discs.js'
 import {solarDirections} from './solar.js'
@@ -161,6 +161,7 @@ async function start() {
     const zoomOptions=config.features.zoomStars
     const startFov=enabled('zoomStars')?clamp(zoomOptions.startFov??64,1,180):0
     const faint=startFov&&zoomOptions.file?zoomStars(zoomOptions.file,()=>{dirty=true}):null
+    const findGaia=enabled('search')&&zoomOptions?.searchById!==false?faint?.find:undefined
     const currentLimit=()=>startFov?zoomLimit(limit,fov,startFov):limit
     const bucket=(depth:number)=>depth===limit?limit:Math.min(6,Math.ceil(depth*4)/4)
     let plotLimit=limit
@@ -497,28 +498,44 @@ async function start() {
     let faintSelectable=false,opaqueGround=false
     const hits=new Map<string,LabelBox[]>()
     function selectTarget(s:Star,open:boolean){
+        // Reveal a faint search result without changing the user's magnitude slider.
+        if(s[8]!=null&&enabled('zoom')&&s[3]>=currentLimit()){
+            const needed=startFov/2**((s[3]+.35-limit)/2.12)
+            fov=clamp(needed,config.view.minFov,fov)
+        }
         selected=s
         centerOn(s)
         engine?.select(s[0])
         details?.show(open?s[0]:'')
         dirty=true
     }
-    function updateSearchResults(){
+    let revision=0,submitRevision=-1
+    searchEditor.addEventListener('close',()=>{submitRevision=-1})
+    async function updateSearchResults(){
+        const current=++revision
         const results=el('results');results.replaceChildren()
         const q=field('query').value
-        for(const s of search(targets.values(),q)){
+        const found=searchTargets(targets,q,findGaia)
+        if(!Array.isArray(found))results.textContent='…'
+        const matches=Array.isArray(found)?found:await found
+        if(current!==revision||field('query').value!==q)return
+        results.replaceChildren()
+        for(const s of matches){
             const b=document.createElement('button');b.textContent=title(s)+(s[0]!==title(s)?' · '+s[0]:'')
             b.onclick=()=>{selectTarget(s,detailOptions?.openOnSearch!==false);results.replaceChildren();field('query').value='';field('query').blur()
                 searchEditor.close()}
             results.append(b)
         }
         if(q.trim()&&!results.children.length)results.textContent=msg.noResults
+        if(submitRevision===current&&searchEditor.open)results.querySelector('button')?.click()
     }
     field('query').oninput=updateSearchResults
     field('query').onkeydown=event=>{
         if(event.key==='Enter'&&!event.isComposing){
             event.preventDefault()
-            el('results').querySelector('button')?.click()
+            const first=el('results').querySelector('button')
+            if(first)first.click()
+            else submitRevision=revision
         }
     }
     const pointers=new Map<number,{x:number,y:number}>()
@@ -1031,7 +1048,7 @@ async function start() {
         }
     })
     if(enabled('skyTools'))Object.assign(window,{fieldSkyTool:skyController({
-        enabled,targets,night,extra:actions.extra,speed:clock.setRate,live:clock.live,
+        enabled,targets,findGaia,night,extra:actions.extra,speed:clock.setRate,live:clock.live,
         scene:()=>({site:hasSite?site:null,ms:clock.now(),view,fov,width:sky.clientWidth,height:sky.clientHeight,
             equidistant,stars:catalog.stars,planets,regions,visible,firstYear:config.time.firstYear,lastYear:config.time.lastYear,
             sunBelow:config.features.skyTools.sunBelow??config.features.weather?.sunBelow??12}),

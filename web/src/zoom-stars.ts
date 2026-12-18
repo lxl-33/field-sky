@@ -43,6 +43,24 @@ export function faintLayer(buffer:ArrayBuffer){
         }
         return stars
     }
+    function record(tile:typeof tiles[number],j:number):Star{
+        const index=tile.first+j,p=tile.start+j*stride,code=stride>5?data.getUint8(p+5):255
+        const id=stride===14?'Gaia '+data.getBigUint64(p+6,true):'FS '+(index+1)
+        return [id,tile.ra+data.getUint16(p,true)*10/65535,
+            tile.dec+data.getUint16(p+2,true)*10/65535,6+data.getUint8(p+4)*3/255,
+            '','',code===255?null:code*4/254-.5,[],index]
+    }
+    function find(key:bigint){
+        if(stride!==14||key<=0n||key>0xffffffffffffffffn)return
+        // Tiles are sorted by magnitude. Compare packed words in place without
+        // projecting the sky or allocating a second catalogue of JS objects.
+        const lo=Number(key&0xffffffffn),hi=Number(key>>32n)
+        for(const tile of tiles){
+            for(let j=0,p=tile.start+6;j<tile.count;j++,p+=stride){
+                if(data.getUint32(p,true)===lo&&data.getUint32(p+4,true)===hi)return record(tile,j)
+            }
+        }
+    }
     // Retain only projected positions and record offsets. Decode a 64-bit
     // identifier and allocate a Star tuple only when the user taps nearby.
     let visible=new Float32Array(4096),used=0
@@ -51,12 +69,7 @@ export function faintLayer(buffer:ArrayBuffer){
         for(let i=0;i<used;i+=4){
             const distance=Math.hypot(x-visible[i],y-visible[i+1])
             if(distance>=radius)continue
-            const tile=tiles[visible[i+2]],j=visible[i+3],index=tile.first+j
-            const p=tile.start+j*stride,code=stride>5?data.getUint8(p+5):255
-            const id=stride===14?'Gaia '+data.getBigUint64(p+6,true):'FS '+(index+1)
-            const star:Star=[id,tile.ra+data.getUint16(p,true)*10/65535,
-                tile.dec+data.getUint16(p+2,true)*10/65535,6+data.getUint8(p+4)*3/255,
-                '','',code===255?null:code*4/254-.5,[],index]
+            const star=record(tiles[visible[i+2]],visible[i+3])
             if(allowed(star)){best=star;radius=distance}
         }
         return best
@@ -104,20 +117,30 @@ export function faintLayer(buffer:ArrayBuffer){
         }
         ctx.restore()
     }
-    return Object.assign(draw,{pick})
+    return Object.assign(draw,{pick,find})
 }
 
 export function zoomStars(file:string,redraw:()=>void){
-    let layer:ReturnType<typeof faintLayer>|undefined,requested=false
-    const draw=(...args:Parameters<ReturnType<typeof faintLayer>>)=>{
-        if(layer)return layer(...args)
-        if(requested)return
-        requested=true
-        fetch(file).then(response=>response.arrayBuffer()).then(buffer=>{
+    type Layer=ReturnType<typeof faintLayer>
+    let layer:Layer|undefined,request:Promise<Layer|undefined>|undefined
+    function load(){
+        return request??=fetch(file).then(response=>{
+            if(!response.ok)throw Error(file)
+            return response.arrayBuffer()
+        }).then(buffer=>{
             layer=faintLayer(buffer)
             redraw()
-        }).catch(error=>console.warn('Faint stars unavailable',error))
+            return layer
+        }).catch(error=>{
+            console.warn('Faint stars unavailable',error)
+            return undefined
+        })
     }
-    const pick=(...args:Parameters<ReturnType<typeof faintLayer>['pick']>)=>layer?.pick(...args)
-    return Object.assign(draw,{pick})
+    const draw=(...args:Parameters<Layer>)=>{
+        if(layer)layer(...args)
+        else void load()
+    }
+    const pick=(...args:Parameters<Layer['pick']>)=>layer?.pick(...args)
+    const find=async (key:bigint)=>(await load())?.find(key)
+    return Object.assign(draw,{pick,find})
 }

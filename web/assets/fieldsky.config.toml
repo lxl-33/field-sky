@@ -7,6 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
+gaiaSearch = "开启 features.search 和 features.zoomStars 后，searchById 默认允许按完整 Gaia DR3 编号查暗星。可粘贴数字，或输入 Gaia 2965695877329800960。手动搜索与 sky_search 共用按需加载的 FSZ3 星表。关闭 searchById 后仍可检索已有名称和已点选的星。文件不可用时保留原搜索。"
 starParameters = "features.objectDetails.parameters 指向离线光谱、有效温度与距离表。首次打开恒星卡时加载，空字符串停用。无可靠匹配则略去该项，人工百科保留专门核对的距离。"
 starCards = "features.objectDetails.basicStars 开启普通恒星资料卡，点选可见星点或搜索查看。showObservation 控制方位与未来 24 小时几何升落，使用设备时区，不计折射和地形。已有百科优先。关闭 basicStars 只保留原有百科。"
 traditionalNames = "features.starNames.catalog 指向中文星名和别名，留空字符串可停用扩展。标签开关不影响搜索，放大星表开启后也可搜索有中文名的暗星。加载失败仍保留内置名称。"
@@ -198,6 +199,7 @@ description = "拖动转向"
 
 [features.zoomStars]
 enabled = true
+searchById = true
 startFov = 64
 file = "sky/faint.bin"
 
