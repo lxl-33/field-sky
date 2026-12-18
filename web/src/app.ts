@@ -2,6 +2,7 @@ import {setupChat} from './chat.js'
 import {sitePicker} from './site-picker.js'
 import {skyActions} from './sky-actions.js'
 import {starLens} from './star-model.js'
+import {warmStarSurface} from './star-surface.js'
 import {starCards} from './star-cards.js'
 import {traditionalNames} from './star-names.js'
 import {starFade,zoomLimit,zoomStars} from './zoom-stars.js'
@@ -503,6 +504,7 @@ async function start() {
     const model=config.features.starModel
     const lensEnabled=enabled('zoom')&&enabled('starModel')&&(model.maxDiameter??.42)>0
     const lensFov=model?.startFov??8
+    if(lensEnabled)setTimeout(warmStarSurface,0)
     const counter=document.createElement('output')
     counter.id='star-count'
     counter.hidden=true
@@ -674,9 +676,10 @@ async function start() {
             let dx=e.clientX-anchor.x,dy=e.clientY-anchor.y
             if(!panning){
                 const length=Math.hypot(dx,dy)
-                if(length<=startPx)return
+                const threshold=lens.enlarged?Math.min(4,startPx):startPx
+                if(length<=threshold)return
                 panning=true
-                const scale=1-startPx/length
+                const scale=1-threshold/length
                 anchor={x:e.clientX-jitterPx*dx/length,y:e.clientY-jitterPx*dy/length}
                 dx*=scale
                 dy*=scale
@@ -688,6 +691,11 @@ async function start() {
                 anchor.y+=dy
             }
             tap=undefined
+            if(lens.rotate(dx,dy,model?.rotationGain)){
+                zoomTarget=undefined
+                dirty=true
+                return
+            }
             stopMotion()
             if(following)track(false)
             const unit=fov/Math.min(sky.clientWidth,sky.clientHeight)
@@ -698,7 +706,7 @@ async function start() {
     function endGesture(e:PointerEvent){
         if(!pointers.delete(e.pointerId))return
         // The last finger of a pinch can slide as it lifts. A fresh press
-        // starts a deliberate pan, which still releases the enlarged star.
+        // starts a deliberate drag to rotate the star or pan the sky.
         anchor=lens.enlarged?undefined:pointers.values().next().value
         panning=false
         tap=undefined
@@ -1191,7 +1199,9 @@ async function start() {
             pen.globalAlpha=!drawGround||d.alt>=0?1:1-groundOpacity
             const p=project(d);pen.strokeStyle='#c59e61';pen.lineWidth=2
             if(p.depth>0&&p.x>20&&p.x<w-20&&p.y>20&&p.y<h-20){
-                pen.beginPath();pen.arc(p.x,p.y,Math.max(12,lens.radius(selected[0])+5,radius(selected[0])+5),0,Math.PI*2);pen.stroke()
+                if(lens.radius(selected[0])<8){
+                    pen.beginPath();pen.arc(p.x,p.y,Math.max(12,radius(selected[0])+5),0,Math.PI*2);pen.stroke()
+                }
             }else{
                 const angle=Math.abs(p.dx)+Math.abs(p.dy)<1e-7?0:Math.atan2(p.dy,p.dx)
                 const r=Math.min(w*.43/Math.max(.001,Math.abs(Math.cos(angle))),h*.28/Math.max(.001,Math.abs(Math.sin(angle))))

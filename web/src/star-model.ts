@@ -1,4 +1,5 @@
 import {clamp,type Star} from './sky.js'
+import {prominences,stellarSurface} from './star-surface.js'
 import {starColor} from './star-style.js'
 
 // Observe the actual drawing passes, including faint stars at the screen
@@ -9,7 +10,8 @@ export function starLens(){
     let width=0,height=0,maxRadius=0,gain=1.35
     let only:Point|undefined,aim:{x:number,y:number}|undefined,pinned:string|undefined
     let since=0,last=0,target=0,amount=0,r=0
-    let atMax=false
+    let atMax=false,yaw=0,pitch=0
+    let surface:ReturnType<typeof stellarSurface>|undefined
     const delay=180
     function begin(w:number,h:number,fraction:number,growthGain=1.35){
         points.length=0
@@ -40,7 +42,7 @@ export function starLens(){
     function clearDisc(){
         only=undefined
         atMax=false
-        target=amount=r=0
+        target=amount=r=yaw=pitch=0
     }
     function reset(){
         clearDisc()
@@ -83,7 +85,7 @@ export function starLens(){
         else r=amount>0?Math.min(maxRadius,only.core*Math.exp(amount)):0
     }
     function adjust(factor:number,now:number){
-        if(!only||now-since<delay||factor>=1&&target===0)return false
+        if(!only||now-since<delay||factor>=1&&target===0&&amount===0)return false
         if(atMax&&factor<=1)return true
         atMax=false
         // Cap the distance left to travel after a fast swipe. Reversing
@@ -91,6 +93,13 @@ export function starLens(){
         if(factor>1&&target>amount)target=amount
         if(factor<1&&target<amount)target=amount
         target=clamp(target-Math.log(factor)*gain,Math.max(0,amount-.7),Math.min(limit(),amount+.7))
+        return true
+    }
+    function rotate(dx:number,dy:number,gain=1){
+        if(!only||r<=5)return false
+        const scale=gain/Math.max(48,r)
+        yaw=(yaw+dx*scale)%(2*Math.PI)
+        pitch=(pitch+dy*scale)%(2*Math.PI)
         return true
     }
     function draw(ctx:CanvasRenderingContext2D,intensity:number){
@@ -112,17 +121,26 @@ export function starLens(){
         light.addColorStop(1,'rgba('+rgb+',0)')
         ctx.fillStyle=light
         ctx.fillRect(x-r*1.6,y-r*1.6,r*3.2,r*3.2)
+        if(r>5){
+            const render=surface??=stellarSurface()
+            const resolution=clamp(Math.ceil(maxRadius*devicePixelRatio*2.4/16)*16,224,352)
+            ctx.globalAlpha*=clamp((r-5)/12,0,1)
+            ctx.translate(x,y)
+            if(r>22)prominences(ctx,r,rgb,yaw,pitch,star[0])
+            ctx.drawImage(render(star[0],rgb,yaw,pitch,resolution),-r,-r,r*2,r*2)
+        }
         ctx.restore()
     }
     function status(zh:boolean,now:number){
         const count=points.length
         if(!only)return zh?'视野内 '+count+' 颗恒星':count+(count===1?' star':' stars')+' in view'
         if(now-since<delay)return zh?'正在确认星点':'Checking star'
-        if(atMax)return zh?'仅 1 颗 · 已达上限':'One star · Maximum zoom'
+        if(atMax)return zh?'仅 1 颗 · 已达上限 · 滑动旋转':'One star · Maximum zoom · Drag to rotate'
+        if(r>5)return zh?'可继续放大 · 滑动旋转':'Zoom in · Drag to rotate'
         return zh?'仅 1 颗 · 可继续放大':'One star · Zoom in to enlarge'
     }
     const hit=(x:number,y:number)=>only&&r>=6&&Math.hypot(x-only.x,y-only.y)<=r?only.star:undefined
-    return {begin,add,finish,draw,hit,tap,adjust,status,reset,pointAt,focus,
+    return {begin,add,finish,draw,hit,tap,adjust,rotate,status,reset,pointAt,focus,
         get enlarged(){return amount>0||target>0},
         get nearEdge(){return only&&!r&&Math.min(only.x,width-only.x,only.y,height-only.y)<maxRadius+8},
         get guide(){return only??(pinned?points.find(p=>p.star[0]===pinned):undefined)},

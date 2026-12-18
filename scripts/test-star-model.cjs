@@ -76,6 +76,15 @@ assert.equal(lens.tap(200,421).showInfo,true)
 assert.ok(lens.adjust(1.2,2201))
 frame(2202,[[b,160,420,.88]])
 assert.ok(lens.radius(b[0])<390*.42/2)
+lens.tap(160,420)
+assert.ok(lens.rotate(100,4))
+frame(2250,[[b,160,420,.88]])
+assert.equal(lens.radius(b[0]),390*.42/2)
+assert.ok(lens.rotate(-150,36))
+frame(2350,[[b,160,420,.88]])
+assert.equal(lens.radius(b[0]),390*.42/2)
+lens.reset()
+assert.equal(lens.rotate(20,0),false)
 
 async function test(){
     const {page,close}=await desktop(true)
@@ -234,6 +243,43 @@ async function test(){
         assert.match(await count.textContent(),/已达上限/)
         assert.ok(Math.abs((await size())/1.6-81.9)<.01)
         await page.screenshot({path:'build/star-tap-max.png'})
+        const drag=async(from,to)=>{
+            await touch('touchStart',from)
+            await touch('touchMove',to)
+            await touch('touchEnd')
+            await frames()
+            return (await size())/1.6
+        }
+        const surface=()=>page.evaluate(()=>{
+            const ctx=document.querySelector('#overlay').getContext('2d')
+            const data=ctx.getImageData(155,382,80,80).data
+            return Array.from(data.filter((_,i)=>i%4===1))
+        })
+        const difference=(a,b)=>a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length
+        const beforeDrag=(await run('sky_state',{})).state
+        const original=await surface()
+        const nudged=await drag(195,220)
+        assert.ok(Math.abs(nudged-81.9)<.01,'Small drag radius '+nudged)
+        assert.ok(difference(original,await surface())>6,'Surface should visibly turn')
+        const afterDrag=(await run('sky_state',{})).state
+        assert.equal(afterDrag.selected,gaia)
+        assert.equal(afterDrag.fov,beforeDrag.fov)
+        assert.ok(Math.abs(afterDrag.azimuth-beforeDrag.azimuth)<.00001)
+        await page.waitForTimeout(200)
+        assert.ok(Math.abs((await size())/1.6-nudged)<.01)
+        assert.ok(Math.abs(await drag(220,195)-81.9)<.01)
+        assert.ok(difference(original,await surface())<1,'Opposite drags should return to the original orientation')
+        assert.ok(Math.abs(await drag(135,279)-81.9)<.01)
+        assert.ok(difference(original,await surface())>10)
+        await page.screenshot({path:'build/star-turned.png'})
+        await wheel(180)
+        await page.waitForTimeout(550)
+        const smaller=(await size())/1.6
+        assert.ok(smaller>60&&smaller<81.9,'Zoom out gradually after rotating')
+        await touch('touchStart',195)
+        await touch('touchEnd')
+        await frames()
+        assert.ok(Math.abs((await size())/1.6-81.9)<.01)
         await page.route('**/sky/faint.bin',r=>r.abort())
         await start()
         await view('HIP 27989',.15)
@@ -248,7 +294,7 @@ async function test(){
         assert.ok(await count.isHidden())
         assert.equal(await size(),0)
         assert.deepEqual(errors,[])
-        console.log('Off-centre pinch, full-screen count, stable identity, gradual growth, release, reverse, cap, offline failure and opt-out passed')
+        console.log('Pinch, single-star count, stable cap, direct tap, reversible surface rotation, release, reverse, offline failure and opt-out passed')
     }finally{await close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

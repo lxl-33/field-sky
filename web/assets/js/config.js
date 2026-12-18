@@ -2,7 +2,7 @@ import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -23,22 +23,26 @@ export async function loadConfig() {
         guide.boundedZoom = '双指和滚轮直接缩放。features.zoom.pinchGain 默认 0.5，指距翻倍时画面放大约 1.41 倍。wheelGain 默认 0.0008，限制单次滚轮幅度。圆面按 B−V 近似着色，大小只用于辨星。';
     }
     if (c.features.starModel) {
-        if (c.features.starModel.growthGain === undefined || c.features.starModel.tapToMax === undefined || !c.guide?.singleStar) {
+        if (c.features.starModel.growthGain === undefined || c.features.starModel.tapToMax === undefined || c.features.starModel.rotationGain === undefined || !c.guide?.singleStar) {
             (_a = c.features.starModel).growthGain ?? (_a.growthGain = 1.35);
             (_b = c.features.starModel).tapToMax ?? (_b.tapToMax = true);
-            (c.guide ?? (c.guide = {})).singleStar = '星图视场小于 features.starModel.startFov 后，手动放大跟住双指中点或滚轮附近的星。拖动可解除。整屏只剩同一颗星持续 180 毫秒后，继续放大才逐渐增大星点。tapToMax 默认开启，点按唯一可见的星可直接放至最大，再点查看资料。边缘星也计数，暗星表未就绪时不放大。growthGain 控制星点增速（0.5–2，默认 1.35），默认指距翻倍时直径约变为 1.6 倍，上限为屏幕短边的 maxDiameter（默认 0.42）。缩小时先还原星点。视场不大于 2 度时显示计数。view.minFov 是分开紧密星对的视场下限。';
+            (_c = c.features.starModel).rotationGain ?? (_c.rotationGain = 1);
+            (c.guide ?? (c.guide = {})).singleStar = '星图视场小于 features.starModel.startFov 后，手动放大跟住双指中点或滚轮附近的星。星体放大后单指滑动转动球面，不改变大小。双指或滚轮缩小到星点后可拖动星图。rotationGain 调节转速，默认 1。表面为离线程序模拟，并非实拍。整屏只剩同一颗星持续 180 毫秒后，继续放大才逐渐增大星点。tapToMax 默认开启，点按唯一可见的星可直接放至最大，再点查看资料。边缘星也计数，暗星表未就绪时不放大。growthGain 控制星点增速（0.5–2，默认 1.35），默认指距翻倍时直径约变为 1.6 倍，上限为屏幕短边的 maxDiameter（默认 0.42）。缩小时先还原星点。视场不大于 2 度时显示计数。view.minFov 是分开紧密星对的视场下限。';
         }
+        const rotation = c.features.starModel.rotationGain;
+        if (!(Number.isFinite(rotation) && rotation > 0))
+            throw Error('features.starModel.rotationGain');
         const growth = c.features.starModel.growthGain;
         if (!(Number.isFinite(growth) && growth >= .5 && growth <= 2))
             throw Error('features.starModel.growthGain');
-        const start = (_c = c.features.starModel).startFov ?? (_c.startFov = 8);
-        const diameter = (_d = c.features.starModel).maxDiameter ?? (_d.maxDiameter = .42);
+        const start = (_d = c.features.starModel).startFov ?? (_d.startFov = 8);
+        const diameter = (_e = c.features.starModel).maxDiameter ?? (_e.maxDiameter = .42);
         if (!(Number.isFinite(start) && start > 0 && Number.isFinite(diameter) && diameter >= 0 && diameter <= 1))
             throw Error('features.starModel');
     }
     if (c.features.zoom) {
-        (_e = c.features.zoom).pinchGain ?? (_e.pinchGain = .5);
-        (_f = c.features.zoom).wheelGain ?? (_f.wheelGain = .0008);
+        (_f = c.features.zoom).pinchGain ?? (_f.pinchGain = .5);
+        (_g = c.features.zoom).wheelGain ?? (_g.wheelGain = .0008);
     }
     if (!c.guide?.zoomStars && !c.features.zoomStars) {
         c.features.zoomStars = { enabled: true, startFov: 64, file: 'sky/faint.bin' };
@@ -73,11 +77,11 @@ export async function loadConfig() {
         c.features.milkyWay.description = '离线 Gaia DR2 银河底图。intensity 设置亮度（0–1），白天随晨昏光自然淡出。';
     }
     if (c.features.target)
-        (_g = c.features.target).trackOnTap ?? (_g.trackOnTap = false);
+        (_h = c.features.target).trackOnTap ?? (_h.trackOnTap = false);
     if (c.features.ground) {
-        (_h = c.features.ground).keepGroundOnPan ?? (_h.keepGroundOnPan = true);
-        (_j = c.features.ground).initial ?? (_j.initial = true);
-        (_k = c.features.ground).dynamic ?? (_k.dynamic = true);
+        (_j = c.features.ground).keepGroundOnPan ?? (_j.keepGroundOnPan = true);
+        (_k = c.features.ground).initial ?? (_k.initial = true);
+        (_l = c.features.ground).dynamic ?? (_l.dynamic = true);
     }
     if (!c.guide?.objectDetails && !c.features.objectDetails) {
         c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
@@ -97,7 +101,7 @@ export async function loadConfig() {
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
     }
     // Retire the old home shortcut without losing custom menu placements.
-    const icons = (_l = c.layout).icons ?? (_l.icons = {});
+    const icons = (_m = c.layout).icons ?? (_m.icons = {});
     if (icons.search) {
         if (icons.search.visible !== false && !c.layout.top.includes('search') && !c.layout.bottom.includes('search'))
             c.layout.top.unshift('search');
@@ -141,9 +145,9 @@ export async function loadConfig() {
         guide.speedSwipe = '向左快划快进，向右快划后退。features.speed.swipePxPerMs 为快划速度门槛（CSS 像素/毫秒，0 关闭）。';
         guide.speed = 'features.speed.defaultRate 设置启动倍速（−1101 至 2003），负数后退，0 暂停，1 正常走时。';
     }
-    (_m = c.time).glideMs ?? (_m.glideMs = 850);
+    (_o = c.time).glideMs ?? (_o.glideMs = 850);
     if (c.features.speed) {
-        const threshold = (_o = c.features.speed).swipePxPerMs ?? (_o.swipePxPerMs = 1.1);
+        const threshold = (_p = c.features.speed).swipePxPerMs ?? (_p.swipePxPerMs = 1.1);
         if (!Number.isFinite(threshold) || threshold < 0)
             throw Error('features.speed.swipePxPerMs');
     }
@@ -153,7 +157,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_p = c.features).centerLines ?? (_p.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_q = c.features).centerLines ?? (_q.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);
