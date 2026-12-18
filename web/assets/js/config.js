@@ -28,6 +28,8 @@ export async function loadConfig() {
     }
     if (c.features.target)
         (_a = c.features.target).trackOnTap ?? (_a.trackOnTap = true);
+    if (c.features.ground && c.features.ground.keepGroundOnPan === undefined)
+        c.features.ground.keepGroundOnPan = true;
     if (!c.guide?.objectDetails && !c.features.objectDetails) {
         c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
         (c.guide ?? (c.guide = {})).objectDetails = 'features.objectDetails: catalog (assets), openOnSearch, showIllustration, showObservation, showRelated';

@@ -6,6 +6,9 @@ const fs=require('node:fs')
 async function test(browser){
     const page=await browser.newPage({viewport:{width:390,height:820},hasTouch:true,isMobile:true,locale:'zh-CN',timezoneId:'UTC'})
     page.setDefaultTimeout(8000)
+    // sky_time converts through a wall-clock offset. Keep paused reference
+    // instants exact while performance.now() still drives playback and easing.
+    await page.clock.setFixedTime(new Date('2026-12-19T00:00Z'))
     const errors=[]
     page.on('pageerror',error=>errors.push(error))
     await page.addInitScript(()=>{

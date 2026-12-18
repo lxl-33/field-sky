@@ -280,11 +280,13 @@ description = "点击地景预览切换场景，布局 ID 为 terrain。加载�
 [features.ground]
 enabled = true
 terrain = "yangtze"
-# 视野中心从 0° 降至 -fadeDegrees 时，地景、大气和银河逐渐淡出，留下黑底星图。设为 false 仅淡化地景。
+# 向下滑动或举机俯看时保留完整地面，主动定位地平线下的天体时才渐隐。
+keepGroundOnPan = true
+# 地景淡出后显示黑底星图。设为 false 仅淡化地景，保留大气和银河。
 blackBelowHorizon = true
 fadeDegrees = 40
 maxTransparency = 0.8
-description = "terrain 可选 yangtze（长江暮色，向南看江峡与货船）或 cabin（草原木屋，向南偏西看木屋，转身可见马群）。两幅全景贴图在 terrain 目录下。已移除的旧地景自动切换为 cabin。fadeDegrees 为完成渐变所需的俯角（1–90 度），设为 0 停用渐变并保留地景。仅在 blackBelowHorizon 关闭时使用 maxTransparency 限制地景透明度（0–0.8，0.8 保留 20% 地景）。"
+description = "terrain 可选 yangtze（长江暮色，向南看江峡与货船）或 cabin（草原木屋，向南偏西看木屋，转身可见马群）。两幅全景贴图在 terrain 目录下。已移除的旧地景自动切换为 cabin。keepGroundOnPan 默认开启，俯看时保留地景，定位地平线下的天体时自动淡出。设为 false 可恢复按俯角淡出，fadeDegrees 为完全淡出的俯角（1–90 度）。两种模式下，fadeDegrees 设为 0 都会始终保留地景。仅在 blackBelowHorizon 关闭时使用 maxTransparency 限制地景透明度（0–0.8，0.8 保留 20% 地景）。"
 
 [features.directions]
 enabled = true

@@ -132,6 +132,8 @@ async function start() {
     if (ground)
         ground.maxTransparency = maxTransparency;
     const fadeDegrees = clamp(ground?.fadeDegrees ?? 40, 0, 90);
+    const groundFade = transitions(450);
+    let aimingAtTarget = false;
     const equidistant = ((_b = config.view).projection ?? (_b.projection = 'fixed')) === 'fixed';
     let skyLight = clamp(Number(dimmer.value) / 100, 0, 1);
     dimmer.oninput = () => {
@@ -187,12 +189,17 @@ async function start() {
     let motion;
     function stopMotion() {
         motion = undefined;
+        if (aimingAtTarget) {
+            aimingAtTarget = false;
+            dirty = true;
+        }
         if (trackingTarget)
             setTargetTracking(false);
     }
     function centerOn(star, tracking = false) {
         if (following)
             track(false);
+        aimingAtTarget = true;
         setTargetTracking(tracking);
         motion = { from: { ...view }, start: performance.now(), target: star[0] };
         lastTime = 0;
@@ -735,12 +742,20 @@ async function start() {
         const project = screenProject(view, 0, fov, w, h, equidistant);
         const scene = landscape(view, fov, w, h, equidistant);
         const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
+        const d = selected ? directions.get(selected[0]) : view;
+        // A pan can reach the nadir without dissolving the ground. Only an
+        // explicit target below the horizon needs a view through it.
+        groundFade.begin(now);
         const t = fadeDegrees > 0 ? clamp(-view.alt / fadeDegrees, 0, 1) : 0;
-        const fade = t * t * (3 - 2 * t);
+        const fade = ground?.keepGroundOnPan === false ? t * t * (3 - 2 * t)
+            : groundFade.opacity('target', aimingAtTarget && t > 0 && d.alt < 0);
+        if (groundFade.active())
+            dirty = true;
         const darken = actions.visible('ground') && ground?.blackBelowHorizon !== false;
         const skyOpacity = darken ? 1 - fade : 1;
         const groundOpacity = actions.visible('ground') ? 1 - (darken ? 1 : maxTransparency) * fade : 0;
-        const daylight = actions.visible('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) * skyOpacity : 0;
+        const sunlight = actions.visible('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) : 0;
+        const daylight = sunlight * skyOpacity;
         const colorful = actions.visible('colorStars');
         const canvasSky = skyOpacity < 1 || colorful || !!galaxy || equidistant || !engine || skyLight < 1;
         if (engine)
@@ -928,7 +943,7 @@ async function start() {
             dirty = true;
         if (drawGround && groundOpacity > 0) {
             pen.globalAlpha = groundOpacity;
-            drawGround(pen, view, fov, w, h, equidistant, daylight);
+            drawGround(pen, view, fov, w, h, equidistant, sunlight);
             pen.globalAlpha = 1;
         }
         if (actions.visible('directions'))
@@ -939,7 +954,6 @@ async function start() {
                     pen.fillText(label, p.x, p.y - 5);
                 }
             }
-        const d = selected ? directions.get(selected[0]) : view;
         if (details?.current)
             details.update(d, hasSite, clock.now());
         el('coordinates').textContent = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
