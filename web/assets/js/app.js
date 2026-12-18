@@ -571,7 +571,8 @@ async function start() {
     const counter = document.createElement('output');
     counter.id = 'star-count';
     counter.hidden = true;
-    document.querySelector('main').append(counter);
+    const main = document.querySelector('main');
+    main.append(counter);
     const details = enabled('objectDetails') && (detailOptions.catalog || cards)
         ? await objectDetails(detailOptions, locale.tag.startsWith('zh'), id => title(targets.get(id)), id => {
             if (details?.current === id)
@@ -708,11 +709,14 @@ async function start() {
             selectAt(previous.x, previous.y);
         // Apply direct star taps on pointer-up, even when a second tap
         // might open chat. Never replay that selection after the timeout.
-        const direct = model?.tapToMax !== false ? lens.tap(x, y) : undefined;
+        // Double taps use viewport coordinates. Projected hits use the
+        // local canvas origin, which moves when the introduction opens.
+        const bounds = sky.getBoundingClientRect();
+        const direct = model?.tapToMax !== false ? lens.tap(x - bounds.left, y - bounds.top) : undefined;
         if (direct) {
-            const star = targets.get(direct.star[0]) ?? direct.star;
+            const star = targets.get(direct[0]) ?? direct;
             targets.set(star[0], star);
-            selectTarget(star, direct.showInfo, true);
+            selectTarget(star, true, true);
         }
         if (!chatAvailable) {
             if (!direct)
@@ -728,6 +732,9 @@ async function start() {
     function selectAt(x, y, open = true) {
         if (actions.restoreHome())
             return;
+        const bounds = sky.getBoundingClientRect();
+        x -= bounds.left;
+        y -= bounds.top;
         // Choose the closest point, independently of catalogue draw order.
         let nearest, label, best = 15;
         for (const [id, boxes] of hits) {
@@ -1359,7 +1366,13 @@ async function start() {
             if (lens.animating(now))
                 dirty = true;
         }
-        const showCount = inspect && fov <= 2 && !details?.current;
+        const preview = !!details?.current && lens.radius(details.current) > 5;
+        main.classList.toggle('star-preview', preview);
+        if (preview && guide) {
+            main.style.setProperty('--star-x', (w / 2 - guide.x).toFixed(1) + 'px');
+            main.style.setProperty('--star-y', (h / 2 - guide.y).toFixed(1) + 'px');
+        }
+        const showCount = inspect && fov <= 2 && (!details?.current || preview);
         if (counter.hidden === showCount)
             counter.hidden = !showCount;
         if (showCount) {

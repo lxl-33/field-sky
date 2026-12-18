@@ -69,10 +69,9 @@ export function starLens() {
         // Only a direct hit on the sole visible star can skip the pinch delay.
         if (!only || Math.hypot(x - only.x, y - only.y) > Math.max(15, r))
             return;
-        const showInfo = atMax;
         since = -Infinity;
         maximize();
-        return { star: only.star, showInfo };
+        return only.star;
     }
     function finish(now, complete, reduced = false) {
         if (!complete || points.length !== 1) {

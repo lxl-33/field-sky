@@ -393,6 +393,30 @@ main:has(#object-details:not([hidden])) :is(.corner,.controls,.shortcut){visibil
 #verse-reader p{font-size:15px;margin:0}
 #verse-reader small{color:var(--muted)}
 
+/* Keep the projection and its scale intact while reading a single star. */
+main.star-preview{--star-sheet:min(46dvh,430px)}
+main.star-preview:has(#object-details[data-level="1"]:not([hidden]))>:is(canvas,#plates){
+    transform:translateY(clamp(calc(-1 * var(--star-sheet)),calc(var(--star-y) - .5 * var(--star-sheet)),0px))
+}
+main.star-preview #object-details.stellar[data-level="1"]{
+    height:var(--star-sheet);max-height:var(--star-sheet)
+}
+main.star-preview #object-details[data-level="1"] .reading{flex:1}
+main.star-preview #object-details[data-level="1"] :is(.portrait,footer button:first-child){display:none}
+@media (orientation:landscape){
+    main.star-preview{--star-sheet:min(42vw,410px)}
+    main.star-preview:has(#object-details[data-level="1"]:not([hidden]))>:is(canvas,#plates){
+        transform:translateX(clamp(calc(-1 * var(--star-sheet)),calc(var(--star-x) - .5 * var(--star-sheet)),0px))
+    }
+    main.star-preview #object-details.stellar[data-level="1"]{
+        left:auto;right:0;transform:none;width:var(--star-sheet);height:100dvh;max-height:100dvh;border-radius:24px 0 0 24px;
+        padding-top:env(safe-area-inset-top);padding-right:calc(16px + env(safe-area-inset-right))
+    }
+    main.star-preview #star-count{left:calc(50% - .5 * var(--star-sheet))}
+}
+@media (prefers-reduced-motion:no-preference){
+    main>:is(canvas,#plates){transition:transform .2s ease-out}
+}
 #star-count{
     position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 18px);transform:translateX(-50%);
     max-width:90%;white-space:nowrap;pointer-events:none;font-size:13px;font-variant-numeric:tabular-nums;

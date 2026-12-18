@@ -23,11 +23,11 @@ export async function loadConfig() {
         guide.boundedZoom = '双指和滚轮直接缩放。features.zoom.pinchGain 默认 0.5，指距翻倍时画面放大约 1.41 倍。wheelGain 默认 0.0008，限制单次滚轮幅度。圆面按 B−V 近似着色，大小只用于辨星。';
     }
     if (c.features.starModel) {
-        if (c.features.starModel.growthGain === undefined || c.features.starModel.tapToMax === undefined || c.features.starModel.rotationGain === undefined || !c.guide?.singleStar) {
+        if (c.features.starModel.growthGain === undefined || c.features.starModel.tapToMax === undefined || c.features.starModel.rotationGain === undefined || !c.guide?.singleStar || c.guide.singleStar.includes('再点查看资料')) {
             (_a = c.features.starModel).growthGain ?? (_a.growthGain = 1.35);
             (_b = c.features.starModel).tapToMax ?? (_b.tapToMax = true);
             (_c = c.features.starModel).rotationGain ?? (_c.rotationGain = 1);
-            (c.guide ?? (c.guide = {})).singleStar = '星图视场小于 features.starModel.startFov 后，手动放大跟住双指中点或滚轮附近的星。星体放大后单指滑动转动球面，不改变大小。双指或滚轮缩小到星点后可拖动星图。rotationGain 调节转速，默认 1。表面为离线程序模拟，并非实拍。整屏只剩同一颗星持续 180 毫秒后，继续放大才逐渐增大星点。tapToMax 默认开启，点按唯一可见的星可直接放至最大，再点查看资料。边缘星也计数，暗星表未就绪时不放大。growthGain 控制星点增速（0.5–2，默认 1.35），默认指距翻倍时直径约变为 1.6 倍，上限为屏幕短边的 maxDiameter（默认 0.42）。缩小时先还原星点。视场不大于 2 度时显示计数。view.minFov 是分开紧密星对的视场下限。';
+            (c.guide ?? (c.guide = {})).singleStar = '星图视场小于 features.starModel.startFov 后，手动放大跟住双指中点或滚轮附近的星。星体放大后单指滑动转动球面，不改变大小。双指或滚轮缩小到星点后可拖动星图。rotationGain 调节转速，默认 1。表面为离线程序模拟，并非实拍。整屏只剩同一颗星持续 180 毫秒后，继续放大才逐渐增大星点。tapToMax 默认开启，点按唯一可见的星可直接放至最大并显示介绍，介绍页由 features.objectDetails 控制。边缘星也计数，暗星表未就绪时不放大。growthGain 控制星点增速（0.5–2，默认 1.35），默认指距翻倍时直径约变为 1.6 倍，上限为屏幕短边的 maxDiameter（默认 0.42）。缩小时先还原星点。视场不大于 2 度时显示计数。view.minFov 是分开紧密星对的视场下限。';
         }
         const rotation = c.features.starModel.rotationGain;
         if (!(Number.isFinite(rotation) && rotation > 0))
