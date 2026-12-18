@@ -52,6 +52,12 @@ async function test(){
         assert.equal(pos.time,before.time)
         assert.equal((await call('sky_position',{id:'Moon'})).magnitude,null)
         assert.equal((await call('sky_position',{id:'Ori'})).type,'constellationLabel')
+        const dog=(await call('sky_search',{query:'小犬座在那里'})).matches[0]
+        assert.deepEqual(dog,{id:'CMi',zh:'小犬座',en:'Canis Minor'})
+        const dogPosition=await call('sky_position',{id:dog.id})
+        assert.equal(dogPosition.type,'constellationLabel')
+        assert.equal(dogPosition.constellation,'CMi')
+        assert.ok(Number.isFinite(dogPosition.altitude)&&Number.isFinite(dogPosition.azimuth))
         assert.equal((await call('sky_position',{id:'x'})).error,'unknown_target')
         const sky=await call('sky_visible',{scope:'sky',limit:4})
         assert.equal(sky.stars.length,4)
@@ -71,6 +77,7 @@ async function test(){
         assert.equal(belt.matches[0].id,'Ori')
         assert.equal((await call('sky_read',{id:'Ori'})).guide.ids.length,3)
         assert.equal((await call('sky_read',{id:'constructor'})).error,'no_entry')
+        assert.equal((await call('sky_details',{id:'constructor'})).error,'no_entry')
         assert.equal((await call('sky_guide',{id:'unknown'})).error,'no_guide')
         assert.deepEqual((await call('sky_state')).state,before)
         const picked=sky.stars[0].id

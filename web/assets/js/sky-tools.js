@@ -30,7 +30,7 @@ export const skyTools = [
     tool('sky_guides', '按中英文名称查辨星图形，例如腰带三星、冬季大三角。传 * 列出最多 12 个可点亮图形。不改变视角。', { query: { type: 'string' } }),
     tool('sky_guide', '按 sky_guides 返回的条目 id 展开百科并点亮星群。只在用户要求展示或标记时调用。', { id: { type: 'string' } }),
     tool('sky_panel', '打开应用面板。只有用户要求打开时使用。', { panel: choice('time', 'location', 'weather', 'starVerse', 'search', 'constellations', 'graphics', 'tools') }),
-    tool('sky_search', '按中文、英文或 HIP 编号搜索本地星表。', { query: { type: 'string' } }),
+    tool('sky_search', '搜索全部 88 个星座、恒星和日月行星。传中文名、英文名、星座缩写或 HIP 编号，例如「小犬座」「Canis Minor」「CMi」。无需百科条目。', { query: { type: 'string' } }),
     tool('sky_position', '按搜索得到的 id 查星图时刻的方位角（北0东90）、高度角、星座和是否在视野中。地平线上不代表肉眼可见。不会移动星图。', { id: { type: 'string' } }),
     tool('sky_visible', '列出地平线上的最亮恒星，按视星等排序，日月行星单列。view 限当前画面及星等筛选，sky 查全天。未考虑天气或天光遮蔽。', { scope: choice('view', 'sky'), limit: { type: 'integer', minimum: 1, maximum: 20 } }),
     tool('sky_separation', '测量星图时刻两个目标的球面角距（度），用搜索结果 id。星座取名称锚点。', { id: { type: 'string' }, otherId: { type: 'string' } }),
@@ -68,7 +68,7 @@ export function skyController(c) {
             return { error: 'feature_disabled', feature };
         switch (name) {
             case 'sky_search':
-                return { matches: search([...c.targets.values()], args.query).map(([id, , , , zh, en]) => ({ id, zh, en })) };
+                return { matches: search(c.targets.values(), args.query).map(([id, , , , zh, en]) => ({ id, zh, en })) };
             case 'sky_position':
             case 'sky_visible':
             case 'sky_separation':

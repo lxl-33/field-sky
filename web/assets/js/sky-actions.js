@@ -248,6 +248,7 @@ export function skyActions(c) {
                 showGround(true);
                 break;
             }
+            case 'sky_details':
             case 'sky_read':
             case 'sky_guides':
             case 'sky_guide': {
@@ -255,6 +256,8 @@ export function skyActions(c) {
                     return disabled('objectDetails');
                 if (!c.reference)
                     return { error: 'catalog_unavailable' };
+                if (name === 'sky_details')
+                    return c.details(a.id) ? { opened: a.id } : { error: 'no_entry' };
                 if (name === 'sky_read')
                     return c.reference.read(a.id) ?? { error: 'no_entry' };
                 if (config.features.objectDetails.showGuide === false)
@@ -268,12 +271,6 @@ export function skyActions(c) {
                     return { error: 'guide_unavailable' };
                 return { opened: a.id, guide };
             }
-            case 'sky_details':
-                if (!enabled('objectDetails'))
-                    return disabled('objectDetails');
-                if (!c.details(a.id))
-                    return { error: 'unknown_target' };
-                return { opened: a.id };
             case 'sky_panel': {
                 const id = { time: 'speed', location: 'place', weather: 'weather', starVerse: 'verse-control', search: 'search',
                     constellations: 'constellations', graphics: 'graphics-menu', tools: 'tools-menu' }[a.panel];

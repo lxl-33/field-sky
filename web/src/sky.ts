@@ -8,9 +8,9 @@ export const clamp = (x:number, min:number, max:number) => Math.max(min, Math.mi
 export function validSite(s:Site|null):s is Site {
     return !!s && Number.isFinite(s.lat) && Number.isFinite(s.lon) && Math.abs(s.lat)<=90 && Math.abs(s.lon)<=180
 }
-export function search(stars:Star[], query:string) {
+export function search(stars:Iterable<Star>, query:string) {
     const normalize = (s:string) => s.toLowerCase().replace(/\s/g,'')
-    const q=normalize(query)
+    const q=normalize(query).replace(/在(?:哪里|那里|哪儿|哪|何处)[呢呀啊]?[？?。]*$/,'')
     if (!q) return []
     const exact:Star[]=[], partial:Star[]=[]
     for (const star of stars) {

@@ -114,10 +114,29 @@ async function test(){
         for(const [name,args] of [['sky_guide',{id:'Ori'}],['sky_guides',{query:'*'}],['sky_track',{on:true}],['sky_shift',{minutes:1}]]){
             assert.equal((await run(name,args)).error,'feature_disabled',name)
         }
-        fixture=config.replace('[features.search]\nenabled = true','[features.search]\nenabled = false')
-            .replace('[features.objectDetails]\nenabled = true','[features.objectDetails]\nenabled = false')
+        fixture=config.replace('[features.objectDetails]\nenabled = true','[features.objectDetails]\nenabled = false')
         await reload()
-        for(const [name,args] of [['sky_position',{id}],['sky_plan',{id}],['sky_visible',{scope:'sky',limit:1}],
+        const labels=Object.entries(require('../web/assets/constellation-labels.json'))
+        assert.equal(labels.length,88)
+        const missing=await page.evaluate(labels=>labels.flatMap(([id,[zh,en]])=>
+            [zh,en,id].filter(query=>window.fieldSkyTool('sky_search',{query}).matches[0]?.id!==id)),labels)
+        assert.deepEqual(missing,[])
+        assert.equal((await run('sky_read',{id:'CMi'})).error,'feature_disabled')
+        await run('sky_city',{city:'成都'})
+        await run('sky_speed',{rate:0})
+        const dog=await run('sky_position',{id:'CMi'})
+        const centered=(await run('sky_center',{id:'CMi'})).state
+        assert.equal(centered.selected,'CMi')
+        assert.equal(Math.round(centered.azimuth*100)/100%360,dog.azimuth)
+        assert.equal(Math.round(centered.altitude*100)/100,dog.altitude)
+        await run('sky_panel',{panel:'search'})
+        await page.fill('#query','大犬座')
+        await page.press('#query','Enter')
+        assert.equal((await run('sky_state',{})).state.selected,'CMa')
+        assert.equal(await page.isVisible('#object-details'),false)
+        fixture=fixture.replace('[features.search]\nenabled = true','[features.search]\nenabled = false')
+        await reload()
+        for(const [name,args] of [['sky_search',{query:'小犬座'}],['sky_center',{id:'CMi'}],['sky_position',{id}],['sky_plan',{id}],['sky_visible',{scope:'sky',limit:1}],
             ['sky_separation',{id,otherId:'Moon'}],['sky_read',{id:'Ori'}],['sky_guide',{id:'Ori'}]]){
             assert.equal((await run(name,args)).error,'feature_disabled',name)
         }

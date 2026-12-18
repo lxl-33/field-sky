@@ -6,7 +6,7 @@ export function validSite(s) {
 }
 export function search(stars, query) {
     const normalize = (s) => s.toLowerCase().replace(/\s/g, '');
-    const q = normalize(query);
+    const q = normalize(query).replace(/在(?:哪里|那里|哪儿|哪|何处)[呢呀啊]?[？?。]*$/, '');
     if (!q)
         return [];
     const exact = [], partial = [];

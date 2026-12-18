@@ -24,6 +24,9 @@ async function test(){
                         const response=body.prompt==='怎么找到天狼星？'?{status:200,step:{text:markdown}}:
                             body.prompt==='long'?{status:200,step:{text:markdown+'\n\n'+('1. 观测位置 `HIP 32349`\n').repeat(30)+'\n|名称|星等|\n|---|---|\n|天狼星|−1.46|\n\n![图](https://invalid.example/test)<img src=x>'}}:
                             body.prompt==='offline'?{status:0}:body.prompt==='setup'?{status:503}:
+                            body.prompt==='小犬座在哪里？'?{status:200,step:{name:'sky_search',args:{query:body.prompt},cursor:'find'}}:
+                            body.cursor==='find'?{status:200,step:{name:'sky_position',args:{id:body.result.matches[0].id},cursor:'position'}}:
+                            body.cursor==='position'?{status:200,step:{text:body.result.zh+' 高度 '+body.result.altitude+'°'}}:
                             {status:200,step:body.prompt?{name:'sky_search',args:{query:body.prompt},cursor:'1'}:
                             body.cursor==='1'?{name:'sky_center',args:{id:body.result.matches[0].id},cursor:'2'}:
                             {text:'<b>'+body.result.state.selected+'</b>'}}
@@ -121,6 +124,9 @@ async function test(){
                 await ai.click()
                 await submit('北落师门')
                 assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/HIP 113368/)
+                await submit('小犬座在哪里？')
+                assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/小犬座 高度 -?[\d.]+°/)
+                assert.match(await page.locator('#target-name').textContent(),/北落师门/)
             }else assert.equal(await page.locator('#ai-chat').isVisible(),false)
             assert.deepEqual(errors,[])
             await page.close()

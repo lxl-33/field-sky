@@ -526,7 +526,9 @@ async function start() {
         if (!event.target.open)
             showLayers(false);
     });
-    const targets = new Map(objects.map(s => [s[0], s]));
+    // Every constellation has a position, even when it has no encyclopedia entry.
+    const patterns = regions.labels.map(({ id, point, cn, en }) => [id, point[0], point[1], 0, cn, en]);
+    const targets = new Map([...patterns, ...objects].map(s => [s[0], s]));
     const detailOptions = config.features.objectDetails;
     const details = enabled('objectDetails') && detailOptions.catalog
         ? await objectDetails(detailOptions, locale.tag.startsWith('zh'), id => title(targets.get(id)), id => {
@@ -535,13 +537,6 @@ async function start() {
             else
                 selectTarget(targets.get(id), true);
         }, () => { dirty = true; }).catch(error => { console.warn(error); return null; }) : null;
-    const patterns = [];
-    for (const { id, point, cn, en } of regions.labels)
-        if (details?.has(id)) {
-            const pattern = [id, point[0], point[1], 0, cn, en];
-            patterns.push(pattern);
-            targets.set(id, pattern);
-        }
     const hits = new Map();
     function selectTarget(s, open) {
         selected = s;
@@ -554,7 +549,7 @@ async function start() {
         const results = el('results');
         results.replaceChildren();
         const q = field('query').value;
-        for (const s of search([...patterns, ...objects], q)) {
+        for (const s of search(targets.values(), q)) {
             const b = document.createElement('button');
             b.textContent = title(s) + (s[0] !== title(s) ? ' · ' + s[0] : '');
             b.onclick = () => {
