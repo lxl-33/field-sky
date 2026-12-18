@@ -21,6 +21,7 @@ const landmarks={
 }
 const classicalLandmarks={
     ...landmarks,
+    CMi:[[37279,'haunch'],[36188,'ear base']],
     CMa:[[32349,'gold collar'],[33160,'crown'],[34045,'ear tip'],[35904,'tail tip'],
         [30324,'raised forepaw'],[30122,'lowered forepaw'],[32759,'hind paw']]
 }
@@ -31,9 +32,17 @@ for(const theme of ['classical','moonlight']){
         const [start,count]=catalog.groups[id]
         const hips=new Set(catalog.lines.slice(start,start+count).flat())
         const key=theme+'/'+id
-        assert.deepEqual(new Set(anchors.map(a=>a[0]).filter(Boolean)),hips,key)
-        assert.equal(anchors.length,hips.size+4,key)
-        assert.deepEqual(new Set(triangles.flat()),new Set(anchors.keys()),key)
+        // Canis Minor needs a third star to set the frame, outside its single segment.
+        const vertices=[...anchors.keys()].filter(i=>anchors[i][3]!=='registration reference')
+        assert.deepEqual(new Set(vertices.map(i=>anchors[i][0]).filter(Boolean)),hips,key)
+        assert.equal(vertices.length,hips.size+4,key)
+        assert.deepEqual(new Set(triangles.flat()),new Set(vertices),key)
+        if(id==='CMi'){
+            assert.deepEqual(axes.map(a=>a[0]),[37279,36188,36723],key+' frame')
+            assert.equal(anchors.length,vertices.length+1,key)
+            const [hip,head]=expected.map(([h])=>anchors.find(a=>a[0]===h))
+            assert.ok(hip[1]<head[1]&&hip[2]>head[2],key+' leap')
+        }else assert.equal(anchors.length,vertices.length,key)
         for(const [hip,role] of expected)assert.equal(anchors.find(a=>a[0]===hip)[3],role,key)
         if(id==='UMa'||id==='UMi')assert.ok(anchors.every(a=>!a[3].includes('tail')),key)
         if(id==='UMi'){

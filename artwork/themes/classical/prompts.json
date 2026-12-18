@@ -314,21 +314,17 @@
     "initialPlan": [
       [
         37279,
-        "30,62",
+        "26,63",
         "haunch"
       ],
       [
         36188,
-        "70,38",
-        "head"
-      ],
-      [
-        37921,
-        "61,21",
-        "ear"
+        "71,30",
+        "head near ear base"
       ]
     ],
-    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Canis Minor, one small nimble ancient Mediterranean dog leaping to upper right, curled tail to left, bright alert face at right above center and pricked ears. Ivory and chestnut hair. Placement targets: haunch at (30,62); head at (70,38); ear at (61,21)."
+    "prompt": "Create a single new image with a genuinely transparent background. The supplied image shows the older Labrador in our classical celestial atlas. Use it solely as the breed, palette and illustration-style reference. Paint the companion plate for Canis Minor, depicting ONE distinctly smaller, rounder three-month-old English yellow Labrador puppy. Only the puppy is present. Draw a genuinely new pose with a much more horizontal, light, joyful, bounding silhouette. One complete puppy from nose to tail and all four paws on a square canvas, surrounded by generous true alpha transparency. Keep a clear border on all four sides, including between every paw and the frame.\n\nThe lovable little puppy is seen in side profile, buoyantly bounding forward towards the upper right, floating at the top of its stride. It has a slightly chubby compact puppy body, a round head large relative to its body, a short broad muzzle, a dark brown nose, big gentle dark brown eyes with a small natural catchlight, and small soft naturally drooping ears floating back in the breeze. Its head tilts up and it looks up to the right with a subtle happy curve of its closed mouth. Creamy pale golden, smooth, uniformly light, very short clean fur. A slender plain golden collar, as in the reference, without hardware. Realistic young canine anatomy, tender, alert and companionable, never cartoonish.\n\nUse a long, low, playful flying stride. Both front legs reach FORWARD TO THE RIGHT with small relaxed and slightly bent wrists. One front paw is higher and farther forward, the other a bit lower, with a clearly visible transparent gap between them. Both hind legs kick back down to the LEFT at two different angles. All FOUR complete anatomically correct legs and FOUR distinct soft paws visible, cleanly separated from each other. One smooth, gently tapered puppy tail lifts and curves a little upwards to the left, clearly apart from both hind legs. The puppy's body travels from lower left to upper right. Layout targets for this square image, measured as percentages from its top left solely for compositional guidance: center of the rounded hip (26,63), head at the ear root (71,30), nose tip (86,22), leading front paw (92,40), second front paw (81,54), hind paws near (12,79) and (28,87), upturned tail tip near (8,42). Keep the head lifted, and leave a broad expanse of clear air underneath the chest. Do not reproduce the older dog's raised vertical posture or the long hanging front leg.\n\nMatch the supplied painting's exquisite hand-tinted copperplate natural-history style, quiet broad areas of light, warm ochre modeling, delicate restrained contours, soft pale gold highlights, and sparse tapered brush marks following the short hairs. Preserve its warmth, luminosity and clean silhouette for display against a dark blue sky. No spots, speckles, patches, curls, long hair, dense texture, stippling, decorative designs, jewels, teeth or protruding tongue. No additional animals, extra limbs, extra tails, stars, sky, diagram, connecting lines, lettering, numbers, signatures, visible guide marks, border, paper, background, ground, shadow or glow. The empty space must be fully transparent.",
+    "reference": "web/assets/themes/classical/figures/CMa.webp"
   },
   {
     "id": "CVn",
