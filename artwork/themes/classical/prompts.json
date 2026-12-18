@@ -221,32 +221,53 @@
     "id": "Boo",
     "initialPlan": [
       [
-        69673,
-        "41,66",
-        "golden knee clasp"
-      ],
-      [
-        72105,
-        "50,40",
-        "belt"
-      ],
-      [
-        74666,
-        "58,16",
+        73555,
+        "49.0,11.0",
         "head"
       ],
       [
-        73555,
-        "79,14",
-        "staff tip"
+        74666,
+        "33.1,25.7",
+        "crook hand"
+      ],
+      [
+        71075,
+        "61.5,23.4",
+        "mantle at shoulder"
+      ],
+      [
+        71053,
+        "53.2,44.2",
+        "belt"
+      ],
+      [
+        72105,
+        "42.3,49.5",
+        "hip"
+      ],
+      [
+        69673,
+        "51.4,76.9",
+        "forward shin"
+      ],
+      [
+        71795,
+        "29.7,84.9",
+        "trailing sandal"
+      ],
+      [
+        67927,
+        "63.8,83.7",
+        "forward ankle"
       ],
       [
         67459,
-        "42,86",
-        "sandals"
+        "64.9,92.0",
+        "forward sandal"
       ]
     ],
-    "prompt": "Make a single SQUARE high resolution, real transparent-background illustration for an accurately registered constellation star atlas. ONE isolated composition, fully visible, transparent clear margin. Exact anatomical placements in this brief are percentages (x from LEFT, y from TOP, origin upper left), used only for composition, NEVER draw markers, letters, star dots, grid, numerals or text. Follow the direction, relative position and pose very carefully; the positions must match real stars! Style throughout: exquisite 18th-century hand-tinted copperplate engraving, beautiful silhouette legible on very dark navy sky, fine intricate dimensional hatching, antiqued gold and ivory highlights, rich muted petrol teal midtones, charcoal shadows, sculptural, museum quality. No shadows outside subject, no paper, no background, no sky, no frame or ground. Bootes the celestial herdsman, standing bearded shepherd in rough emerald cloak and belted tunic, tall carved wooden crook on viewer right, leaning to upper right, opposite arm stretched to left. Placement targets: golden knee clasp at (41,66); belt at (50,40); head at (58,16); staff tip at (79,14); sandals at (42,86)."
+    "prompt": "Redraw the attached transparent Boötes, the herdsman, for the same high-end classical astronomy atlas. Replace his whole pose and composition with a new illustration. The input image is a reference for the elegant palette and copperplate hand-engraving technique only. The pose and locations have changed completely. Deliver one SQUARE isolated full-body adult male shepherd with a truly TRANSPARENT background. No text, lines of a star chart, star dots, glints, coordinates, decoration outside the figure, other subjects, borders, ground, scenery or cast shadows. Keep clear transparent margins on every side, all hair, crook, cloak and sandals completely visible.\n\nIt is absolutely critical that THE TOPMOST PART IS THE MAN'S HEAD in the top CENTER, with the arched end of his wooden shepherd's crook distinctly lower and well to the viewer's LEFT of the head, separated from the head by clear air. His calm handsome bearded face is large, clear, ideally at (49% from left,11% from top); brown curls with gold highlights, compact curly beard, no hat or hood. He is a strong, graceful adult Greek pastoral figure standing upright, torso facing us almost straight-on, eyes gazing up slightly toward the LEFT of the page, weight shifting in a sweeping, long confident stride with separated legs. Build a clear, memorable silhouette. Shoulders below the head, not hunched. His RIGHT fist on the LEFT side of the picture at (32%,26%) grasps a single elegant tall wooden shepherd's crook, a slim plain honey-gold hooked staff with a clearly carved rounded spiral ending below the level of the forehead, shaft slanting slightly away from his body to reach near the ground at the far LEFT. Bend that arm. His other arm, at picture RIGHT, bends naturally from the shoulder near (61%,23%) toward his waist, hand gathering his cloak at a broad dark leather belt, gold buckle at (53%,44%). A small leather purse on viewer-left hip (42%,49%). Cream linen knee-length belted tunic, an antique round gold brooch and a deep petrol-teal heavy mantle swept back dramatically to the RIGHT in a few bold sculptural folds with a fine gold edging. The cloak must be lower than his head and leave his two legs completely readable.\n\nExactly two naturally proportioned athletic legs in laced leather Greek calf-high sandals, visible knees and ankles: left side of picture has one trailing foot with heel lifted at (30%,85%). The other lower leg strides diagonally from just below the middle of the tunic toward viewer RIGHT, a burnished gold clasp on the greave below the knee near (52%,75%), leading down to the ankle at (64%,84%) and the forward planted sandal near (65%,92%). Keep the feet clearly separated. Convey an easy walking motion with balanced human anatomy, two hands with normal fingers. The percentages are silent design guidance ONLY.\n\nMake it a jewel of an 18th century hand-tinted engraved celestial atlas. Rich natural warm skin, subtle antique-gold highlights and expressive chiselled features against deep ink shadows, a beautiful illuminated face catching the light, meticulous fine curved hatch marks following folds and muscles, clean strong silhouette and restrained surface detail. High contrast for a dark star field but deliver the isolated figure alone on true transparent alpha.",
+    "reference": "8ed91c0:web/assets/themes/classical/figures/Boo.webp"
   },
   {
     "id": "CMa",

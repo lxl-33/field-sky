@@ -11,6 +11,8 @@ const stars=new Map(catalog.stars.map(([name,a,d])=>[+name.slice(4),[a,d]]))
 const frame=localFrame({lat:42,lon:118},Date.UTC(2026,11,15,17))
 const area=([a,b,c])=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
 const landmarks={
+    Boo:[[73555,'head'],[74666,'crook arm'],[71075,'mantle at shoulder'],
+        [71795,'trailing sandal'],[67459,'forward sandal']],
     Dra:[[85670,'eye'],[87833,'horn root'],[68756,'tail bend at Thuban'],[56211,'tail tip']],
     UMa:[[67301,'nose'],[65378,'eye'],[62956,'neck'],[59774,'shoulder'],
         [41704,'rump'],[50372,'forepaw'],[44471,'hind paw']],
@@ -21,6 +23,8 @@ const landmarks={
 }
 const classicalLandmarks={
     ...landmarks,
+    Boo:[[73555,'head'],[74666,'crook hand'],[71075,'cloaked shoulder'],
+        [71795,'trailing sandal'],[67459,'leading sandal'],[69673,'greave strap']],
     CMi:[[37279,'haunch'],[36188,'ear base']],
     CMa:[[32349,'gold collar'],[33160,'crown'],[34045,'ear tip'],[35904,'tail tip'],
         [30324,'raised forepaw'],[30122,'lowered forepaw'],[32759,'hind paw']]
@@ -55,8 +59,19 @@ for(const theme of ['classical','moonlight']){
             assert.ok(head[2]<ear[2]&&ear[2]<collar[2]&&collar[2]<raised[2]&&raised[2]<lowered[2],key+' leap')
             assert.ok(tail[1]<hind[1]&&hind[1]<lowered[1]&&lowered[1]<raised[1],key+' paws')
         }
-        assert.equal(axes.length,3,key)
-        const {ray}=registration(axes.map(([hip,x,y])=>[hip,x,y,...stars.get(hip)]))
+        if(id==='Boo'){
+            const [head,arm,shoulder,back,front]=expected.map(([hip])=>anchors.find(a=>a[0]===hip))
+            // Measured on the forehead (classical) and temple (moonlight).
+            const [x,y]=theme==='classical'?[.419,.040]:[.373,.093]
+            assert.ok(Math.hypot(head[1]-x,head[2]-y)<.02,key+' HIP 73555 inside head')
+            assert.ok(anchors.every(([h,,y])=>!h||h===73555||head[2]<y),key+' head at kite tip')
+            assert.ok(arm[1]<head[1]&&head[1]<shoulder[1],key+' head between arms')
+            assert.ok(back[1]<front[1]&&Math.min(back[2],front[2])>.8,key+' sandals')
+        }
+        // Older moonlight plates derive the tangent plane from all their stars.
+        if(key!=='moonlight/Boo')assert.equal(axes.length,3,key)
+        const refs=axes??anchors.filter(([hip])=>hip)
+        const {ray}=registration(refs.map(([hip,x,y])=>[hip,x,y,...stars.get(hip)]))
         if(id==='Cnc'){
             // In the upright texture each fork joins one claw and the leg on the same side.
             const byRole=new Map(anchors.map(([,x,y,role])=>[role,{x,y}]))
@@ -79,7 +94,10 @@ for(const theme of ['classical','moonlight']){
         const nodes=anchors.map(([hip,u,v])=>hip?frame(...stars.get(hip)):direction(u,v))
         const areas=triangles.map(indices=>area(indices.map(i=>coords[i])))
         // Overlaps can survive a per-triangle orientation check.
-        assert.ok(Math.abs(areas.reduce((s,v)=>s+Math.abs(v),0)-2)<1e-8,key)
+        const [a,b,c,d]=anchors.flatMap(([hip],i)=>hip?[]:[coords[i]])
+        const coverage=Math.abs(area([a,b,c]))+Math.abs(area([a,c,d]))
+        assert.ok(coverage>=2-1e-8,key+' full texture')
+        assert.ok(Math.abs(areas.reduce((s,v)=>s+Math.abs(v),0)-coverage)<1e-8,key)
         for(const fixed of [true,false])for(const offset of [0,12,-12])for(const fov of [25,50,85]){
             const project=screenProject({...center,az:center.az+offset},0,fov,1080,2400,fixed)
             const dest=nodes.map(project)
