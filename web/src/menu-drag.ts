@@ -15,7 +15,7 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],settings:Config['l
         const panel=menu.querySelector<HTMLElement>('.menu-frame')
         const id=iconKey(menu)
         const icon=icons[id]??={visible:true}
-        icon.bottomOffsetPx??={tools:52,graphics:0,follow:104,speed:208,aiChat:72}[id]
+        icon.bottomOffsetPx??={tools:52,graphics:0,follow:104,speed:208}[id]
         let drag:{id:number,x:number,y:number,left:number,top:number,moved:boolean}|undefined
         let suppressClick=false
         function layout(){

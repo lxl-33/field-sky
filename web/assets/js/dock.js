@@ -1,22 +1,21 @@
 import { language } from './i18n.js';
-const order = ['follow', 'speed', 'graphics', 'tools', 'aiChat'];
+const order = ['follow', 'speed', 'graphics', 'tools'];
 const symbols = {
     follow: 'M19.5 12a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM12 2v4m0 12v4M2 12h4m12 0h4',
     speed: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6.8V12l3.8 2.2',
     graphics: 'M2.5 7.5 12 3l9.5 4.5L12 12 2.5 7.5ZM2.5 12l9.5 4.5 9.5-4.5M2.5 16.5 12 21l9.5-4.5',
-    tools: 'M3 6h3m4 0h11M3 12h10m4 0h4M3 18h5m4 0h9M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM12 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
-    aiChat: 'M12 .5 13.25 7.3 17.7 4.4 14.7 8.7 22.5 10 14.7 11.3 17.7 15.6 13.25 12.7 12 19.5 10.75 12.7 6.3 15.6 9.3 11.3 1.5 10 9.3 8.7 6.3 4.4 10.75 7.3ZM1.5 22Q12 18.5 22.5 22Q12 21.9 1.5 22Z'
+    tools: 'M3 6h3m4 0h11M3 12h10m4 0h4M3 18h5m4 0h9M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM12 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z'
 };
-export const iconKey = (el) => el.id === 'ai-chat' ? 'aiChat' : el.id.replace(/-menu$/, '');
+export const iconKey = (el) => el.id.replace(/-menu$/, '');
 export function homeDock(items, layout, bounds, save) {
     const main = bounds.parentElement;
     const dock = document.createElement('div');
     dock.id = 'home-dock';
     main.append(dock);
     const toggle = document.getElementById('dock-toggle');
-    const { tag, messages } = language([document.documentElement.lang]);
+    const { tag } = language([document.documentElement.lang]);
     const zh = tag.startsWith('zh');
-    const labels = zh ? ['跟随', '时间', '图层', '工具', messages.chatName] : ['Follow', 'Time', 'Layers', 'Tools', messages.chatName];
+    const labels = zh ? ['跟随', '时间', '图层', '工具'] : ['Follow', 'Time', 'Layers', 'Tools'];
     const keys = [...new Set([...(layout.iconOrder ?? []), ...order])].filter((key) => order.includes(key));
     const original = new Map();
     for (const item of items) {

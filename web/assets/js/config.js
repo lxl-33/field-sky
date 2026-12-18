@@ -47,7 +47,7 @@ export async function loadConfig() {
         c.features.aiChat = { enabled: true };
         (c.guide ?? (c.guide = {})).aiChat = 'features.aiChat + skyTools: Android debug, ./dev ai';
         if (!c.layout.top.includes('aiChat'))
-            c.layout.top.unshift('aiChat');
+            c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'aiChat');
     }
     // Android retains its TOML on upgrade. Migrate the old default only once.
     if (!c.guide?.observation) {
@@ -103,15 +103,22 @@ export async function loadConfig() {
         delete icons.search;
     }
     if (c.layout.iconOrder)
-        c.layout.iconOrder = c.layout.iconOrder.filter(key => key !== 'search');
+        c.layout.iconOrder = c.layout.iconOrder.filter(key => key !== 'search' && key !== 'aiChat');
     if (!c.guide?.searchMenu) {
         const guide = c.guide ?? (c.guide = {});
         guide.searchMenu = '工具菜单中的 search 打开天体搜索，features.search 同时控制手动和 AI 搜索。';
-        guide.icons = 'layout.icons 支持 tools、graphics、follow、speed 和 aiChat。visible 控制显示，xPercent 和 yPercent 设置自由布局位置。';
+        guide.icons = 'layout.icons 支持 tools、graphics、follow 和 speed。visible 控制显示，xPercent 和 yPercent 设置自由布局位置。';
     }
-    if (c.features.aiChat && c.layout.top.includes('aiChat')) {
-        icons.aiChat ?? (icons.aiChat = { visible: true, bottomOffsetPx: 72 });
-        c.layout.top = c.layout.top.filter(key => key !== 'aiChat');
+    if (icons.aiChat) {
+        const { top, bottom, readout, floating } = c.layout;
+        if (icons.aiChat.visible !== false && ![...top, ...bottom, ...readout].includes('aiChat') &&
+            !floating?.some(item => item.id === 'aiChat'))
+            top.splice(top.indexOf('search') + 1, 0, 'aiChat');
+        delete icons.aiChat;
+        const guide = c.guide ?? (c.guide = {});
+        guide.aiChat = '工具菜单中的 aiChat 打开北落师门，也可双击星图打开。需要 features.aiChat、features.skyTools 和调试版。features.aiChat.historyTurns 设置保留的对话轮数。';
+        if (typeof guide.icons === 'string')
+            guide.icons = guide.icons.replace('、speed、aiChat', '、speed').replace('、时间和北落师门', '和时间');
     }
     if (!c.guide?.speed && !c.features.speed && !c.presets.speed) {
         c.features.speed = { enabled: true };
@@ -216,7 +223,7 @@ export function applyLayout(c, activate) {
         controls.set(key, button);
     }
     const used = new Set();
-    for (const id of ['speed', 'follow', 'aiChat']) {
+    for (const id of ['speed', 'follow']) {
         const icon = c.layout.icons?.[id];
         const button = controls.get(id);
         if (!icon || !button)

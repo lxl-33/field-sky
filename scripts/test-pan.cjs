@@ -61,6 +61,7 @@ const fs=require('node:fs')
         await touch('touchEnd')
         await check('159.2') // Pinching doubled the scale.
         for(const [button,id,az] of [['speed','speed-editor','151.2'],['ai-chat','chat-editor','143.2']]){
+            if(button==='ai-chat')await page.click('#tools-menu summary')
             await page.click('#'+button)
             await page.waitForSelector('#'+id+'[open]',{timeout:5000})
             await touch('touchStart',100)

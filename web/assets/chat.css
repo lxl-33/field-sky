@@ -1,7 +1,3 @@
-#ai-chat.shortcut{
-    left:auto;right:var(--ui-right);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);
-    background:radial-gradient(ellipse at 30% 20%,var(--tint),transparent),var(--surface)
-}
 main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-floating){visibility:hidden}
 #chat-editor,#chat-editor::backdrop,body.night #chat-editor{
     background:transparent;border:0;box-shadow:none;backdrop-filter:none

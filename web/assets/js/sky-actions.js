@@ -195,7 +195,7 @@ export function skyActions(c) {
                 if (!enabled('menuDrag'))
                     return disabled('menuDrag');
                 const key = a.icon, icon = config.layout.icons?.[key];
-                const el = node(key === 'aiChat' ? 'ai-chat' : ['tools', 'graphics'].includes(key) ? key + '-menu' : key);
+                const el = node(['tools', 'graphics'].includes(key) ? key + '-menu' : key);
                 if (!icon || el.hidden)
                     return disabled(key);
                 if (config.layout.iconRow !== false)

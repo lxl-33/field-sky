@@ -173,7 +173,7 @@ export function skyActions(c:Actions){
             case 'sky_move':{
                 if(!enabled('menuDrag'))return disabled('menuDrag')
                 const key=a.icon as keyof Icons, icon=config.layout.icons?.[key]
-                const el=node(key==='aiChat'?'ai-chat':['tools','graphics'].includes(key)?key+'-menu':key)
+                const el=node(['tools','graphics'].includes(key)?key+'-menu':key)
                 if(!icon||el.hidden)return disabled(key)
                 if(config.layout.iconRow!==false)node('dock-toggle').click()
                 const previous={...icon},before=el.style.cssText
