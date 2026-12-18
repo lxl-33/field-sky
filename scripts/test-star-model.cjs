@@ -25,6 +25,14 @@ for(let i=0;i<7;i++){
 }
 assert.ok(Math.abs(lens.radius(a[0])*2/390-.42)<.001)
 assert.equal(lens.hit(65,710),a)
+for(const core of [3.9,3.5,2.6,.88]){
+    frame(225,[[a,44,700,core]])
+    assert.equal(lens.radius(a[0]),390*.42/2)
+    assert.match(lens.status(true,225),/已达上限/)
+}
+lens.adjust(1.2,230)
+frame(245,one)
+assert.ok(lens.radius(a[0])>0&&lens.radius(a[0])<390*.42/2)
 for(const [x,y] of [[0,0],[389,843],[0,420],[389,1],[44,700]]){
     frame(300,[...one,[b,x,y]])
     assert.equal(lens.single,false)
@@ -170,6 +178,19 @@ async function test(){
             assert.ok(Math.abs((await run('sky_state',{})).state.fov-fov)<.00001)
             assert.match(await count.textContent(),/已达上限/)
             await page.screenshot({path:'build/star-zoom-'+file+'.png'})
+            if(file==='rigel'){
+                // Release one captured pointer while the other finger still moves.
+                await page.evaluate(()=>document.querySelector('#sky').addEventListener('pointerdown',e=>window.lastTouch=e.pointerId))
+                await touch('touchStart',145,245)
+                await touch('touchMove',95,295)
+                await page.evaluate(()=>document.querySelector('#sky').releasePointerCapture(window.lastTouch))
+                await touch('touchMove',95,297)
+                await touch('touchMove',78,297)
+                await touch('touchEnd')
+                await frames()
+                assert.ok(Math.abs((await size())/1.6-81.9)<.01)
+                assert.match(await count.textContent(),/已达上限/)
+            }
             if(file==='betelgeuse'){
                 await page.mouse.click(223,422)
                 assert.equal((await run('sky_state',{})).state.selected,id)

@@ -7,6 +7,7 @@ export function starLens() {
     let width = 0, height = 0, maxRadius = 0, gain = 1.35;
     let only, aim, pinned;
     let since = 0, last = 0, target = 0, amount = 0, r = 0;
+    let atMax = false;
     const delay = 180;
     function begin(w, h, fraction, growthGain = 1.35) {
         points.length = 0;
@@ -46,6 +47,7 @@ export function starLens() {
     }
     function clearDisc() {
         only = undefined;
+        atMax = false;
         target = amount = r = 0;
     }
     function reset() {
@@ -54,6 +56,13 @@ export function starLens() {
         aim = pinned = undefined;
     }
     const limit = () => only ? Math.max(0, Math.log(maxRadius / only.core)) : 0;
+    function maximize() {
+        // The stop belongs to the screen, even if the constellation's
+        // emphasis fades and changes the underlying point radius.
+        atMax = true;
+        amount = target = limit();
+        r = maxRadius;
+    }
     function finish(now, complete, reduced = false) {
         if (!complete || points.length !== 1) {
             clearDisc();
@@ -67,16 +76,26 @@ export function starLens() {
         only = first;
         const dt = clamp(now - last, 0, 50);
         last = now;
+        if (atMax) {
+            maximize();
+            return;
+        }
         target = Math.min(target, limit());
         // Smooth log radius, including on slow frames. Never interpolate
         // from zero to a screen-sized disc in pixel space.
         const delta = target - amount;
         amount += reduced || Math.abs(delta) < .001 ? delta : clamp(delta * (1 - Math.exp(-dt / 72)), -.0036 * dt, .0036 * dt);
-        r = amount > 0 ? Math.min(maxRadius, only.core * Math.exp(amount)) : 0;
+        if (amount > 0 && amount === target && target === limit())
+            maximize();
+        else
+            r = amount > 0 ? Math.min(maxRadius, only.core * Math.exp(amount)) : 0;
     }
     function adjust(factor, now) {
         if (!only || now - since < delay || factor >= 1 && target === 0)
             return false;
+        if (atMax && factor <= 1)
+            return true;
+        atMax = false;
         // Cap the distance left to travel after a fast swipe. Reversing
         // direction brakes any outstanding growth immediately.
         if (factor > 1 && target > amount)
@@ -114,12 +133,13 @@ export function starLens() {
             return zh ? '视野内 ' + count + ' 颗恒星' : count + (count === 1 ? ' star' : ' stars') + ' in view';
         if (now - since < delay)
             return zh ? '正在确认星点' : 'Checking star';
-        if (amount >= limit())
+        if (atMax)
             return zh ? '仅 1 颗 · 已达上限' : 'One star · Maximum zoom';
         return zh ? '仅 1 颗 · 可继续放大' : 'One star · Zoom in to enlarge';
     }
     const hit = (x, y) => only && r >= 6 && Math.hypot(x - only.x, y - only.y) <= r ? only.star : undefined;
     return { begin, add, finish, draw, hit, adjust, status, reset, pointAt, focus,
+        get enlarged() { return amount > 0 || target > 0; },
         get nearEdge() { return only && !r && Math.min(only.x, width - only.x, only.y, height - only.y) < maxRadius + 8; },
         get guide() { return only ?? (pinned ? points.find(p => p.star[0] === pinned) : undefined); },
         radius: (id) => only?.star[0] === id ? r : 0,

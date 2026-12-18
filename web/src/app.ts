@@ -683,7 +683,9 @@ async function start() {
     }
     function endGesture(e:PointerEvent){
         if(!pointers.delete(e.pointerId))return
-        anchor=pointers.values().next().value
+        // The last finger of a pinch can slide as it lifts. A fresh press
+        // starts a deliberate pan, which still releases the enlarged star.
+        anchor=lens.enlarged?undefined:pointers.values().next().value
         panning=false
         tap=undefined
     }
