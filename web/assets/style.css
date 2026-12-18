@@ -126,8 +126,24 @@ label input{margin-top:6px;color:#edf5fc}
 .controls:has(#time-panel:not([hidden])) #readout{display:none}
 #readout{max-width:calc(100% - 70px);text-align:end;text-shadow:0 1px 5px #000,0 1px 2px #000}
 #target{display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap}
-#target-name{font-weight:500}
+#target-name{
+    display:inline-flex;align-items:center;gap:8px;width:auto;max-width:100%;min-height:44px;padding:7px 14px 7px 11px;
+    border:1px solid var(--rim);border-radius:24px;background:var(--surface);color:inherit;text-shadow:inherit;
+    font-weight:500;overflow-wrap:anywhere;backdrop-filter:blur(var(--glass-blur,12px))
+}
 #target-name:empty{display:none}
+#target-name:disabled{padding:0;min-height:0;pointer-events:none;background:none;border:0;backdrop-filter:none}
+#target-name:enabled::before{
+    content:"";flex:none;width:19px;height:19px;background:currentColor;
+    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'><circle cx='12' cy='12' r='8'/><path d='M12 1v5m0 12v5M1 12h5m12 0h5'/><circle cx='12' cy='12' r='1.5' fill='black' stroke='none'/></svg>") center/contain no-repeat
+}
+#target-name:active{border-color:var(--accent)}
+#target-name::after{content:none}
+#target-name[aria-pressed=true]::before{background:var(--accent)}
+#target-name[aria-pressed=true]::after{
+    content:attr(data-tracking);flex:none;width:auto;height:auto;margin:0;background:none;
+    color:var(--accent);font-size:12px;font-weight:400
+}
 #view-mode{display:inline-flex;align-items:center;gap:7px;font-size:14px;border-radius:24px;padding:7px 14px}
 #coordinates,#status{display:block;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.6}
 #coordinates{margin-top:6px}

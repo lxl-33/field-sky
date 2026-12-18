@@ -156,6 +156,23 @@ async function start() {
         limitPanel.hidden = !limitPanel.hidden;
         toggle.setAttribute('aria-expanded', String(!limitPanel.hidden));
     };
+    const title = locale.name;
+    const targetName = el('target-name');
+    targetName.disabled = !enabled('target') || !config.features.target.trackOnTap;
+    targetName.dataset.tracking = msg.tracking;
+    let trackingTarget = false;
+    function setTargetTracking(tracking) {
+        trackingTarget = tracking;
+        if (!selected)
+            return;
+        const name = title(selected);
+        targetName.textContent = name;
+        if (targetName.disabled)
+            return;
+        targetName.title = (tracking ? msg.stopTracking : msg.trackTarget).replace('{name}', name);
+        targetName.setAttribute('aria-label', targetName.title);
+        targetName.setAttribute('aria-pressed', String(tracking));
+    }
     let lineStars = lines || centerLines;
     let focusedStars;
     const visible = (s) => s[3] <= limit || (lineStars && (focusedStars ?? constellationStars).has(s[0]));
@@ -168,12 +185,24 @@ async function start() {
         dirty = true;
     }
     let motion;
-    function centerOn(star) {
+    function stopMotion() {
+        motion = undefined;
+        if (trackingTarget)
+            setTargetTracking(false);
+    }
+    function centerOn(star, tracking = false) {
         if (following)
             track(false);
+        setTargetTracking(tracking);
         motion = { from: { ...view }, start: performance.now(), target: star[0] };
         lastTime = 0;
     }
+    targetName.onclick = () => {
+        if (trackingTarget)
+            stopMotion();
+        else if (selected)
+            centerOn(selected, true);
+    };
     updateVisibility();
     magnitude.oninput = () => {
         limit = Number(magnitude.value);
@@ -263,7 +292,7 @@ async function start() {
     mode.disabled = !enabled('follow');
     let previousPoseTime = 0;
     const track = (enabled) => {
-        motion = undefined;
+        stopMotion();
         following = enabled && !!window.FieldSky;
         window.FieldSky?.follow(following);
         el('follow').setAttribute('aria-pressed', String(following));
@@ -274,7 +303,10 @@ async function start() {
     };
     mode.onclick = el('follow').onclick = () => { track(!following); if (!window.FieldSky)
         report(msg.drag); };
-    window.addEventListener('unavailable', () => { track(false); report(msg.noSensor); });
+    window.addEventListener('unavailable', () => { if (following) {
+        track(false);
+        report(msg.noSensor);
+    } });
     window.addEventListener('pose', e => {
         if (!following)
             return;
@@ -423,7 +455,6 @@ async function start() {
         if (!event.target.open)
             showLayers(false);
     });
-    const title = locale.name;
     const targets = new Map(objects.map(s => [s[0], s]));
     const detailOptions = config.features.objectDetails;
     const details = enabled('objectDetails') && detailOptions.catalog
@@ -445,7 +476,6 @@ async function start() {
         selected = s;
         centerOn(s);
         engine?.select(s[0]);
-        el('target-name').textContent = title(s);
         details?.show(open ? s[0] : '');
         dirty = true;
     }
@@ -537,7 +567,7 @@ async function start() {
                 anchor.y += dy;
             }
             tap = undefined;
-            motion = undefined;
+            stopMotion();
             if (following)
                 track(false);
             const unit = fov / Math.min(sky.clientWidth, sky.clientHeight);
@@ -564,7 +594,7 @@ async function start() {
     selected = targets.get(String(state.selected));
     if (selected) {
         engine?.select(selected[0]);
-        el('target-name').textContent = title(selected);
+        setTargetTracking(false);
     }
     if (enabled('search') && typeof state.query === 'string') {
         field('query').value = state.query;
@@ -695,6 +725,9 @@ async function start() {
         }
         if (!dirty)
             return;
+        // Reuse the current frame's direction, including moving solar system objects.
+        if (trackingTarget && selected && !motion)
+            view = { ...directionFor(selected) };
         dirty = false;
         engine?.view(view, 0, fov);
         pen.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -966,7 +999,7 @@ async function start() {
                 enabled, targets, night, extra: actions.extra, speed: clock.setRate, live: clock.live,
                 state: () => ({
                     azimuth: view.az, altitude: view.alt, fov, minFov: config.view.minFov, maxFov: config.view.maxFov,
-                    selected: selected?.[0] ?? null, following, night: document.body.classList.contains('night'),
+                    selected: selected?.[0] ?? null, following, trackingTarget, night: document.body.classList.contains('night'),
                     hasSite, time: new Date(clock.now()).toISOString(), rate: clock.rate(),
                     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, display: actions.appearance()
                 }),

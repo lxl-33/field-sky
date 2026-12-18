@@ -2,7 +2,7 @@ import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -26,6 +26,8 @@ export async function loadConfig() {
         c.layout.readout = c.layout.readout.filter(id => id !== 'coordinates');
         (c.guide ?? (c.guide = {})).readout = 'Add coordinates to layout.readout to show azimuth and altitude.';
     }
+    if (c.features.target)
+        (_a = c.features.target).trackOnTap ?? (_a.trackOnTap = true);
     if (!c.guide?.objectDetails && !c.features.objectDetails) {
         c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
         (c.guide ?? (c.guide = {})).objectDetails = 'features.objectDetails: catalog (assets), openOnSearch, showIllustration, showObservation, showRelated';
@@ -45,7 +47,7 @@ export async function loadConfig() {
     }
     // Move legacy menu entries to independent buttons without resetting
     // placements chosen by users of the floating layout.
-    const icons = (_a = c.layout).icons ?? (_a.icons = {});
+    const icons = (_b = c.layout).icons ?? (_b.icons = {});
     if (c.features.aiChat && c.layout.top.includes('aiChat')) {
         icons.aiChat ?? (icons.aiChat = { visible: true, bottomOffsetPx: 72 });
         c.layout.top = c.layout.top.filter(key => key !== 'aiChat');
@@ -65,7 +67,7 @@ export async function loadConfig() {
             c.time.hoursEachSide = 1;
         (c.guide ?? (c.guide = {})).timeline = 'time.hoursEachSide 控制半条时间尺对应的小时数，停下后按 time.stepMinutes 对齐调时量。time.glideMs 控制轻扫后的滑行时长（0–400 毫秒，0 关闭）。';
     }
-    (_b = c.time).glideMs ?? (_b.glideMs = 220);
+    (_c = c.time).glideMs ?? (_c.glideMs = 220);
     for (const id of ['search', 'follow']) {
         if (!icons[id] && c.layout.top.includes(id)) {
             icons[id] = { visible: true, bottomOffsetPx: id === 'search' ? 156 : 104 };
@@ -74,7 +76,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_c = c.features).centerLines ?? (_c.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_d = c.features).centerLines ?? (_d.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);

@@ -20,6 +20,8 @@ const fs=require('node:fs')
         })
         await page.goto('http://localhost/')
         await page.waitForFunction(()=>document.querySelector('#coordinates').textContent.includes('85.0°'))
+        // Dismiss the random verse before dragging through the middle of the sky.
+        await page.keyboard.press('Escape')
         async function check(az,alt='85.0'){
             const angles=await page.evaluate(async()=>{
                 await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))

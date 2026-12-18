@@ -1,0 +1,142 @@
+// Run from the project root with playwright-core and Chrome available.
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+
+async function test(browser){
+    const page=await browser.newPage({viewport:{width:390,height:820},hasTouch:true,isMobile:true,locale:'zh-CN',timezoneId:'UTC'})
+    page.setDefaultTimeout(8000)
+    const errors=[]
+    page.on('pageerror',error=>errors.push(error))
+    await page.addInitScript(()=>{
+        window.calls=[]
+        window.FieldSky={configure(){},setObserver(){},follow:on=>window.calls.push(on),writeConfig:value=>window.saved=value}
+    })
+    let config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+        .replace('version = 2','version = 2\nobserver = {lat=30,lon=0}')
+        .replace('defaultRate = 300','defaultRate = 0')
+    await page.route('**/*',route=>{
+        const url=new URL(route.request().url())
+        if(url.origin!=='http://localhost')return route.abort()
+        if(url.pathname==='/fieldsky.config.toml')return route.fulfill({body:config})
+        return route.fulfill({path:'web/assets'+(url.pathname==='/'?'/index.html':url.pathname)})
+    })
+    async function ready(){
+        await page.waitForFunction(()=>typeof window.fieldSkyTool==='function')
+        await page.keyboard.press('Escape') // Dismiss the startup verse.
+    }
+    const run=(name,args={})=>page.evaluate(([name,args])=>window.fieldSkyTool(name,args),[name,args])
+    const star=page.locator('button#target-name')
+    async function check(on,following=false){
+        const {state}=await run('sky_state')
+        assert.equal(state.trackingTarget,on)
+        assert.equal(state.following,following)
+        assert.equal(await star.getAttribute('aria-pressed'),String(on))
+        assert.match(await star.getAttribute('aria-label'),on?/停止跟踪/:/居中并跟踪/)
+    }
+    async function tap(on=true){
+        await star.tap()
+        await check(on)
+    }
+    async function drag(){
+        await page.mouse.move(180,350)
+        await page.mouse.down()
+        await page.mouse.move(180,450,{steps:4})
+        await page.mouse.up()
+    }
+    const centered=expected=>page.waitForFunction(({azimuth,altitude})=>{
+        const {state}=window.fieldSkyTool('sky_state',{})
+        return Math.abs(state.azimuth-azimuth)<1e-6&&Math.abs(state.altitude-altitude)<1e-6
+    },expected)
+    await page.goto('http://localhost/')
+    await ready()
+    assert.equal(await star.textContent(),'')
+    assert.equal(await star.isVisible(),false)
+
+    // Use ordinary centering at two paused instants as independent reference views.
+    const at=localTime=>run('sky_time',{localTime})
+    const sirius=()=>run('sky_center',{id:'HIP 32349'})
+    await at('2026-12-22T03:00')
+    const later=(await sirius()).state
+    await at('2026-12-22T00:00')
+    const start=(await sirius()).state
+    assert.ok(Math.abs(start.azimuth-later.azimuth)>10)
+    assert.match(await star.textContent(),/天狼星/)
+    await check(false)
+    await drag()
+    const away=(await run('sky_state')).state.altitude
+    assert.ok(away>start.altitude+5)
+    await tap()
+    await page.waitForFunction(([from,to])=>{
+        const {altitude}=window.fieldSkyTool('sky_state',{}).state
+        return altitude<from-.1&&altitude>to+.1
+    },[away,start.altitude])
+    await centered(start)
+    await at('2026-12-22T03:00')
+    await centered(later)
+
+    const session=await page.context().newCDPSession(page)
+    const touch=(type,...xs)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:xs.map((x,id)=>({x,y:400,id}))})
+    await touch('touchStart',100,200)
+    for(const x of [220,250,280,295,300])await touch('touchMove',100,x)
+    await touch('touchEnd')
+    assert.ok((await run('sky_state')).state.fov<later.fov)
+    await centered(later)
+    await check(true)
+
+    await run('sky_speed',{rate:1000})
+    await page.waitForFunction(az=>{
+        const {state}=window.fieldSkyTool('sky_state',{})
+        const [a,h]=document.getElementById('coordinates').textContent.match(/-?\d+\.\d+/g).map(Number)
+        return Math.abs(state.azimuth-az)>3&&Math.abs(state.azimuth-a)<.051&&Math.abs(state.altitude-h)<.051
+    },later.azimuth)
+    await run('sky_speed',{rate:0})
+    await at('2026-12-22T03:00')
+    await centered(later)
+
+    await tap(false)
+    await tap()
+    await drag()
+    await check(false)
+    await tap()
+    const moon=(await run('sky_center',{id:'Moon'})).state
+    assert.match(await star.textContent(),/月球/)
+    await check(false)
+    await tap()
+    await run('sky_view',{azimuth:150,altitude:25,fov:48})
+    await check(false)
+    await tap()
+    await page.tap('#follow')
+    await check(false,true)
+    await tap()
+    assert.deepEqual(await page.evaluate(()=>window.calls.slice(-2)),[true,false])
+    await page.evaluate(()=>window.dispatchEvent(new Event('unavailable')))
+    await check(true)
+    await centered(moon)
+
+    // Reopen the saved Android configuration without the new option, then opt out.
+    config=await page.evaluate(()=>{
+        document.dispatchEvent(new Event('visibilitychange'))
+        return window.saved
+    })
+    config=config.replace(/^trackOnTap = true\n/m,'')
+    await page.reload()
+    await ready()
+    assert.match(await star.textContent(),/月球/)
+    await check(false)
+    await tap()
+    config=config.replace('[features.target]','[features.target]\ntrackOnTap = false')
+    await page.reload()
+    await ready()
+    assert.equal(await star.isVisible(),true)
+    assert.match(await star.textContent(),/月球/)
+    assert.ok(await star.isDisabled())
+    await star.evaluate(button=>button.click())
+    assert.equal((await run('sky_state')).state.trackingTarget,false)
+    assert.deepEqual(errors,[])
+    console.log('Target centering, time tracking, gestures, sensor handoff and saved selection passed')
+}
+;(async()=>{
+    const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+    try{await test(browser)}finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1})
