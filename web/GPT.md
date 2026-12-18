@@ -114,6 +114,8 @@ enabled = true
 | 查询目标 | `sky_position` 按 `id` 查目标的星座、方位角、高度角、是否在地平线上和画面内。`sky_separation` 传 `id` 和 `otherId`，返回两者在天球上的角距（度）。星座以名称锚点代表。 |
 | 找亮星 | `sky_visible` 的 `scope` 取 `view`（画面内，遵守星图当前星等筛选）或 `sky`（全天），`limit` 填 1–20。只取地平线以上，按视星等从亮到暗列出恒星，另列日月行星。 |
 | 规划观测 | `sky_plan` 按 `id` 估算从星图时刻开始 24 小时内的升落、最高点和夜间窗口。每个窗口有自己的最高点。时间戳使用 UTC，`timezone` 是设备时区。 |
+| 跟踪与缩放 | `sky_track` 的 `on` 设置是否持续跟踪已选天体。尚未选择时先用 `sky_center`。开启时退出举机跟随，关闭时保留选中目标。`sky_zoom` 的 `fov` 直接指定视场角，越小越放大，保留跟踪和朝向。 |
+| 相对调时 | `sky_shift` 的 `minutes` 填整数，正值快进，负值后退。保留暂停或当前倍速，越过配置的年份范围时返回 `time_out_of_range`。 |
 | 改观测地 | sky_cities 列出离线城市。sky_city 按城市设置，sky_coordinates 按用户给定经纬度设置，sky_gps 请求手机系统定位。无法定位时保留原值。 |
 | 查天气 | sky_weather 的 city 填城市名或 current。不改变观测地。查询现实天气和未来七天中的推荐时段，使用 Open-Meteo，传两位小数经纬度。网络不可用时返回错误。 |
 | 改时间 | sky_time 使用手机本地时间 YYYY-MM-DDTHH:mm，保留当前倍速。sky_speed 接受 −1101 至 2003 的整数，负数后退，正数前进，0 暂停，sky_live 恢复现在和 1 倍速。 |
@@ -137,3 +139,13 @@ sky_state 的 display 可查询当前外观。恢复默认面板样式可要求�
 上述四种观测查询依赖 `features.search`。缺少地点时返回 `location_required`，不会自动申请 GPS。离线计算使用星图的模拟时间、星表和近似星历，方位角从北向东计。星图可能正在加速或倒放，查现实天气前请先核对日期。计划超出可用年份（默认 1800–2050）时返回 `time_out_of_range`。
 
 `sky_plan` 以 5 分钟为间隔采样，再细化升落和极值。仅当目标高于几何地平线、太阳低于地平线的角度超过 `features.skyTools.sunBelow`（默认 12°）时才列入 `windows`。窗口可能为空或跨日。结果未计入天气、地形、光污染或大气折射，不能保证肉眼可见。
+
+要在星图上演示，按需调用以下操作。
+
+```jsonl
+["sky_center",{"id":"HIP 113368"}]
+["sky_track",{"on":true}]
+["sky_zoom",{"fov":25}]
+["sky_shift",{"minutes":90}]
+["sky_track",{"on":false}]
+```

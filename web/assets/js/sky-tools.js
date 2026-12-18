@@ -15,6 +15,7 @@ export const skyTools = [
     tool('sky_gps', '仅当用户要求使用手机当前位置时请求 GPS 定位。需要系统权限。'),
     tool('sky_weather', '向 Open-Meteo 查询实时天气和未来七天合适的观星时段。city 填城市名或 current（现有观测地），不会改定位。', { city: { type: 'string' } }),
     tool('sky_time', '按设备本地时间设置观测日期时间，格式 YYYY-MM-DDTHH:mm，保留当前倍速。', { localTime: { type: 'string' } }),
+    tool('sky_shift', '相对星图时刻前进或后退指定分钟数，负数后退，保留当前倍速和暂停状态。', { minutes: { type: 'integer' } }),
     tool('sky_theme', '按 sky_state 返回的主题键切换星座插画。内置 classical 古典、moonlight 写实、glass 玻璃、line 线描。', { theme: { type: 'string' } }),
     tool('sky_home', '临时显示或隐藏首页按钮。all 作用于全部普通控件，保留 AI。轻触星空可恢复。', { icon: choice('all', 'speed', 'follow', 'tools', 'graphics', 'readout'), show: { type: 'boolean' } }),
     tool('sky_layer', '设置星座名称、连线、插画或边界的显示范围。', { layer: choice('names', 'lines', 'art', 'boundaries'), mode: choice('off', 'center', 'all') }),
@@ -32,6 +33,8 @@ export const skyTools = [
     tool('sky_separation', '测量星图时刻两个目标的球面角距（度），用搜索结果 id。星座取名称锚点。', { id: { type: 'string' }, otherId: { type: 'string' } }),
     tool('sky_plan', '从星图时刻往后 24 小时，离线估算目标升落、最高点及夜间地平线上时段。时间为 UTC，timezone 是设备时区。未计天气、地形和折射。', { id: { type: 'string' } }),
     tool('sky_center', '居中搜索结果，必须使用返回的准确 id。会退出跟随。', { id: { type: 'string' } }),
+    tool('sky_track', '持续居中跟踪已选天体，或停止跟踪。开启前先选择目标。不同于跟随手机朝向。', { on: { type: 'boolean' } }),
+    tool('sky_zoom', '只修改视场角（度），越小越放大，保留朝向与跟踪。范围由 sky_state 给出。', { fov: { type: 'number' } }),
     tool('sky_view', '设置方位角（北0东90）、高度角和视场角，单位为度。先读取状态以保留未指定的值。', {
         azimuth: { type: 'number', minimum: 0, maximum: 360 }, altitude: { type: 'number', minimum: -90, maximum: 90 }, fov: { type: 'number' }
     }),
@@ -56,7 +59,8 @@ export function skyController(c) {
             !schema.required.every(k => Object.hasOwn(args, k) && valid(schema.properties[k], args[k])))
             return { error: 'invalid_arguments' };
         const feature = { sky_search: 'search', sky_center: 'search', sky_speed: 'speed', sky_live: 'time', sky_night: 'night',
-            sky_position: 'search', sky_visible: 'search', sky_separation: 'search', sky_plan: 'search' }[name];
+            sky_position: 'search', sky_visible: 'search', sky_separation: 'search', sky_plan: 'search',
+            sky_track: 'target', sky_shift: 'time' }[name];
         if (feature && !c.enabled(feature))
             return { error: 'feature_disabled', feature };
         switch (name) {
@@ -74,11 +78,28 @@ export function skyController(c) {
                 c.center(star);
                 break;
             }
-            case 'sky_view': {
+            case 'sky_track': {
+                const { selected, trackingTarget } = c.state();
+                if (args.on) {
+                    const star = selected && c.targets.get(selected);
+                    if (!star)
+                        return { error: 'no_selection' };
+                    if (!trackingTarget)
+                        c.center(star, true);
+                }
+                else if (trackingTarget)
+                    c.stopTracking();
+                break;
+            }
+            case 'sky_view':
+            case 'sky_zoom': {
                 const { minFov, maxFov } = c.state(), fov = args.fov;
                 if (fov < minFov || fov > maxFov)
                     return { error: 'invalid_fov', minFov, maxFov };
-                c.view(args.azimuth, args.altitude, fov);
+                if (name === 'sky_zoom')
+                    c.zoom(fov);
+                else
+                    c.view(args.azimuth, args.altitude, fov);
                 break;
             }
             case 'sky_night':

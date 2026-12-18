@@ -884,7 +884,7 @@ async function start() {
             artIds=new Set([...plates.ids,...figures.map(f=>f.id)])
             dirty=true
         },
-        redraw:()=>{dirty=true},time:ms=>clock.setOffset((ms-Date.now())/60000),
+        redraw:()=>{dirty=true},time:ms=>clock.setOffset((ms-Date.now())/60000),now:clock.now,
         details:id=>{
             const target=targets.get(id)
             if(!target||!details?.has(id))return false
@@ -903,8 +903,15 @@ async function start() {
             hasSite,time:new Date(clock.now()).toISOString(),rate:clock.rate(),
             timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,display:actions.appearance()
         }),
-        center:star=>{
+        stopTracking:stopMotion,
+        zoom:zoom=>{
+            if(motion&&'toFov' in motion)motion.toFov=undefined
+            fov=zoom
+            dirty=true
+        },
+        center:(star,tracking=false)=>{
             selectTarget(star,false)
+            if(tracking)setTargetTracking(true)
             // Resolve against the current simulation time before reporting the new view.
             motion=undefined
             draw(performance.now())

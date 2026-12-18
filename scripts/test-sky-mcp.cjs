@@ -22,7 +22,7 @@ async function test(){
         child.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
         const tools=(await rpc('tools/list')).result.tools
         assert.ok(tools.some(t=>t.name==='sky_weather'))
-        for(const name of ['sky_position','sky_visible','sky_separation','sky_plan']){
+        for(const name of ['sky_position','sky_visible','sky_separation','sky_plan','sky_track','sky_zoom','sky_shift']){
             const tool=tools.find(t=>t.name===name)
             assert.ok(tool,name)
             assert.equal(tool.inputSchema.additionalProperties,false)
@@ -30,6 +30,9 @@ async function test(){
         }
         const id='HIP 113368'
         assert.equal((await call('sky_position',{id})).error,'location_required')
+        assert.equal((await call('sky_track',{on:true})).error,'no_selection')
+        assert.equal((await call('sky_shift',{minutes:.5})).error,'invalid_arguments')
+        assert.equal((await call('sky_zoom',{fov:181})).error,'invalid_fov')
         assert.equal((await call('sky_visible',{scope:'sky',limit:21})).error,'invalid_arguments')
         assert.equal(tools.find(t=>t.name==='sky_speed').inputSchema.properties.rate.minimum,-1101)
         assert.equal((await call('sky_speed',{rate:-1101})).state.rate,-1101)
@@ -65,6 +68,24 @@ async function test(){
         assert.equal(plan.horizon,'crosses')
         assert.equal(plan.sunBelow,12)
         assert.deepEqual((await call('sky_state')).state,before)
+        const picked=sky.stars[0].id
+        const centered=(await call('sky_center',{id:picked})).state
+        assert.equal((await call('sky_track',{on:true})).state.trackingTarget,true)
+        const zoomed=(await call('sky_zoom',{fov:20})).state
+        assert.equal(zoomed.fov,20)
+        assert.equal(zoomed.trackingTarget,true)
+        assert.equal(zoomed.azimuth,centered.azimuth)
+        const field=await call('sky_visible',{scope:'view',limit:5})
+        assert.ok(field.stars.some(s=>s.id===picked))
+        assert.ok(field.stars.every(s=>s.inView))
+        const shifted=await call('sky_shift',{minutes:-90})
+        assert.ok(Math.abs(Date.parse(shifted.time)-Date.parse(before.time)+5400000)<20)
+        const stopped=(await call('sky_track',{on:false})).state
+        assert.equal(stopped.trackingTarget,false)
+        assert.equal(stopped.rate,0)
+        assert.equal(stopped.selected,picked)
+        assert.equal((await call('sky_shift',{minutes:1e15})).error,'time_out_of_range')
+        assert.equal((await call('sky_state')).state.time,stopped.time)
         assert.equal((await call('sky_layer',{layer:'lines',mode:'all'})).layers.lines,'all')
         assert.equal((await call('sky_home',{icon:'all',show:false})).hiddenControls.length,5)
         assert.deepEqual((await call('sky_home',{icon:'all',show:true})).hiddenControls,[])

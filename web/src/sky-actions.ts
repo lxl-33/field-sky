@@ -33,6 +33,7 @@ type Actions={
     setSite:(site:Site)=>void
     setTerrain:(name:Terrain)=>Promise<string|undefined>
     time:(ms:number)=>void
+    now:()=>number
     track:(on:boolean)=>void
     theme:(id:string)=>Promise<void>
     details:(id:string)=>boolean
@@ -99,6 +100,13 @@ export function skyActions(c:Actions){
                 c.setSite(site)
                 c.save()
                 return {hasSite:true,city:cityName()}
+            }
+            case 'sky_shift':{
+                const ms=c.now()+Number(args.minutes)*60000
+                const year=new Date(ms).getFullYear()
+                if(!Number.isFinite(year)||year<config.time.firstYear||year>config.time.lastYear)return {error:'time_out_of_range'}
+                if(args.minutes!==0)c.time(ms)
+                return {time:new Date(c.now()).toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone}
             }
             case 'sky_time':{
                 if(!enabled('time'))return disabled('time')
