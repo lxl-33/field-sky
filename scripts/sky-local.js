@@ -68,7 +68,7 @@ el('ask').onsubmit=async event=>{
                 el('prompt').value=''
                 return
             }
-            const result=execute(step.name,step.args)
+            const result=await execute(step.name,step.args)
             turn.record(step.name,step.args,result)
             body={cursor:step.cursor,result}
         }

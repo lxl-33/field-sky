@@ -1,14 +1,30 @@
 import {search, type Star} from './sky.js'
 import {maxRate} from './clock.js'
 
-type Field={type:'string'|'boolean'|'number'|'integer',minimum?:number,maximum?:number}
+type Field={enum?:string[],type:'string'|'boolean'|'number'|'integer',minimum?:number,maximum?:number}
 function tool(name:string,description:string,properties:Record<string,Field>={}){
     return {type:'function',name,description,strict:true,parameters:{
         type:'object',properties,required:Object.keys(properties),additionalProperties:false
     }}
 }
+const choice=(...values:string[]):Field=>({type:'string',enum:values})
 export const skyTools=[
     tool('sky_state','读取当前视角、视场范围、选择、观测时间和倍速。未设置地点时不可推断当地可见性。'),
+    tool('sky_cities','列出可离线定位的城市。'),
+    tool('sky_city','按中英文城市名更改观测地。未知地点先询问用户，不猜坐标。',{city:{type:'string'}}),
+    tool('sky_coordinates','仅按用户明确提供的经纬度修改观测地。北纬东经为正。',{lat:{type:'number',minimum:-90,maximum:90},lon:{type:'number',minimum:-180,maximum:180}}),
+    tool('sky_gps','仅当用户要求使用手机当前位置时请求 GPS 定位。需要系统权限。'),
+    tool('sky_weather','向 Open-Meteo 查询实时天气和未来七天合适的观星时段。city 填城市名或 current（现有观测地），不会改定位。',{city:{type:'string'}}),
+    tool('sky_time','按设备本地时间设置观测日期时间，格式 YYYY-MM-DDTHH:mm，保留当前倍速。',{localTime:{type:'string'}}),
+    tool('sky_layer','设置星座名称、连线、插画或边界的显示范围。',{layer:choice('names','lines','art','boundaries'),mode:choice('off','center','all')}),
+    tool('sky_adjust','调整天空亮度 brightness 0–100、最暗可见星等 magnitude 1–6、面板不透明度 opacity 0–1 或模糊 blur 0–24 像素。',{setting:choice('brightness','magnitude','opacity','blur'),value:{type:'number'}}),
+    tool('sky_accent','改变界面强调色，传 #RRGGBB 六位颜色。默认 #93d9d0。',{color:{type:'string'}}),
+    tool('sky_move','移动首页按钮。x、y 是从左、上起的百分比，不能相互遮挡。',{icon:choice('aiChat','speed','follow','search','tools','graphics'),x:{type:'number',minimum:0,maximum:100},y:{type:'number',minimum:0,maximum:100}}),
+    tool('sky_switch','切换音乐、举机跟随、方位标记、恒星名称、大气、地景显示。',{feature:choice('music','follow','directions','starNames','atmosphere','ground'),on:{type:'boolean'}}),
+    tool('sky_terrain','更换地景为长江、小屋或草原。',{terrain:choice('yangtze','cabin','prairie')}),
+    tool('sky_details','用搜索返回的精确 id 选中天体并展开百科。',{id:{type:'string'}}),
+    tool('sky_panel','打开应用面板。只有用户要求打开时使用。',{panel:choice('time','location','weather','starVerse','search','constellations','graphics','tools')}),
+
     tool('sky_search','按中文、英文或 HIP 编号搜索本地星表。',{query:{type:'string'}}),
     tool('sky_center','居中搜索结果，必须使用返回的准确 id。会退出跟随。',{id:{type:'string'}}),
     tool('sky_view','设置方位角（北0东90）、高度角和视场角，单位为度。先读取状态以保留未指定的值。',{
@@ -28,9 +44,10 @@ type Controls={
     night:(on:boolean)=>void
     speed:(rate:number)=>void
     live:()=>void
+    extra:(name:string,args:Record<string,unknown>)=>unknown
 }
 function valid(field:Field,value:unknown){
-    if(field.type==='string')return typeof value==='string'&&value.trim().length>0&&value.length<=100
+    if(field.type==='string')return typeof value==='string'&&value.trim().length>0&&value.length<=100&&(!field.enum||field.enum.includes(value))
     if(field.type==='boolean')return typeof value==='boolean'
     return typeof value==='number'&&Number.isFinite(value)&&(field.type!=='integer'||Number.isInteger(value))
         &&value>=(field.minimum??-Infinity)&&value<=(field.maximum??Infinity)
@@ -63,6 +80,8 @@ export function skyController(c:Controls){
             case 'sky_night': c.night(args.on as boolean);break
             case 'sky_speed': c.speed(args.rate as number);break
             case 'sky_live': c.live();break
+            case 'sky_state':break
+            default:return c.extra(name,args)
         }
         return {state:c.state()}
     }

@@ -17,6 +17,7 @@ async function desktop(headless=false){
         const root=path.resolve(__dirname,'../web/assets')
         await page.route('**/*',route=>{
             const url=new URL(route.request().url())
+            if(url.origin==='https://api.open-meteo.com'&&url.pathname==='/v1/forecast')return route.continue()
             if(url.origin!=='https://fieldsky.local')return route.abort()
             return route.fulfill({path:path.join(root,url.pathname)}).catch(()=>route.abort())
         })

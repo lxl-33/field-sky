@@ -1,0 +1,197 @@
+import {cities} from './cities.js'
+import {skyWeather} from './weather.js'
+import {validSite,type Site} from './sky.js'
+import type {Config} from './config.js'
+import type {Icons} from './preferences.js'
+
+const layers={names:['constellationNames','centerNames'],lines:['lines','centerLines'],art:['art','centerArt'],boundaries:['boundaries','centerBoundaries']}
+const node=(id:string)=>document.getElementById(id)!
+const normalize=(s:string)=>s.toLowerCase().replace(/[\s'’]/g,'').replace(/市$/,'')
+const lookup=(s:string)=>cities.find(([zh,en])=>[zh,en].some(n=>normalize(n)===normalize(s)))
+const disabled=(feature:string)=>({error:'feature_disabled',feature})
+function gps(timeout:number){
+    return new Promise<Site|null>(resolve=>{
+        const timer=setTimeout(()=>finish(null),timeout+5000)
+        function finish(site:Site|null){
+            clearTimeout(timer)
+            window.removeEventListener('fix',fix)
+            window.removeEventListener('gpsStatus',status)
+            resolve(site)
+        }
+        function fix(e:Event){finish((e as CustomEvent<Site>).detail)}
+        function status(e:Event){if((e as CustomEvent).detail.key!=='gpsWaiting')finish(null)}
+        window.addEventListener('fix',fix)
+        window.addEventListener('gpsStatus',status)
+        window.FieldSky!.gps()
+    })
+}
+
+type Actions={
+    config:Config
+    enabled:(feature:string)=>boolean
+    site:()=>Site|null
+    setSite:(site:Site)=>void
+    time:(ms:number)=>void
+    track:(on:boolean)=>void
+    details:(id:string)=>boolean
+    redraw:()=>void
+    save:()=>void
+}
+export function skyActions(c:Actions){
+    const {config,enabled}=c
+    const hidden=new Set<string>()
+    const visible=(key:string)=>enabled(key)&&!hidden.has(key)
+    const cityName=()=>{
+        const site=c.site()
+        return cities.find(([,,lat,lon])=>lat===site?.lat&&lon===site.lon)?.[0]??null
+    }
+    function appearance(){
+        return {city:cityName(),accent:config.interface?.accent,opacity:config.glassOpacity,blur:config.glassBlurPx,
+            brightness:Number((node('brightness') as HTMLInputElement).value),magnitude:Number((node('magnitude') as HTMLInputElement).value),
+            terrain:config.features.ground?.terrain,music:node('music').getAttribute('aria-pressed')==='true',
+            ...Object.fromEntries(['ground','starNames','directions','atmosphere'].map(key=>[key,visible(key)])),
+            layers:Object.fromEntries(Object.entries(layers).map(([key,[all,center]])=>[key,
+                document.getElementById(center)?.matches(':checked')?'center':document.getElementById(all)?.matches(':checked')?'all':'off']))}
+    }
+    async function extra(name:string,args:Record<string,unknown>){
+        const a=args as Record<string,string>
+        switch(name){
+            case 'sky_cities':return {cities:cities.map(([zh,en])=>[zh,en])}
+            case 'sky_weather':{
+                if(!enabled('weather'))return disabled('weather')
+                const city=lookup(a.city)
+                const site=city?{lat:city[2],lon:city[3]}:a.city==='current'?c.site():null
+                if(!site)return {error:a.city==='current'?'location_required':'unknown_city'}
+                return {city:city?.[0]??cityName(),...await skyWeather(site,config.features.weather)}
+            }
+            case 'sky_gps':case 'sky_city':case 'sky_coordinates':{
+                if(!enabled('location'))return disabled('location')
+                let site:Site|null
+                if(name==='sky_city'){
+                    const city=lookup(a.city)
+                    if(!city)return {error:'unknown_city'}
+                    site={lat:city[2],lon:city[3]}
+                }else if(name==='sky_gps'){
+                    if(!enabled('gps')||!window.FieldSky?.gps)return disabled('gps')
+                    site=await gps(config.native.gpsTimeoutMs)
+                }else site={lat:Number(a.lat),lon:Number(a.lon)}
+                if(!validSite(site))return {error:'location_unavailable'}
+                c.setSite(site)
+                c.save()
+                return {hasSite:true,city:cityName()}
+            }
+            case 'sky_time':{
+                if(!enabled('time'))return disabled('time')
+                const d=new Date(a.localTime)
+                if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(a.localTime)||!Number.isFinite(+d)||
+                    d.getFullYear()<config.time.firstYear||d.getFullYear()>config.time.lastYear||
+                    new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)!==a.localTime)return {error:'invalid_local_time'}
+                c.time(+d)
+                return {localTime:a.localTime}
+            }
+            case 'sky_layer':{
+                if(!enabled('constellations'))return disabled('constellations')
+                const [all,center]=layers[a.layer as keyof typeof layers]
+                const id=a.mode==='center'?center:a.mode==='all'?all:all+'Off'
+                const radio=document.getElementById(id)
+                if(!radio)return disabled(id)
+                radio.click()
+                break
+            }
+            case 'sky_adjust':{
+                const value=Number(a.value)
+                if(a.setting==='opacity'||a.setting==='blur'){
+                    if(value<0||value>(a.setting==='opacity'?1:24))return {error:'out_of_range'}
+                    if(a.setting==='opacity')config.glassOpacity=value
+                    else config.glassBlurPx=value
+                    document.documentElement.style.setProperty('--glass-'+a.setting,value+(a.setting==='blur'?'px':''))
+                }else{
+                    if(!enabled(a.setting))return disabled(a.setting)
+                    const input=node(a.setting) as HTMLInputElement
+                    if(value<Number(input.min)||value>Number(input.max))return {error:'out_of_range'}
+                    input.value=String(value)
+                    input.dispatchEvent(new Event('input'))
+                }
+                break
+            }
+            case 'sky_accent':
+                if(!/^#[0-9a-f]{6}$/i.test(a.color))return {error:'invalid_color'}
+                ;(config.interface??={}).accent=a.color
+                document.documentElement.style.setProperty('--accent',a.color)
+                break
+            case 'sky_move':{
+                if(!enabled('menuDrag'))return disabled('menuDrag')
+                const key=a.icon as keyof Icons, icon=config.layout.icons?.[key]
+                const el=node(key==='aiChat'?'ai-chat':['tools','graphics'].includes(key)?key+'-menu':key)
+                if(!icon||el.hidden)return disabled(key)
+                const previous={...icon},before=el.style.cssText
+                icon.xPercent=Number(a.x)
+                icon.yPercent=Number(a.y)
+                el.dispatchEvent(new Event('skyLayout'))
+                const rect=el.getBoundingClientRect()
+                for(const other of Array.from(document.querySelectorAll<HTMLElement>('.corner,.shortcut'))){
+                    if(other.hidden||other===el)continue
+                    const r=other.getBoundingClientRect()
+                    if(Math.abs(rect.left-r.left)<44&&Math.abs(rect.top-r.top)<44){
+                        delete icon.xPercent
+                        delete icon.yPercent
+                        Object.assign(icon,previous)
+                        el.style.cssText=before
+                        el.dispatchEvent(new Event('skyLayout'))
+                        return {error:'icon_overlap'}
+                    }
+                }
+                c.save()
+                return {icon:key,x:icon.xPercent,y:icon.yPercent}
+            }
+            case 'sky_switch':{
+                const key=a.feature,on=args.on===true
+                if(!enabled(key))return disabled(key)
+                if(key==='follow'){
+                    if(!window.FieldSky)return {error:'sensor_unavailable'}
+                    c.track(on)
+                    return {following:on}
+                }
+                if(key==='music'){
+                    if(appearance().music!==on)node('music').click()
+                }else{
+                    if(on)hidden.delete(key)
+                    else hidden.add(key)
+                    c.redraw()
+                }
+                break
+            }
+            case 'sky_terrain':{
+                if(!enabled('ground')||!enabled('terrain'))return disabled('terrain')
+                const select=node('terrain') as HTMLSelectElement
+                if(select.disabled)return {error:'busy'}
+                select.value=a.terrain
+                await select.onchange?.call(select,new Event('change'))
+                if(select.value!==a.terrain)return {error:'terrain_unavailable'}
+                break
+            }
+            case 'sky_details':
+                if(!enabled('objectDetails'))return disabled('objectDetails')
+                if(!c.details(a.id))return {error:'unknown_target'}
+                return {opened:a.id}
+            case 'sky_panel':{
+                const id=({time:'speed',location:'place',weather:'weather',starVerse:'verse-control',search:'search',
+                    constellations:'constellations',graphics:'graphics-menu',tools:'tools-menu'} as Record<string,string>)[a.panel]
+                const target=node(id)
+                if(target.hidden)return disabled(a.panel)
+                if(a.panel==='tools'||a.panel==='graphics'||a.panel==='constellations'){
+                    const chat=node('chat-editor') as HTMLDialogElement
+                    if(chat.open)chat.close()
+                }
+                const menu=target.closest('details')
+                if(menu)menu.open=true
+                if(!target.matches('details'))target.click()
+                return {opened:a.panel}
+            }
+            default:return {error:'unknown_tool'}
+        }
+        c.save()
+        return appearance()
+    }
+    return {visible,appearance,extra}
+}

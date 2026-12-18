@@ -1,5 +1,6 @@
 import { setupChat } from './chat.js';
 import { cities } from './cities.js';
+import { skyActions } from './sky-actions.js';
 import { skyController } from './sky-tools.js';
 import { objectDetails } from './details.js';
 import { musicControl } from './music.js';
@@ -590,7 +591,7 @@ async function start() {
             selected: selected?.[0] ?? '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const signature = JSON.stringify([snapshot, config.layout.icons, ground?.terrain, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
+        const signature = JSON.stringify([snapshot, config.interface, config.glassOpacity, config.glassBlurPx, config.layout.icons, ground?.terrain, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
         if (signature === lastSnapshot)
             return;
         if (config.rememberPreferences)
@@ -672,10 +673,10 @@ async function start() {
         const sun = directions.get('Sun') ?? solarDirections(site, clock.now()).get('Sun');
         const t = fadeDegrees > 0 ? clamp(-view.alt / fadeDegrees, 0, 1) : 0;
         const fade = t * t * (3 - 2 * t);
-        const darken = ground?.blackBelowHorizon !== false;
+        const darken = actions.visible('ground') && ground?.blackBelowHorizon !== false;
         const skyOpacity = darken ? 1 - fade : 1;
-        const groundOpacity = enabled('ground') ? 1 - (darken ? 1 : maxTransparency) * fade : 0;
-        const daylight = enabled('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) * skyOpacity : 0;
+        const groundOpacity = actions.visible('ground') ? 1 - (darken ? 1 : maxTransparency) * fade : 0;
+        const daylight = actions.visible('atmosphere') ? clamp((sun.alt + 12) / 18, 0, 1) * skyOpacity : 0;
         const canvasSky = skyOpacity < 1 || colorful || !!galaxy || equidistant || !engine || skyLight < 1;
         if (engine)
             sky.style.opacity = canvasSky ? '0' : '1';
@@ -689,7 +690,7 @@ async function start() {
                 background.fillStyle = '#000';
                 background.fillRect(0, 0, w, h);
             }
-            else if (enabled('atmosphere'))
+            else if (actions.visible('atmosphere'))
                 scene.atmosphere(background, sun);
             else {
                 background.fillStyle = '#020508';
@@ -828,7 +829,7 @@ async function start() {
                 pen.arc(p.x, p.y, style?.radius ?? Math.max(.65, 2.7 - s[3] * .33), 0, 2 * Math.PI);
                 pen.fill();
             }
-            if (enabled('starNames') && (s[4] || s[5]) && s[3] < 1.5) {
+            if (actions.visible('starNames') && (s[4] || s[5]) && s[3] < 1.5) {
                 pen.fillStyle = colorful && daylight > .25 ? '#e2efff' : '#82969b';
                 pen.font = '12px sans-serif';
                 const name = title(s);
@@ -865,7 +866,7 @@ async function start() {
             drawGround(pen, view, fov, w, h, equidistant, daylight);
             pen.globalAlpha = 1;
         }
-        if (enabled('directions'))
+        if (actions.visible('directions'))
             for (const [i, label] of [msg.north, msg.east, msg.south, msg.west].entries()) {
                 const p = project({ az: i * 90, alt: 0 });
                 if (p.depth > .05) {
@@ -906,13 +907,24 @@ async function start() {
             pen.lineWidth = 1;
         }
     }
+    const actions = skyActions({ config, enabled, site: () => hasSite ? site : null, setSite, track, save: flushState,
+        redraw: () => { dirty = true; }, time: ms => clock.setOffset((ms - Date.now()) / 60000),
+        details: id => {
+            const target = targets.get(id);
+            if (!target || !details?.has(id))
+                return false;
+            selectTarget(target, true);
+            return true;
+        }
+    });
     if (enabled('skyTools'))
         Object.assign(window, { fieldSkyTool: skyController({
-                enabled, targets, night, speed: clock.setRate, live: clock.live,
+                enabled, targets, night, extra: actions.extra, speed: clock.setRate, live: clock.live,
                 state: () => ({
                     azimuth: view.az, altitude: view.alt, fov, minFov: config.view.minFov, maxFov: config.view.maxFov,
                     selected: selected?.[0] ?? null, following, night: document.body.classList.contains('night'),
-                    hasSite, time: new Date(clock.now()).toISOString(), rate: clock.rate()
+                    hasSite, time: new Date(clock.now()).toISOString(), rate: clock.rate(),
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, display: actions.appearance()
                 }),
                 center: star => {
                     selectTarget(star, false);

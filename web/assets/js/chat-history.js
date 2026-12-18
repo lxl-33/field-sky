@@ -16,8 +16,9 @@ export class ChatHistory {
         const actions = [];
         return {
             body: history.length ? { prompt, history } : { prompt },
-            record(name, args, result) {
-                if (!result || result.error)
+            record(name, args, value) {
+                const result = value;
+                if (!result || result.error || name === 'sky_coordinates')
                     return;
                 const targets = result.matches?.slice(0, 5).map(item => item.id) ?? result.state?.selected;
                 actions.push(JSON.stringify({ name, args, targets }).slice(0, 400));

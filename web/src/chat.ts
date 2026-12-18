@@ -48,7 +48,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
             }
             if(document.hidden)return msg.chatPaused
             if(i===10||!step.cursor||!window.fieldSkyTool)return msg.chatFailed
-            const result=window.fieldSkyTool(step.name,step.args)
+            const result=await window.fieldSkyTool(step.name,step.args)
             turn.record(step.name,step.args,result)
             body={cursor:step.cursor,result}
         }

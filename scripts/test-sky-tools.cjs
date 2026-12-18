@@ -16,6 +16,18 @@ async function test(){
             assert.ok((await run(name,args)).error)
         }
         assert.deepEqual((await run('sky_state',{})).state,state)
+        await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:{
+            timezone:'Asia/Shanghai',current:{time:1770000000,temperature_2m:22,cloud_cover:37,weather_code:2,wind_speed_10m:4},
+            hourly:{time:[]}
+        }}))
+        assert.equal((await run('sky_city',{city:'成都'})).city,'成都')
+        const forecast=await run('sky_weather',{city:'Shanghai'})
+        assert.equal(forecast.cloudPercent,37)
+        assert.equal(forecast.city,'上海')
+        assert.equal((await run('sky_state',{})).state.display.city,'成都')
+        assert.equal((await run('sky_weather',{city:'current'})).city,'成都')
+        await page.route('https://api.open-meteo.com/**',route=>route.abort())
+        assert.equal((await run('sky_weather',{city:'current'})).error,'forecast_unavailable')
         const call=(name,args)=>({type:'function_call',name,arguments:JSON.stringify(args),call_id:name})
         const reply=await ask('定位天狼星',run,'mock',async body=>{
             assert.deepEqual(body.tools,skyTools)

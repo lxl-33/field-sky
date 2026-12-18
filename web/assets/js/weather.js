@@ -43,6 +43,37 @@ export function nextWindow(data, site, now, options) {
     }
     return best;
 }
+async function forecast(site, signal) {
+    const latitude = site.lat.toFixed(2), longitude = site.lon.toFixed(2);
+    const query = new URLSearchParams({ latitude, longitude, timezone: 'auto', timeformat: 'unixtime', forecast_days: '7',
+        current: 'temperature_2m,cloud_cover,weather_code,wind_speed_10m', hourly: 'cloud_cover,precipitation_probability,weather_code' });
+    const response = await fetch('https://api.open-meteo.com/v1/forecast?' + query, { signal, cache: 'no-store', referrerPolicy: 'no-referrer' });
+    if (!response.ok)
+        throw Error('forecast');
+    const data = await response.json();
+    const c = data.current;
+    if (![c.time, c.temperature_2m, c.cloud_cover, c.weather_code, c.wind_speed_10m].every(Number.isFinite))
+        throw Error('incomplete');
+    return data;
+}
+export async function skyWeather(site, options) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+        const data = await forecast(site, controller.signal);
+        const c = data.current, best = nextWindow(data, site, Date.now(), options);
+        const format = new Intl.DateTimeFormat('sv-SE', { timeZone: data.timezone, dateStyle: 'short', timeStyle: 'short' });
+        return { source: 'Open-Meteo', timezone: data.timezone, localTime: format.format(c.time * 1000),
+            temperatureC: c.temperature_2m, cloudPercent: c.cloud_cover, windKmh: c.wind_speed_10m, weatherCode: c.weather_code,
+            nextWindow: best ? { start: format.format(best.start), end: format.format(best.end), maxCloudPercent: best.cloud, maxRainPercent: best.rain } : null };
+    }
+    catch {
+        return { error: 'forecast_unavailable' };
+    }
+    finally {
+        clearTimeout(timer);
+    }
+}
 export function weatherTool(locale, options, getSite) {
     const zh = locale.startsWith('zh');
     const text = (cn, en) => zh ? cn : en;
@@ -79,22 +110,15 @@ export function weatherTool(locale, options, getSite) {
             return;
         }
         const latitude = site.lat.toFixed(2), longitude = site.lon.toFixed(2);
-        const query = new URLSearchParams({ latitude, longitude, timezone: 'auto', timeformat: 'unixtime', forecast_days: '7',
-            current: 'temperature_2m,cloud_cover,weather_code,wind_speed_10m', hourly: 'cloud_cover,precipitation_probability,weather_code' });
         const request = new AbortController();
         pending = request;
         row(text('正在获取天气…', 'Getting forecast…'));
         const timer = setTimeout(() => request.abort(), 15000);
         try {
-            const response = await fetch('https://api.open-meteo.com/v1/forecast?' + query, { signal: request.signal, cache: 'no-store', referrerPolicy: 'no-referrer' });
-            if (!response.ok)
-                throw Error('forecast');
-            const data = await response.json();
+            const data = await forecast(site, request.signal);
             if (pending !== request)
                 return;
             const c = data.current;
-            if (![c.time, c.temperature_2m, c.cloud_cover, c.weather_code, c.wind_speed_10m].every(Number.isFinite))
-                throw Error('incomplete');
             const format = new Intl.DateTimeFormat(locale, { timeZone: data.timezone, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
             const best = nextWindow(data, site, Date.now(), options);
             content.replaceChildren();

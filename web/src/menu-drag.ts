@@ -36,6 +36,7 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,dragga
             panel.style.bottom=below>=above?'auto':'calc(100% + 4px)'
             panel.style.maxHeight=Math.max(0,Math.max(above,below)-4)+'px'
         }
+        menu.addEventListener('skyLayout',layout)
         new ResizeObserver(layout).observe(bounds)
         layout()
         if(!draggable)continue

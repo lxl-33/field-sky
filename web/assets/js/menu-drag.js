@@ -35,6 +35,7 @@ export function configureMenuIcons(menus, icons, draggable, save) {
             panel.style.bottom = below >= above ? 'auto' : 'calc(100% + 4px)';
             panel.style.maxHeight = Math.max(0, Math.max(above, below) - 4) + 'px';
         }
+        menu.addEventListener('skyLayout', layout);
         new ResizeObserver(layout).observe(bounds);
         layout();
         if (!draggable)

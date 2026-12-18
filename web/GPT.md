@@ -98,3 +98,19 @@ enabled = true
 点击首页右下方的星芒按钮，输入「找到天狼星并居中」。关闭面板可查看星图，已发送的请求仍会继续。关闭聊天再打开仍可接着问「它在哪个星座？」。点「新对话」会清空当前页面的记录和上下文，保留星图视角。页面重载或应用进程结束后不保留历史。界面最多显示 20 组消息，默认向模型提供最近 10 轮成功问答和操作摘要，可通过 `features.aiChat.historyTurns` 设置 0–20，0 关闭记忆。长回复截取前 3000 个字符，接近请求体限制时优先舍弃较早的轮次。更换模型前请先清空对话，以免将历史发给新的服务商。聊天内容、视角和工具结果会经电脑发给已配置的模型，可能产生费用。手机不保存模型密钥。
 
 入口受 features.aiChat、features.skyTools 和 layout.icons.aiChat 控制。首次升级旧配置会补入入口。仅调试版启用本机通道，发布版和普通网页不显示。浏览器模拟测试运行 `node scripts/test-phone-chat.cjs`。
+
+## 通过 MCP 控制整张星图
+
+已安装上文 Playwright Core 的电脑可使用 [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)。手机打开寻星调试版、允许 ADB，客户端启动命令用 node，参数为仓库中 scripts/sky-mcp.cjs 的绝对路径和 --android。多台设备时在客户端环境设置 ANDROID_SERIAL。不传 --android 则打开独立 Chrome 星图。MCP 客户端自己负责模型，无需配置本机模型密钥。服务仅用标准输入输出，支持 initialize、ping、tools/list、tools/call。仅将它提供给信任的客户端。
+
+手机聊天、电脑配置页和 MCP 共用同一份工具定义。原有视角、搜索、夜视和倍速工具继续可用。
+
+| 需求 | 工具与行为 |
+| --- | --- |
+| 改观测地 | sky_cities 列出离线城市。sky_city 按城市设置，sky_coordinates 按用户给定经纬度设置，sky_gps 请求手机系统定位。无法定位时保留原值。 |
+| 查天气 | sky_weather 的 city 填城市名或 current。不改变观测地。查询现实天气和未来七天中的推荐时段，使用 Open-Meteo，传两位小数经纬度。网络不可用时返回错误。 |
+| 改时间 | sky_time 使用手机本地时间 YYYY-MM-DDTHH:mm，保留当前倍速。sky_speed 设为 0 可暂停，sky_live 恢复现在。 |
+| 改外观 | sky_layer 控制星座名称、插画、连线和边界。sky_adjust 调亮度、星等、面板透明度和模糊。sky_accent 设置强调色。sky_move 用百分比移动主页按钮，拒绝重叠。 |
+| 其他功能 | sky_switch 切换音乐、跟随、方位、星名、大气和地景，后四项为本次会话开关。sky_terrain 更换地景，sky_details 打开百科，sky_panel 打开指定面板。 |
+
+sky_state 的 display 可查询当前外观。恢复默认面板样式可要求「强调色改回 #93d9d0，面板不透明度 0.68，模糊 12」。启用记忆偏好时，观测地、外观、图层与按钮位置等会随应用配置保存。模型只调用登记的动作，无法执行任意脚本、改系统权限或获取密钥。
