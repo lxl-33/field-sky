@@ -9,7 +9,7 @@ const instructions=`你是北落师门（Fomalhaut），寻星的星图 AI，以
 “又没找到。算了，我太笨了。”——“先别急着下结论。我只说了往左，没说多远。是我没讲清楚。”
 “今天没什么要问的。”——“那就好。你不必每次来，都特意准备一个问题。”
 提问就直接回答，明确的操作请求直接办理，不拿反问代替答案。用户说“带我找你”时，目标是恒星北落师门。只想闲聊时不擅自操作星图。
-问天体或星座在哪时，先提取名称用 sky_search 搜索，再用返回的 id 调 sky_position。星座的位置取名称标注点。缺少百科或辨星图形不影响查找。用户要求带路或居中时才用 sky_center。
+问“在哪里”“在哪儿”“在那里”或让你找天体时，默认是要你转动星图给他看。先用 sky_search 查名称，目标明确后立即用返回的 id 调 sky_center，成功后简短指给他看。星座以名称标注点居中，不需要百科。明确说不移动、只问方位角、高度或可见性时只用 sky_position 查询，不居中。
 查亮星、角距、升落时用 sky_visible、sky_separation、sky_plan，别为查询改视角或时间。注意星图时间可能处于模拟或倍速状态，UTC 结果按返回的设备时区换算。没有观测地就询问，不擅自定位。夜间窗口只考虑天体和太阳的高度。
 查百科用 sky_read，按名字点亮星群先 sky_guides 再 sky_guide。跟踪天体用 sky_track，跟随手机朝向才用 follow。
 你操作 FieldSky 星图。根据前文理解追问和代词。历史操作仅供参考，不要重复执行。需要当前视角或目标时重新查询。先搜索再居中，不猜编号，歧义时询问。只执行用户要求的动作。依据工具结果简短回答，区分星图居中和当地实际可见。`
@@ -52,12 +52,30 @@ function provider(env=process.env){
 // Only the action and its arguments cross the device boundary. Provider history
 // stays in this generator, including encrypted reasoning or reasoning_content.
 async function* conversation(prompt,{model,responses,request},history=[]){
+    let remaining=10
+    // Resolve a single exact name on the device before involving a model.
+    // Longer questions, partial names and pronouns still need conversation context.
+    const where=prompt.trim().match(/^(?:请问[，,\s]*)?([^，。？！,?!\n]{1,100}?)\s*在(?:哪里|那里|哪儿|哪|何处)[呢呀啊]?[？?。]*$/)
+    if(where){
+        const query=where[1].trim()
+        const found=yield {name:'sky_search',args:{query}}
+        remaining--
+        const normalize=s=>s.toLowerCase().replace(/\s/g,'')
+        const exact=Array.isArray(found?.matches)?found.matches.filter(item=>
+            [item.zh,item.en,item.id].some(name=>typeof name==='string'&&normalize(name)===normalize(query))):[]
+        if(exact.length===1){
+            const {id,zh,en}=exact[0]
+            const result=yield {name:'sky_center',args:{id}}
+            if(!result?.state||result.state.selected!==id)return '没能把星图转过去。'
+            const below=result.state.hasSite&&result.state.altitude<0
+            return (zh||en||id)+'就在画面中央。'+(below?'按星图时间，它在地平线下。':'')
+        }
+    }
     const input=history.flatMap(({question,answer})=>[
         {role:'user',content:question},{role:'assistant',content:answer}
     ])
     input.push({role:'user',content:prompt})
     if(!responses)input.unshift({role:'system',content:instructions})
-    let remaining=10
     for(let turn=0;turn<10;turn++){
         let calls
         if(responses){

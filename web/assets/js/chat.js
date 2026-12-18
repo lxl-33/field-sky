@@ -53,6 +53,8 @@ export function setupChat(msg, historyTurns) {
             if (i === 10 || !step.cursor || !window.fieldSkyTool)
                 return msg.chatFailed;
             const result = await window.fieldSkyTool(step.name, step.args);
+            if (step.name === 'sky_center' && result?.state?.selected === step.args.id)
+                log.classList.add('show-target');
             turn.record(step.name, step.args, result);
             body = { cursor: step.cursor, result };
         }
@@ -71,6 +73,7 @@ export function setupChat(msg, historyTurns) {
         history.clear();
         resize.disconnect();
         log.querySelectorAll('article').forEach(node => node.remove());
+        log.classList.remove('show-target');
         log.style.height = '';
         reset.hidden = true;
         input.value = '';
@@ -86,6 +89,7 @@ export function setupChat(msg, historyTurns) {
         input.value = '';
         input.placeholder = msg.chatNext;
         input.blur();
+        log.classList.remove('show-target');
         const question = document.createElement('p'), answer = document.createElement('div');
         question.className = 'question';
         question.textContent = prompt;

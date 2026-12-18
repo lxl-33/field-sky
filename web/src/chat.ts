@@ -49,6 +49,8 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
             if(document.hidden)return msg.chatPaused
             if(i===10||!step.cursor||!window.fieldSkyTool)return msg.chatFailed
             const result=await window.fieldSkyTool(step.name,step.args)
+            if(step.name==='sky_center'&&(result as {state?:{selected:string}})?.state?.selected===step.args.id)
+                log.classList.add('show-target')
             turn.record(step.name,step.args,result)
             body={cursor:step.cursor,result}
         }
@@ -66,6 +68,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         history.clear()
         resize.disconnect()
         log.querySelectorAll('article').forEach(node=>node.remove())
+        log.classList.remove('show-target')
         log.style.height=''
         reset.hidden=true
         input.value=''
@@ -80,6 +83,7 @@ export function setupChat(msg:ReturnType<typeof language>['messages'],historyTur
         input.value=''
         input.placeholder=msg.chatNext
         input.blur()
+        log.classList.remove('show-target')
         const question=document.createElement('p'),answer=document.createElement('div')
         question.className='question'
         question.textContent=prompt

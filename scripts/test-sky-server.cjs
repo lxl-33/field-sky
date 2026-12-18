@@ -59,7 +59,7 @@ async function test(){
                     assert.equal(body.input.at(-1).output,JSON.stringify(result))
                 }else{
                     assert.equal(route,'/chat/completions')
-                    assert.equal(body.tools[0].function.name,'sky_state')
+                    assert.ok(body.tools.some(tool=>tool.function.name==='sky_state'))
                     assert.equal(body.messages.at(-2).reasoning_content,'private-marker')
                     assert.deepEqual(body.messages.at(-1),{role:'tool',tool_call_id:'c1',content:JSON.stringify(result)})
                 }
@@ -84,6 +84,20 @@ async function test(){
                 const next={cursor:step.cursor,result}
                 assert.equal((await post(next)).status,200)
                 assert.equal((await post(next)).status,410)
+                const requestCount=requests.length
+                const dog={id:'CMi',zh:'小犬座',en:'Canis Minor'}
+                for(const prompt of ['小犬座在哪里','小犬座在那里？','请问，Canis Minor 在哪儿','CMi 在哪']){
+                    const calls=[]
+                    const shown=await send(prompt,async(name,args)=>{
+                        calls.push(name)
+                        if(name==='sky_search')return {matches:[dog,{id:'CMa',zh:'大犬座',en:'Canis Major'}]}
+                        assert.deepEqual(args,{id:'CMi'})
+                        return {state:{selected:args.id,hasSite:true,altitude:-5}}
+                    })
+                    assert.deepEqual(calls,['sky_search','sky_center'])
+                    assert.match(shown,/小犬座.*画面中央.*地平线下/)
+                }
+                assert.equal(requests.length,requestCount)
                 for(const {body} of requests.slice(start)){
                     if(type!=='openai')assert.equal(body.messages[0].role,'system')
                     const prompt=type==='openai'?body.instructions:body.messages[0].content
@@ -91,6 +105,7 @@ async function test(){
                     assert.match(prompt,/孤悬南天，独自明亮。/)
                     assert.match(prompt,/冷嘲热讽/)
                     assert.match(prompt,/带我找你.*北落师门/)
+                    assert.match(prompt,/在哪里.*sky_search.*sky_center.*只问方位角.*sky_position/)
                     assert.match(prompt,/区分星图居中和当地实际可见/)
                     instructions??=prompt
                     assert.equal(prompt,instructions)

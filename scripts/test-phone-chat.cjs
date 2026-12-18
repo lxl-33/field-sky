@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright-core')
 const fs=require('node:fs')
+const {conversation}=require('./sky-model.cjs')
 
 async function test(){
     const browser=await chromium.launch({channel:'chrome'})
@@ -12,19 +13,26 @@ async function test(){
             page.setDefaultTimeout(10000)
             const errors=[]
             page.on('pageerror',error=>errors.push(error.message))
+            let navigation
+            await page.exposeFunction('navigateStep',async body=>{
+                if(body.prompt)navigation=conversation(body.prompt,{request:assert.fail},body.history)
+                const step=await navigation.next(body.result)
+                return step.done?{text:step.value}:{...step.value,cursor:'navigate'}
+            })
             await page.addInitScript(mode=>{
                 window.calls=[]
                 window.FieldSky={
                     configure(){},readState(){return ''},writeConfig(){},follow(){},setObserver(){},languages(){return mode==='english'?'en-US':'zh-CN'},
                     supportsChat(){return mode!=='release'},
-                    chatStep(id,json){
+                    async chatStep(id,json){
                         const body=JSON.parse(json)
                         window.calls.push(body)
                         const markdown='## 冬夜的天狼星\n\n**天狼星** 位于大犬座，是夜空中最亮的恒星。\n\n- 视星等约 **−1.46**\n- 距离约 *8.6 光年*\n\n> 顺着猎户座腰带的三星向东南延伸。'
                         const response=body.prompt==='怎么找到天狼星？'?{status:200,step:{text:markdown}}:
                             body.prompt==='long'?{status:200,step:{text:markdown+'\n\n'+('1. 观测位置 `HIP 32349`\n').repeat(30)+'\n|名称|星等|\n|---|---|\n|天狼星|−1.46|\n\n![图](https://invalid.example/test)<img src=x>'}}:
                             body.prompt==='offline'?{status:0}:body.prompt==='setup'?{status:503}:
-                            body.prompt==='小犬座在哪里？'?{status:200,step:{name:'sky_search',args:{query:body.prompt},cursor:'find'}}:
+                            body.prompt==='小犬座在哪里？'||body.cursor==='navigate'?{status:200,step:await window.navigateStep(body)}:
+                            body.prompt==='只告诉我天狼星的方位，不要转动星图'?{status:200,step:{name:'sky_search',args:{query:'天狼星'},cursor:'find'}}:
                             body.cursor==='find'?{status:200,step:{name:'sky_position',args:{id:body.result.matches[0].id},cursor:'position'}}:
                             body.cursor==='position'?{status:200,step:{text:body.result.zh+' 高度 '+body.result.altitude+'°'}}:
                             {status:200,step:body.prompt?{name:'sky_search',args:{query:body.prompt},cursor:'1'}:
@@ -124,9 +132,24 @@ async function test(){
                 await ai.click()
                 await submit('北落师门')
                 assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/HIP 113368/)
+                await page.evaluate(()=>window.fieldSkyTool('sky_speed',{rate:0}))
                 await submit('小犬座在哪里？')
-                assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/小犬座 高度 -?[\d.]+°/)
-                assert.match(await page.locator('#target-name').textContent(),/北落师门/)
+                assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/小犬座就在画面中央/)
+                assert.match(await page.locator('#target-name').textContent(),/小犬座/)
+                const state=()=>page.evaluate(()=>window.fieldSkyTool('sky_state',{}).state)
+                const centered=await state()
+                const position=await page.evaluate(()=>window.fieldSkyTool('sky_position',{id:'CMi'}))
+                assert.equal(centered.selected,'CMi')
+                assert.equal(Math.round(centered.azimuth*100)/100%360,position.azimuth)
+                assert.equal(Math.round(centered.altitude*100)/100,position.altitude)
+                for(const [width,height] of [[360,740],[740,360]]){
+                    await page.setViewportSize({width,height})
+                    assert.ok((await page.locator('#chat-editor').boundingBox()).y>height/2)
+                }
+                await submit('只告诉我天狼星的方位，不要转动星图')
+                assert.match(await page.locator('#chat-log article:last-child .answer').textContent(),/天狼星 高度 -?[\d.]+°/)
+                assert.deepEqual(await state(),centered)
+                assert.equal(await page.locator('#chat-log.show-target').count(),0)
             }else assert.equal(await page.locator('#ai-chat').isVisible(),false)
             assert.deepEqual(errors,[])
             await page.close()

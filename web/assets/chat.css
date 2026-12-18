@@ -16,6 +16,7 @@ main:has(#chat-editor[open])>:is(.corner,.shortcut,.controls,#star-verse,#slot-f
     padding:0 5px;overflow-wrap:anywhere;font-size:16px;line-height:1.7;user-select:text;
     scrollbar-width:thin;scrollbar-color:var(--accent) transparent;overflow-anchor:none
 }
+#chat-log.show-target{max-height:min(42dvh,max(44px,calc(50dvh - 96px - var(--keyboard-gap,12px) - env(safe-area-inset-bottom))))}
 #chat-intro{font:16px/1.7 var(--serif);letter-spacing:.04em;padding-top:4px}
 #chat-intro #chat-title{font:500 23px/1.5 var(--serif);letter-spacing:.12em;color:var(--accent);margin-bottom:3px}
 #chat-intro small{display:block;margin-top:15px;font:12px/1.6 system-ui,sans-serif;letter-spacing:0;color:#c1cbd7}
