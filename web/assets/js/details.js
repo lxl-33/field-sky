@@ -280,6 +280,23 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
             button.dataset.chapter = '4';
         }
         article.replaceChildren();
+        if (cards?.has(id)) {
+            const group = add(article, 'section', '', 'star-data');
+            const curated = Object.hasOwn(entries, id);
+            // Append to this card's own node so a late fetch cannot populate a different star.
+            cards.measurements(id, curated).then(({ rows, note }) => {
+                if (!group.isConnected || !rows.length)
+                    return;
+                add(group, 'h3', zh ? '星表参数' : 'Stellar parameters');
+                const list = add(group, 'dl');
+                for (const [label, value] of rows) {
+                    add(list, 'dt', label);
+                    add(list, 'dd', value);
+                }
+                if (note)
+                    add(group, 'small', note);
+            });
+        }
         for (const [heading, text] of copy.sections) {
             add(article, 'h3', heading);
             add(article, 'p', text);
@@ -289,7 +306,8 @@ export async function objectDetails(options, zh, name, go, redraw, cards) {
                 add(article, 'h3', zh ? '未来 24 小时 · 几何估算' : 'Next 24 hours · geometric estimate');
                 add(article, 'p', '', 'star-horizon');
             }
-            add(article, 'small', entry.source);
+            if (!Object.hasOwn(entries, id))
+                add(article, 'small', entry.source);
         }
         for (const target of relatedIds(entry)) {
             const link = add(related, 'button', (zh ? '继续寻星  ·  ' : 'Explore  ·  ') + name(target) + '  →');

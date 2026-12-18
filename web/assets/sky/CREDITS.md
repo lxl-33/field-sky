@@ -36,3 +36,22 @@ node scripts/test-milky-way.mjs
 `chinese.json` 改编自 [Stellarium 中国星官](https://github.com/Stellarium/stellarium/tree/master/skycultures/chinese) 的 common_names，原作者 Karrie Berglund、孙树伟（Sun Shuwei）等，主要据伊世同《中西对照恒星图表》。原数据和本派生文件均按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。仅选取本星表覆盖的中文名，按 HIP 最亮分量或明确指定的 Gaia DR3 编号匹配，去重并附暗星定位信息。应用优先保留原有惯用名。
 
 运行 `python3 scripts/star-names.py /path/to/stellarium/stars/hip_gaia3 /path/to/stellarium/skycultures/chinese/index.json` 重建。暗星行末尾的序号由与 faint.bin 相同的分区和排序生成。
+
+## 光谱、有效温度与距离
+
+`physics.bin` 取自上述三份恒星表、`stars_hip_sp_0v0_6.cat` 和 [ESA Gaia DR3](https://gea.esac.esa.int/archive/) 的 [gaia_source](https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html)。数据由 ESA 的 Gaia 任务提供，由 Gaia Data Processing and Analysis Consortium (DPAC) 处理，资助来自参与 Gaia 多边协议的各国机构。参见 [Gaia DR3 数据说明](https://www.cosmos.esa.int/web/gaia/dr3) 和 [GSP-Phot 的验证及局限](https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu8par/sec_cu8par_apsis/ssec_cu8par_apsis_gspphot.html)。
+
+在 Gaia Archive 执行以下 ADQL，输出上限设为 500000，导出 165322 行 CSV。保留 source_id 原始十进制整数，勿经浮点数或表格软件转换。
+
+```sql
+SELECT source_id,teff_gspphot,teff_gspphot_lower,teff_gspphot_upper,
+       distance_gspphot,distance_gspphot_lower,distance_gspphot_upper
+FROM gaiadr3.gaia_source
+WHERE phot_g_mean_mag < 9.5 AND teff_gspphot IS NOT NULL
+```
+
+运行 `python3 scripts/star-physics.py /path/to/stellarium/stars/hip_gaia3 gaia.csv`。按 DR3 编号匹配，不用坐标近邻。GSP-Phot 假定单星，区间不能反映全部系统误差。以下为应用展示时采用的筛选规则。
+
+- 有效温度取模型中值，要求 16% 至 84% 分位区间宽度不超过中值的 10%。不根据星色推断缺失温度。
+- 距离要求正视差、正误差且信噪比大于 10。信噪比大于 20、模型距离区间宽度不超过 20%、与视差倒数相差小于 10% 时使用模型距离。其余通过筛选的用视差倒数近似。人工百科保留专门核对的距离。
+- FSP1 后为字典字节数和记录数（小端 uint32），再接 UTF-8 光谱字典和按编号升序的 16 字节记录。每条为 uint64 编号与四个 uint16，依次存光谱索引、温度 K、视差（0.02 mas）、模型距离（0.1 pc）。零表示缺测。编号与星图一致，HIP 小于一百万，Gaia 保持 64 位，打包时检查唯一性。

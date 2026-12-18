@@ -1,3 +1,4 @@
+import {stellarParameters} from './star-physics.js'
 import {starColor} from './star-style.js'
 import {observationPlan} from './observation-plan.js'
 import type {Site,Star} from './sky.js'
@@ -10,7 +11,8 @@ function tone(bv:number|null|undefined,zh:boolean){
         ['Blue-white','Cool white','White','Warm white','Yellow','Orange','Red-orange'])[i]
 }
 export function starCards(targets:Map<string,Star>,region:(s:Star)=>string,
-                          site:()=>Site|null,zh:boolean){
+                          site:()=>Site|null,zh:boolean,file:string){
+    const parameters=stellarParameters(file)
     const has=(id:string)=>/^(HIP|Gaia|FS) \d+$/.test(id)&&targets.has(id)
     function entry(id:string):Entry{
         const s=targets.get(id)!
@@ -61,5 +63,22 @@ export function starCards(targets:Map<string,Star>,region:(s:Star)=>string,
             above?(zh?'全天在地平线上方':'Always above the horizon'):(zh?'全天在地平线下方':'Always below the horizon')
         return text
     }
-    return {has,entry,horizon}
+    async function measurements(id:string,curated:boolean){
+        const data=await parameters(id)
+        const rows:string[][]=[]
+        const star=targets.get(id)
+        if(curated&&star){
+            rows.push([zh?'星表编号':'Identifier',id])
+            if(star[6]!=null)rows.push(['B−V',star[6].toFixed(2)])
+            rows.push([zh?'赤经 · 赤纬':'RA · Dec',star[1].toFixed(4)+'° · '+star[2].toFixed(4)+'°'])
+        }
+        if(data?.spectrum)rows.push([zh?'光谱型':'Spectrum',data.spectrum])
+        if(data?.temperature)rows.push([zh?'有效温度':'Effective temperature','≈ '+Math.round(data.temperature/10)*10+' K'])
+        if(data?.lightYears&&!curated)rows.push([zh?'距离':'Distance','≈ '+data.lightYears+(zh?' 光年':' ly')])
+        const gaia=data?.temperature||data?.model
+        const origin=gaia?'Gaia DR3 · GSP-Phot':''
+        const distance=data?.lightYears&&!curated&&!data.model?(zh?'星表视差估算':'Parallax estimate'):''
+        return {rows,note:[origin,distance].filter(Boolean).join('  ·  ')}
+    }
+    return {has,entry,horizon,measurements}
 }

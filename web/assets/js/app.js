@@ -547,7 +547,7 @@ async function start() {
         ? starCards(targets, s => {
             const id = regions.at(frameAt(s[1], s[2]), frameAt);
             return regions.labels.find(l => l.id === id)?.name ?? '';
-        }, () => hasSite ? site : null, locale.tag.startsWith('zh')) : undefined;
+        }, () => hasSite ? site : null, locale.tag.startsWith('zh'), detailOptions.parameters ?? 'sky/physics.bin') : undefined;
     const details = enabled('objectDetails') && (detailOptions.catalog || cards)
         ? await objectDetails(detailOptions, locale.tag.startsWith('zh'), id => title(targets.get(id)), id => {
             if (details?.current === id)

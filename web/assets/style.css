@@ -312,6 +312,9 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 .reading .tone-1{color:#ffad91}
 .reading .tone-2{color:#9dd5ff}
 .reading h3{font-size:16px;color:var(--guide-color);margin:18px 0 7px}
+.star-data dl{display:grid;grid-template-columns:auto 1fr;gap:9px 12px;margin:8px 0 12px;font-size:14px}
+.star-data dt{color:#b2c6d6}
+.star-data dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#e3edf8}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rim);padding:10px 0;text-align:center}
 .facts div+div{border-left:1px solid var(--rim)}
 .facts strong{display:block;color:var(--guide-color);font-size:15px;font-weight:500;margin-top:3px}
