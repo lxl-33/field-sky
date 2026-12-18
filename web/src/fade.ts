@@ -10,7 +10,10 @@ export function transitions(duration:number){
         const step=state?Math.max(0,now-state.time)/duration:0
         const value=visible?Math.min(1,(state?.value??0)+step):Math.max(0,(state?.value??0)-step)
         if(value===0&&!visible)states.delete(key)
-        else states.set(key,{value,time:now})
+        else if(state){
+            state.value=value
+            state.time=now
+        }else states.set(key,{value,time:now})
         if(value!==Number(visible))pending=true
         return value*value*(3-2*value)
     }

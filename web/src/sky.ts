@@ -49,14 +49,7 @@ export function screenProject(view:Direction, roll:number, fov:number, w:number,
     const tilt=view.alt*rad, r=roll*rad
     const cosTilt=Math.cos(tilt),sinTilt=Math.sin(tilt),cosRoll=Math.cos(r),sinRoll=Math.sin(r)
     const scale=Math.min(w,h)/(equidistant?fov*rad:2*Math.tan(fov*rad/2))
-    return (p:Direction) => {
-        const delta=(p.az-view.az)*rad, alt=p.alt*rad
-        const cosAlt=Math.cos(alt),sinAlt=Math.sin(alt)
-        const right=Math.sin(delta)*cosAlt
-        const forward=Math.cos(delta)*cosAlt
-        const up=sinAlt*cosTilt-forward*sinTilt
-        const depth=sinAlt*sinTilt+forward*cosTilt
-        const x=right*cosRoll+up*sinRoll, y=right*sinRoll-up*cosRoll
+    function pixel(x:number,y:number,depth:number){
         if(equidistant){
             // Azimuthal equidistant: distance from the centre is the great-circle angle.
             // x and y are unit-vector components, so their squares are bounded.
@@ -67,4 +60,23 @@ export function screenProject(view:Direction, roll:number, fov:number, w:number,
         }
         return {x:w/2+scale*x/Math.max(.001,depth),y:h/2+scale*y/Math.max(.001,depth),depth,dx:x,dy:y}
     }
+    function rotate(p:Direction,project:boolean){
+        const delta=(p.az-view.az)*rad, alt=p.alt*rad
+        const cosAlt=Math.cos(alt),sinAlt=Math.sin(alt)
+        const right=Math.sin(delta)*cosAlt
+        const forward=Math.cos(delta)*cosAlt
+        const up=sinAlt*cosTilt-forward*sinTilt
+        const depth=sinAlt*sinTilt+forward*cosTilt
+        const x=right*cosRoll+up*sinRoll, y=right*sinRoll-up*cosRoll
+        return project?pixel(x,y,depth):{x,y,depth,dx:x,dy:y}
+    }
+    const project=(p:Direction)=>rotate(p,true)
+    // A fixed sky mesh needs only three rotations per frame. Apply that basis
+    // directly to its unit vectors, avoiding a round trip through az/alt.
+    project.fromAxes=([a,b,c]:Direction[])=>{
+        const u=rotate(a,false),v=rotate(b,false),z=rotate(c,false)
+        return (x:number,y:number,h:number)=>pixel(x*u.x+y*v.x+h*z.x,
+            x*u.y+y*v.y+h*z.y,x*u.depth+y*v.depth+h*z.depth)
+    }
+    return project
 }

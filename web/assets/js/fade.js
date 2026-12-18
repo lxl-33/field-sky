@@ -13,6 +13,10 @@ export function transitions(duration) {
         const value = visible ? Math.min(1, (state?.value ?? 0) + step) : Math.max(0, (state?.value ?? 0) - step);
         if (value === 0 && !visible)
             states.delete(key);
+        else if (state) {
+            state.value = value;
+            state.time = now;
+        }
         else
             states.set(key, { value, time: now });
         if (value !== Number(visible))
