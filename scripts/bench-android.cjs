@@ -1,4 +1,5 @@
-// Usage: node scripts/bench-android.cjs   (foreground debug build, one device or ANDROID_SERIAL)
+// Usage: node scripts/bench-android.cjs [day|summer-night|pan] [seconds per scene]
+// Foreground debug build, one device or ANDROID_SERIAL. Omit the scene to run all.
 // One temporary, unsaved configuration. The normal page is reloaded in finally.
 const {android}=require('./fieldsky-gpt.cjs')
 const {execFileSync}=require('node:child_process')
@@ -25,6 +26,10 @@ function stats(times){
     return {frames:times.length,fps:+fps.toFixed(2),p50:pct(.5),p95:pct(.95),p99:pct(.99),over25:intervals.filter(v=>v>25).length}
 }
 async function run(){
+    const scenes=[['summer-night','23:00',27,false],['pan','23:00',27,true],['day','12:00',16,false]]
+    const selected=scenes.filter(([name])=>!process.argv[2]||process.argv[2]==='all'||process.argv[2]===name)
+    const duration=Number(process.argv[3]??4.8)*1000
+    assert(selected.length&&duration>=3000&&duration<=120000,'expected all, day, summer-night or pan and 3–120 seconds')
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
     const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
     Object.assign(config,{rememberPreferences:false,observer:{lat:31,lon:120},state:{}})
@@ -54,22 +59,29 @@ async function run(){
         ;({identifier}=await session.send('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture+')('+JSON.stringify(stringify(config))+')'}))
         await page.reload({waitUntil:'domcontentloaded',timeout:10000})
         await ready()
-        await page.evaluate(()=>{navigator.wakeLock?.request('screen').catch(()=>null)})
         console.log(await page.evaluate(()=>{
             const {display,rate,timezone}=window.fieldSkyTool('sky_state',{}).state
             return {timezone,gpuGalaxy:performance.getEntriesByType('resource').some(e=>e.name.endsWith('/milky-way.webp')),size:[innerWidth,innerHeight],dpr:devicePixelRatio,rate,terrain:display.terrain,layers:display.layers,galaxy:display.milkyWay,
                 dynamic:performance.getEntriesByType('resource').some(e=>e.name.endsWith('/terrain-light.js'))}
         }))
-        for(const [name,time,alt,pan] of [['summer-night','23:00',27,false],['pan','23:00',27,true],['day','12:00',16,false]]){
+        for(const [name,time,alt,pan] of selected){
             await page.evaluate(async({time,alt})=>{
-                await window.fieldSkyTool('sky_time',{localTime:'2026-06-21T'+time})
-                window.fieldSkyTool('sky_view',{azimuth:180,altitude:alt,fov:64})
+                const date=new Date('2026-06-21T'+time+'+08:00')
+                const localTime=new Date(+date-date.getTimezoneOffset()*60000).toISOString().slice(0,16)
+                window.fieldSkyTool('sky_speed',{rate:300})
+                const result=await window.fieldSkyTool('sky_time',{localTime})
+                if(result.error)throw Error(result.error)
+                const view=window.fieldSkyTool('sky_view',{azimuth:180,altitude:alt,fov:64})
+                if(view.error)throw Error(view.error)
             },{time,alt})
             await wait(1400)
             const initial=displayed().at(-1)??0
             const times=new Set()
-            const frames=await Promise.all([page.evaluate(async pan=>{
+            const frames=await Promise.all([page.evaluate(async({pan,duration})=>{
                 const raf=[],draw=[]
+                let moved=false,interrupted=false
+                const input=e=>{if(e.isTrusted)interrupted=true}
+                const visibility=()=>{if(document.hidden)interrupted=true}
                 const start=performance.now()
                 // Observe actual rendering operations, including frames with unchanged readouts.
                 const ctx=document.getElementById('overlay').getContext('2d')
@@ -83,27 +95,46 @@ async function run(){
                     sky.setPointerCapture=()=>{}
                     try{touch('pointerdown',205)}finally{delete sky.setPointerCapture}
                 }
+                document.addEventListener('pointerdown',input,true)
+                document.addEventListener('visibilitychange',visibility)
                 try{
-                    while(performance.now()-start<4800){
+                    while(performance.now()-start<duration){
                         const t=await new Promise((ok,fail)=>{
-                            const timer=setTimeout(()=>fail(Error('No frames for 2 seconds')),2000)
+                            const timer=setTimeout(()=>fail(Error('No frames for 2 seconds, visibility: '+document.visibilityState)),2000)
                             requestAnimationFrame(t=>{clearTimeout(timer);ok(t)})
                         })
                         raf.push(t)
-                        if(pan)touch('pointermove',205+155*Math.sin((t-start)*.0023))
+                        if(interrupted)throw Error('Scene interrupted by touch or app switch')
+                        if(pan){
+                            touch('pointermove',205+155*Math.sin((t-start)*.0023))
+                            if(!moved&&t-start>350)moved=Math.abs(window.fieldSkyTool('sky_state',{}).state.azimuth-180)>2
+                        }
                     }
-                    return {raf,draw,visible:!document.hidden,az:window.fieldSkyTool('sky_state',{}).state.azimuth}
-                }finally{delete ctx.clearRect;if(pan)touch('lostpointercapture',205)}
-            },pan),(async()=>{
-                for(let i=0;i<4;i++){
-                    await wait(1080)
+                    const {azimuth:az,rate,altitude,fov}=window.fieldSkyTool('sky_state',{}).state
+                    return {raf,draw,visible:!document.hidden,az,rate,altitude,fov,moved}
+                }finally{
+                    document.removeEventListener('pointerdown',input,true)
+                    document.removeEventListener('visibilitychange',visibility)
+                    delete ctx.clearRect
+                    if(pan)touch('lostpointercapture',205)
+                }
+            },{pan,duration}),(async()=>{
+                const until=Date.now()+duration-100
+                while(Date.now()<until){
+                    await wait(Math.min(1080,until-Date.now()))
                     for(const t of displayed())if(t>initial)times.add(t)
                 }
             })()])
-            const {raf,draw,visible,az}=frames[0]
-            if(pan)assert(Math.abs(az-180)>2,'pan did not move')
+            const {raf,draw,visible,az,rate,altitude,fov,moved}=frames[0]
+            assert.equal(rate,300)
+            assert.equal(altitude,alt)
+            assert.equal(fov,64)
+            if(pan)assert(moved,'pan did not move')
+            else assert.equal(az,180)
             assert(visible)
-            const presented=stats([...times].sort((a,b)=>a-b))
+            const displayedTimes=[...times].sort((a,b)=>a-b)
+            assert(displayedTimes.at(-1)-displayedTimes[0]>=duration*.85,'incomplete Android display timestamps')
+            const presented=stats(displayedTimes)
             console.log(JSON.stringify({name,raf:stats(raf),render:stats(draw),presented}))
         }
     }finally{

@@ -311,7 +311,7 @@ async function start() {
     window.addEventListener('gpsStatus', e => el('gpsStatus').textContent = msg[e.detail.key] ?? msg.manual);
     const mode = el('view-mode');
     mode.disabled = !enabled('follow');
-    let previousPoseTime = 0;
+    let previousPoseTime = 0, pose;
     const track = (enabled) => {
         stopMotion();
         following = enabled && !!window.FieldSky;
@@ -320,6 +320,7 @@ async function start() {
         mode.textContent = following ? msg.follow : msg.freeView;
         mode.setAttribute('aria-pressed', String(following));
         previousPoseTime = 0;
+        pose = undefined;
         dirty = true;
     };
     mode.onclick = el('follow').onclick = () => { track(!following); if (!window.FieldSky)
@@ -334,23 +335,34 @@ async function start() {
         const p = e.detail;
         if (![p.az, p.alt, p.roll].every(Number.isFinite))
             return;
-        const now = performance.now();
-        if (!previousPoseTime) {
+        if (!pose) {
             view = { az: p.az, alt: p.alt };
+            previousPoseTime = performance.now();
+            dirty = true;
         }
-        else {
-            const gain = 1 - Math.exp(-Math.min(100, now - previousPoseTime) / config.tracking.smoothingMs);
-            const yawError = wrap(p.az - view.az + 180) - 180;
-            const pitchError = p.alt - view.alt;
-            if (Math.abs(yawError) > config.tracking.deadbandDegrees)
-                view.az = wrap(view.az + gain * yawError);
-            if (Math.abs(pitchError) > config.tracking.deadbandDegrees)
-                view.alt += gain * pitchError;
-        }
-        previousPoseTime = now;
-        dirty = true;
-        report(p.lowAccuracy ? msg.calibrate : '');
+        pose = p;
+        const status = p.lowAccuracy ? msg.calibrate : '';
+        if (el('status').textContent !== status)
+            report(status);
     });
+    // Keep input sampling independent of display cadence. Interpolate across
+    // the north seam between sensor packets, retaining the configured deadband.
+    function followPose(now) {
+        if (!pose)
+            return;
+        const elapsed = clamp(now - previousPoseTime, 0, 100);
+        previousPoseTime = now;
+        const gain = config.tracking.smoothingMs > 0 ? 1 - Math.exp(-elapsed / config.tracking.smoothingMs) : 1;
+        const yaw = wrap(pose.az - view.az + 180) - 180, pitch = pose.alt - view.alt;
+        if (Math.abs(yaw) > config.tracking.deadbandDegrees) {
+            view.az = wrap(view.az + gain * yaw);
+            dirty = true;
+        }
+        if (Math.abs(pitch) > config.tracking.deadbandDegrees) {
+            view.alt += gain * pitch;
+            dirty = true;
+        }
+    }
     function night(on) {
         document.body.classList.toggle('night', on);
         el('night').setAttribute('aria-pressed', String(on));
@@ -682,7 +694,10 @@ async function start() {
     if (!hasSite && enabled('location') && config.features.location.promptOnStart !== false)
         el('place').click();
     flushState();
-    setInterval(flushState, 500);
+    // A drag ends with the same state save, without a synchronous Android
+    // file write between pointer events. Backgrounding still saves immediately.
+    setInterval(() => { if (!pointers.size)
+        flushState(); }, 500);
     document.addEventListener('visibilitychange', flushState);
     const fadeMs = config.features.constellations?.fadeMs;
     const layers = transitions(Number.isFinite(fadeMs) ? clamp(fadeMs, 0, 3000) : 550);
@@ -703,9 +718,30 @@ async function start() {
         }
         return d;
     }
+    const points = new Map();
+    const coordinates = el('coordinates');
+    const halos = new Map();
+    function haloFor(rgb) {
+        let sprite = halos.get(rgb);
+        if (sprite)
+            return sprite;
+        sprite = document.createElement('canvas');
+        sprite.width = sprite.height = 128;
+        const brush = sprite.getContext('2d');
+        const halo = brush.createRadialGradient(64, 64, 0, 64, 64, 64);
+        halo.addColorStop(0, 'rgba(' + rgb + ',.65)');
+        halo.addColorStop(.4, 'rgba(' + rgb + ',.18)');
+        halo.addColorStop(1, 'rgba(' + rgb + ',0)');
+        brush.fillStyle = halo;
+        brush.fillRect(0, 0, 128, 128);
+        halos.set(rgb, sprite);
+        return sprite;
+    }
     function draw(now) {
         if (document.hidden)
             return;
+        if (following)
+            followPose(now);
         const w = sky.clientWidth, h = sky.clientHeight, dpr = Math.min(devicePixelRatio, 2);
         if (lastTime === 0 || clock.frameDue(now - lastTime)) {
             const ms = clock.now(), frame = localFrame(site, ms);
@@ -714,8 +750,6 @@ async function start() {
             frameAt = frame;
             engine?.time(site, ms);
             directions.clear();
-            for (const s of patterns)
-                directions.set(s[0], frame(s[1], s[2]));
             const solar = engine ? null : solarDirections(site, ms);
             for (const p of planets)
                 directions.set(p[0], solar?.get(p[0]) ?? engine.direction(p[0]));
@@ -859,7 +893,7 @@ async function start() {
         pen.globalAlpha = 1;
         const occupied = [];
         const radius = (id) => discRadius(id, fov, config.view.discScale);
-        const points = new Map();
+        points.clear();
         for (const s of plotted) {
             const p = project(directionFor(s));
             const margin = layer(s[0]) ? 4 * radius(s[0]) : 50;
@@ -905,6 +939,7 @@ async function start() {
             pen.restore();
         }
         const visibility = starVisibility(daylight, skyLight, colorful);
+        const showNames = actions.visible('starNames');
         for (const s of plotted) {
             const p = points.get(s[0]);
             if (!p)
@@ -933,23 +968,24 @@ async function start() {
             else if (canvasSky || boost > 0) {
                 const style = boost ? starStyle(s[3], contrast, boost) : starStyles.get(s);
                 const rgb = colorful ? starColor(s[0]) : '240,247,255';
+                // Reuse a GPU-backed halo sprite per spectral tint. The core
+                // stays a subpixel circle at the exact projected coordinates.
+                const opacity = pen.globalAlpha;
                 if (style?.glow) {
                     const outer = style.radius * (colorful ? 6 : 4);
-                    const halo = pen.createRadialGradient(p.x, p.y, 0, p.x, p.y, outer);
-                    halo.addColorStop(0, 'rgba(' + rgb + ',' + style.glow * .65 + ')');
-                    halo.addColorStop(.4, 'rgba(' + rgb + ',' + style.glow * .18 + ')');
-                    halo.addColorStop(1, 'rgba(' + rgb + ',0)');
-                    pen.fillStyle = halo;
-                    pen.fillRect(p.x - outer, p.y - outer, outer * 2, outer * 2);
+                    pen.globalAlpha = opacity * style.glow;
+                    pen.drawImage(haloFor(rgb), p.x - outer, p.y - outer, outer * 2, outer * 2);
                 }
                 const alpha = style?.alpha ?? 1;
                 const core = colorful ? alpha + (1 - alpha) * daylight * skyLight * .55 : alpha;
-                pen.fillStyle = style ? 'rgba(' + rgb + ',' + core + ')' : colorful ? '#ffe1a6' : '#cabd9e';
+                pen.globalAlpha = opacity * core;
+                pen.fillStyle = style ? 'rgb(' + rgb + ')' : colorful ? '#ffe1a6' : '#cabd9e';
                 pen.beginPath();
                 pen.arc(p.x, p.y, style?.radius ?? Math.max(.65, 2.7 - s[3] * .33), 0, 2 * Math.PI);
                 pen.fill();
+                pen.globalAlpha = opacity;
             }
-            if (actions.visible('starNames') && (s[4] || s[5]) && s[3] < 1.5) {
+            if (showNames && (s[4] || s[5]) && s[3] < 1.5) {
                 pen.fillStyle = colorful && daylight > .25 ? '#e2efff' : '#82969b';
                 pen.font = '12px sans-serif';
                 const name = title(s);
@@ -963,13 +999,12 @@ async function start() {
                 }
                 pen.fillText(name, labelX, p.y - 4);
                 const box = hits.get(s[0]);
-                if (box) {
+                if (box || constellationNames || centerNames) {
                     const width = pen.measureText(name).width;
-                    box.push({ x: labelX + width / 2, y: p.y - 10, width });
-                }
-                if (constellationNames || centerNames) {
-                    const width = pen.measureText(name).width;
-                    occupied.push({ x: labelX + width / 2, y: p.y - 10, width });
+                    const label = { x: labelX + width / 2, y: p.y - 10, width };
+                    box?.push(label);
+                    if (constellationNames || centerNames)
+                        occupied.push(label);
                 }
             }
         }
@@ -977,7 +1012,7 @@ async function start() {
         details?.drawGuide(pen, points);
         regions.drawNames(pen, frameAt, project, w, h, occupied, constellationNames, layers.opacity, centerNames ? centers : undefined);
         for (const [id, box] of regions.boxes)
-            if (details?.has(id) && (!drawGround || groundOpacity < 1 || directions.get(id).alt >= 0))
+            if (details?.has(id) && (!drawGround || groundOpacity < 1 || directionFor(targets.get(id)).alt >= 0))
                 hits.set(id, [box]);
         if (layers.active())
             dirty = true;
@@ -996,9 +1031,11 @@ async function start() {
             }
         if (details?.current)
             details.update(d, hasSite, clock.now());
-        el('coordinates').textContent = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
+        let readout = msg.azimuth + ' ' + wrap(d.az).toFixed(1) + '° · ' + msg.altitude + ' ' + d.alt.toFixed(1) + '°' + (selected && d.alt < 0 ? ' · ' + msg.below : '');
         if (selected && !patterns.includes(selected) && !visible(selected))
-            el('coordinates').textContent += ' · ' + msg.filtered;
+            readout += ' · ' + msg.filtered;
+        if (coordinates.textContent !== readout)
+            coordinates.textContent = readout;
         if (selected && !patterns.includes(selected) && (!drawGround || groundOpacity < 1 || d.alt >= 0)) {
             pen.globalAlpha = !drawGround || d.alt >= 0 ? 1 : 1 - groundOpacity;
             const p = project(d);

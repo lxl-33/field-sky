@@ -135,6 +135,7 @@ export async function loadTerrain(name, galaxy) {
     // goes behind the stars. The opaque terrain is composited in front of them.
     let lastGround = '', lastSky = '', lastFrame;
     const axes = new Float32Array(9);
+    let previousSun;
     return (view, fov, w, h, dpr, equidistant, light) => {
         const { sun, brightness, atmosphere, seconds, showGround = true, frame } = light;
         const intensity = galaxy && frame ? light.milkyWay ?? 0 : 0;
@@ -146,10 +147,15 @@ export async function loadTerrain(name, galaxy) {
         const camera = [view.az, view.alt, fov, w, h, scale, equidistant, brightness, atmosphere, seconds].join('/');
         const lit = atmosphere && sun.alt > -15;
         const lighting = lit ? camera + '/' + sun.az + '/' + sun.alt : camera;
-        const groundKey = lit && sun.alt >= 14 ? camera + '/day' : lighting;
-        const skyKey = lighting + '/' + intensity;
+        const day = lit && sun.alt >= 14;
+        const groundKey = day ? camera + '/day' : lighting;
+        // A broad daytime glow can reuse the cloud pass between wind ticks.
+        // Keep the solar disc exact, and never quantize twilight or the camera.
+        const sunMoved = day && (!previousSun || Math.abs(sun.alt - previousSun.alt) > .08 ||
+            Math.abs((sun.az - previousSun.az) * Math.cos(sun.alt * rad)) > .08);
+        const skyKey = groundKey + '/' + intensity;
         const updateGround = showGround && groundKey !== lastGround;
-        const updateSky = (atmosphere || intensity > 0) && (lastSky !== skyKey || intensity > 0 && frame !== lastFrame);
+        const updateSky = (atmosphere || intensity > 0) && (lastSky !== skyKey || sunMoved || intensity > 0 && frame !== lastFrame);
         if (updateGround || updateSky) {
             // Overscan each pass by one texel so bilinear filtering at the
             // viewport edges never samples the other pass or transparent space.
@@ -188,6 +194,7 @@ export async function loadTerrain(name, galaxy) {
                 }
                 pass(height + 2, sw, sh, true);
                 lastSky = skyKey;
+                previousSun = sun;
             }
         }
         return {

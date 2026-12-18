@@ -75,6 +75,28 @@ async function test(browser){
     await centered(view)
     await page.tap('#follow')
     assert.equal((await run('sky_state')).state.following,true)
+    // Between two sensor packets the display should keep converging, using
+    // the short path across north. Sub-deadband jitter must not move the view.
+    const poses=await page.evaluate(async()=>{
+        const pose=(az,alt)=>window.dispatchEvent(new CustomEvent('pose',{detail:{az,alt,roll:0}}))
+        const tick=()=>new Promise(requestAnimationFrame)
+        const az=()=>window.fieldSkyTool('sky_state',{}).state.azimuth
+        pose(358,30)
+        await tick()
+        pose(358.1,30.1)
+        await tick()
+        const still=az()
+        pose(4,30)
+        const samples=[]
+        for(let i=0;i<5;i++){
+            await tick()
+            samples.push((az()+2)%360)
+        }
+        return {still,samples}
+    })
+    assert.equal(poses.still,358)
+    assert.ok(poses.samples.every((v,i,a)=>v>=0&&v<=6&&(!i||v>=a[i-1])))
+    assert.ok(poses.samples.at(-1)>poses.samples[0])
     await page.tap('#follow')
     // The explicit opt-in remains available for custom configurations.
     config=config.replace('trackOnTap = false','trackOnTap = true')
