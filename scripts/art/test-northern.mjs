@@ -16,8 +16,8 @@ const landmarks={
         [41704,'rump'],[50372,'forepaw'],[44471,'hind paw']],
     UMi:[[11767,'forepaw'],[85822,'wrist'],[82080,'elbow'],[77055,'shoulder'],
         [79822,'flank'],[72607,'back'],[75097,'upper rump']],
-    Cnc:[[42911,'shell'],[42806,'front carapace'],[44066,'left claw joint'],
-        [43103,'right pincer'],[40843,'right claw joint'],[40526,'left rear leg']]
+    Cnc:[[43103,'left pincer'],[40843,'right pincer'],[44066,'left rear leg'],
+        [40526,'right rear leg'],[42806,'front carapace'],[42911,'rear carapace']]
 }
 for(const theme of ['classical','moonlight']){
     const {plates}=read('themes/'+theme+'/theme')
@@ -35,6 +35,17 @@ for(const theme of ['classical','moonlight']){
             // The cub is walking in the source image. Polaris marks the planted paw.
             const [paw,wrist,elbow,shoulder]=expected.slice(0,4).map(([hip])=>anchors.find(a=>a[0]===hip))
             assert.ok(paw[2]>wrist[2]&&wrist[2]>elbow[2]&&elbow[2]>shoulder[2],key+' foreleg')
+        }
+        if(id==='Cnc'){
+            // In the upright illustration each fork straddles the shell.
+            const byRole=new Map(anchors.map(([,x,y,role])=>[role,{x,y}]))
+            const front=byRole.get('front carapace'),rear=byRole.get('rear carapace')
+            assert.ok(front.y<rear.y,key+' shell orientation')
+            for(const [limb,joint,sign] of [['pincer',front,-1],['rear leg',rear,1]]){
+                const left=byRole.get('left '+limb),right=byRole.get('right '+limb)
+                assert.ok(left.x<joint.x&&joint.x<right.x,key+' '+limb+' pair')
+                assert.ok([left,right].every(p=>sign*(p.y-joint.y)>0),key+' '+limb+' fork')
+            }
         }
         assert.equal(axes.length,3,key)
         const {ray}=registration(axes.map(([hip,x,y])=>[hip,x,y,...stars.get(hip)]))
