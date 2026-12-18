@@ -1,43 +1,26 @@
 import { clamp, rad } from './sky.js';
-// Periodic longitude keeps the dust lanes continuous across the galactic centre.
-const width = 2048, height = 320;
-const wrapDelta = (d) => d - width * Math.round(d / width);
-function cloudMap() {
-    const map = new Uint8ClampedArray(width * height * 4);
-    let seed = 728;
-    const noise = Float32Array.from({ length: 65536 }, () => {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        return seed / 4294967296 - .5;
-    });
-    function sample(x, y, period) {
-        const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
-        const a = i & (period - 1), b = (i + 1) & (period - 1);
-        const row = (k) => noise[(a + k * 7919) & 65535] * (1 - u) + noise[(b + k * 7919) & 65535] * u;
-        return row(j) * (1 - v) + row(j + 1) * v;
-    }
-    const bell = (x) => Math.exp(-x * x);
-    for (let x = 0; x < width; x++) {
-        const l = x / width, core = bell(Math.min(l, 1 - l) * 9);
-        const arm = .68 + .32 * Math.cos(l * 2 * Math.PI);
-        for (let y = 0; y < height; y++) {
-            const b = (y - height / 2) * 360 / width;
-            let clouds = 0;
-            for (let n = 32; n <= 2048; n *= 2)
-                clouds += sample(l * n, y * n / width, n) * (32 / n) ** .32;
-            const ridge = b + 3 * sample(l * 16, 12, 16) + clouds * 2;
-            const dust = bell((ridge - 1.3 * Math.sin(l * 44 * Math.PI)) / 1.7);
-            const veil = bell(b / 14) * (.7 + .3 * clouds);
-            const knots = bell(ridge / 6) * (1 - .84 * dust) * clamp(.65 + clouds, .06, 2);
-            const gold = core * bell(b / 9) * (1 - .75 * dust) * (.8 + .55 * clouds);
-            const i = 4 * (y * width + x);
-            map[i] = arm * (30 * veil + 63 * knots) + 95 * gold;
-            map[i + 1] = arm * (44 * veil + 65 * knots) + 55 * gold;
-            map[i + 2] = arm * (89 * veil + 83 * knots) + 24 * gold;
-            map[i + 3] = 255;
-        }
-    }
-    return map;
+// NASA SVS 4851, Galactic coordinates, north up. The outer quarters of
+// this map are black. Decode only the ±45° strip needed for the texture.
+export async function loadGalaxy() {
+    const response = await fetch('sky/milky-way.webp');
+    if (!response.ok)
+        throw Error('Milky Way ' + response.status);
+    return createImageBitmap(await response.blob(), 0, 512, 4096, 1024);
 }
+export const galacticLight = `
+uniform sampler2D starClouds;
+uniform mat3 galactic;
+uniform float milkyWay;
+vec3 milkyLight(vec2 compass,float altitude) {
+    vec3 ray=vec3(compass*cos(altitude),sin(altitude));
+    vec3 g=ray*galactic;
+    if(abs(g.z)>.50)return vec3(0.);
+    // Texture longitude increases to the left. The 180° seam repeats.
+    vec2 uv=vec2(.5-atan(g.y,g.x)/tau,.5-4.*asin(g.z)/tau);
+    float transmission=atmosphere?mix(.23,1.,smoothstep(.0,.42,altitude)):1.;
+    return texture2D(starClouds,uv).rgb*(milkyWay*transmission);
+}
+`;
 function vector({ az, alt }) {
     return [Math.sin(az * rad) * Math.cos(alt * rad), Math.cos(az * rad) * Math.cos(alt * rad), Math.sin(alt * rad)];
 }
@@ -45,8 +28,18 @@ export function galacticAxes(frame) {
     // J2000 directions of the galactic centre, l=90°, and north galactic pole.
     return [frame(266.405, -28.9362), frame(318.0044, 48.3296), frame(192.85948, 27.12825)].map(vector);
 }
-export function galaxyLayer() {
-    const map = cloudMap();
+// Canvas fallback for devices without WebGL. Read the star map once, never
+// read back the visible canvas. Match the orientation of the GPU sampler.
+export function galaxyLayer(image) {
+    const width = 2048, height = 512;
+    const wrapDelta = (d) => d - width * Math.round(d / width);
+    const src = document.createElement('canvas');
+    src.width = width;
+    src.height = height;
+    const context = src.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0, width, height);
+    const map = context.getImageData(0, 0, width, height).data;
+    src.width = src.height = 1;
     const buffer = document.createElement('canvas');
     const paint = buffer.getContext('2d');
     let pixels;
@@ -71,8 +64,8 @@ export function galaxyLayer() {
             for (let i = 0; i < count; i++) {
                 const [a, b, c] = vector(ray((i * stride + .5) * w / cols, (y + .5) * h / rows));
                 const dot = (axis) => a * axis[0] + b * axis[1] + c * axis[2];
-                row[2 * i] = Math.atan2(dot(axes[1]), dot(axes[0])) * width / (2 * Math.PI);
-                row[2 * i + 1] = height / 2 + Math.asin(clamp(dot(axes[2]), -1, 1)) * width / (2 * Math.PI);
+                row[2 * i] = width / 2 - Math.atan2(dot(axes[1]), dot(axes[0])) * width / (2 * Math.PI);
+                row[2 * i + 1] = height / 2 - Math.asin(clamp(dot(axes[2]), -1, 1)) * width / (2 * Math.PI);
             }
         }
         scan(top, 0);

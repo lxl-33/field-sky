@@ -4,7 +4,7 @@ import {skyActions} from './sky-actions.js'
 import {skyController} from './sky-tools.js'
 import {objectDetails} from './details.js'
 import {musicPicker} from './music.js'
-import {galaxyLayer} from "./galaxy.js"
+import {galaxyLayer,loadGalaxy} from "./galaxy.js"
 import {starVerse} from './star-verse.js'
 import {weatherTool} from './weather.js'
 import {constellationMap,LabelBox} from './boundaries.js'
@@ -35,7 +35,9 @@ const report=(text:string)=>el('status').textContent=text
 async function start() {
     const config=await loadConfig()
     const enabled=(id:string)=>config.features[id]?.enabled===true
-    const galaxy=enabled('milkyWay')?galaxyLayer():null
+    const galaxyMap=enabled('milkyWay')?loadGalaxy().catch(error=>{console.warn(error);return null}):null
+    const intensity=config.features.milkyWay?.intensity
+    const galaxyGain=Number.isFinite(intensity)?clamp(intensity!,0,1):.56
     const initial=(id:string)=>enabled(id)&&config.features[id].initial===true
     const bridge=window.FieldSky
     bridge?.configure(JSON.stringify(config.native))
@@ -97,7 +99,7 @@ async function start() {
     // for simulated lighting, retaining the engine's observer and ephemerides.
     const skyField=engine?document.createElement('canvas'):sky
     if(engine){sky.before(skyField);skyField.style.pointerEvents='none'}
-    const background=skyField.getContext('2d')!
+    const background=skyField.getContext('2d',{alpha:false})!
     const planets:Star[]=engine?.planets??solarNames.map(([id,cn])=>[id,0,0,0,cn,id])
     const objects=[...planets,...catalog.stars]
     const contrast=clamp(config.magnitude.contrast??1.4,.5,2)
@@ -120,7 +122,11 @@ async function start() {
     const ground=config.features.ground
     if(ground&&!Number.isFinite(ground.fadeDegrees))ground.fadeDegrees=40
     if(ground&&ground.terrain!=='yangtze'&&ground.terrain!=='cabin')ground.terrain='cabin'
-    let drawGround=ground?.enabled?await loadTerrain(ground.terrain!).catch(error=>{console.error(error);return null}):null
+    const galaxy=await galaxyMap
+    const terrainName=ground?.enabled?ground.terrain!:null
+    let drawGround=terrainName||galaxy?await loadTerrain(terrainName,galaxy).catch(error=>{console.warn(error);return null}):null
+    const fallbackGalaxy=!drawGround&&galaxy?galaxyLayer(galaxy):null
+    let lastSkyOpacity=-1
     const maxTransparency=Number.isFinite(ground?.maxTransparency)?clamp(ground.maxTransparency!,0,0.8):0.8
     if(ground)ground.maxTransparency=maxTransparency
     const fadeDegrees=clamp(ground?.fadeDegrees??40,0,90)
@@ -349,7 +355,7 @@ async function start() {
         terrainPicker.setAttribute('aria-busy','true')
         for(const item of terrainChoices)item.disabled=true
         try{
-            drawGround=await loadTerrain(choice)
+            drawGround=await loadTerrain(choice,galaxy)
             ground.terrain=choice
             dirty=true
             showTerrain(choice)
@@ -650,7 +656,7 @@ async function start() {
             }
         }
         // Wind moves at wall-clock speed, independent of the simulated clock.
-        const animate=ground?.dynamic&&!reducedMotion.matches
+        const animate=ground?.enabled&&ground.dynamic&&!reducedMotion.matches
         if(animate&&landscapeVisible&&now-landscapeTime>=1000/16){
             landscapeTime=now
             dirty=true
@@ -661,7 +667,6 @@ async function start() {
         dirty=false;engine?.view(view,0,fov)
         pen.setTransform(dpr,0,0,dpr,0,0);pen.clearRect(0,0,w,h)
         const project=screenProject(view,0,fov,w,h,equidistant)
-        const scene=landscape(view,fov,w,h,equidistant)
         const sun=directions.get('Sun')??solarDirections(site,clock.now()).get('Sun')!
         const d=selected?directions.get(selected[0])!:view
         // A pan can reach the nadir without dissolving the ground. Only an
@@ -679,30 +684,35 @@ async function start() {
         const sunlight=atmosphere?clamp((sun.alt+12)/18,0,1):0
         const daylight=sunlight*skyOpacity
         const colorful=actions.visible('colorStars')
-        // Hiding the ground must leave the sky above the horizon unchanged.
-        const environment=drawGround&&(groundOpacity>0||atmosphere&&skyOpacity>0)?drawGround(view,fov,w,h,dpr,equidistant,{
-            sun,brightness:skyLight,atmosphere,seconds:animate?landscapeTime/1000:0,showGround:groundOpacity>0
+        // Keep the Milky Way registered to the stars even with terrain hidden.
+        const night=atmosphere?clamp((-sun.alt-2)/12,0,1):1
+        const milkyWay=galaxy&&actions.visible('milkyWay')&&skyOpacity>0?
+            galaxyGain*(.72+.28*skyLight)*night*night*(3-2*night):0
+        const environment=drawGround&&(groundOpacity>0||(atmosphere||milkyWay)&&skyOpacity>0)?drawGround(view,fov,w,h,dpr,equidistant,{
+            sun,brightness:skyLight,atmosphere,seconds:animate?landscapeTime/1000:0,showGround:groundOpacity>0,
+            frame:frameAt,milkyWay
         }):null
-        landscapeVisible=!!environment
-        const litSky=environment&&atmosphere
-        const canvasSky=litSky||skyOpacity<1||colorful||!!galaxy||equidistant||!engine||skyLight<1
+        landscapeVisible=!!environment&&(groundOpacity>0||atmosphere)
+        const gpuSky=environment&&(atmosphere||milkyWay>0)
+        const canvasSky=gpuSky||skyOpacity<1||colorful||!!galaxy||equidistant||!engine||skyLight<1
         if(engine)sky.style.opacity=canvasSky?'0':'1'
         if(canvasSky){
-            if(skyField.width!==overlay.width||skyField.height!==overlay.height){skyField.width=overlay.width;skyField.height=overlay.height}
-            background.setTransform(dpr,0,0,dpr,0,0)
-            if(skyOpacity===0){background.fillStyle='#000';background.fillRect(0,0,w,h)}
-            else if(litSky)environment.sky(background)
-            else if(atmosphere)scene.atmosphere(background,sun)
-            else {background.fillStyle='#020508';background.fillRect(0,0,w,h)}
-            const brightness=(litSky?1:skyLight)*skyOpacity
-            if(skyOpacity>0&&brightness<1){
-                background.fillStyle='rgba(0,0,0,'+(1-brightness)+')'
-                background.fillRect(0,0,w,h)
+            const resize=skyField.width!==overlay.width||skyField.height!==overlay.height
+            if(resize){skyField.width=overlay.width;skyField.height=overlay.height}
+            if(resize||!gpuSky||environment.updateSky||skyOpacity!==lastSkyOpacity){
+                background.setTransform(dpr,0,0,dpr,0,0)
+                if(skyOpacity===0){background.fillStyle='#000';background.fillRect(0,0,w,h)}
+                else if(gpuSky)environment.sky(background)
+                else if(atmosphere)landscape(view,fov,w,h,equidistant).atmosphere(background,sun)
+                else {background.fillStyle='#020508';background.fillRect(0,0,w,h)}
+                const brightness=(gpuSky?1:skyLight)*skyOpacity
+                if(skyOpacity>0&&brightness<1){
+                    background.fillStyle='rgba(0,0,0,'+(1-brightness)+')'
+                    background.fillRect(0,0,w,h)
+                }
+                if(!gpuSky&&milkyWay)fallbackGalaxy?.(background,frameAt,landscape(view,fov,w,h,equidistant).ray,w,h,skyOpacity*milkyWay)
+                lastSkyOpacity=gpuSky?skyOpacity:-1
             }
-        }
-        if(skyOpacity>0&&actions.visible('milkyWay')){
-            const washout=litSky?clamp((sun.alt+14)/12,0,1)*Math.min(1,skyLight*2.2):.68*daylight*skyLight
-            if(washout<1)galaxy?.(background,frameAt,scene.ray,w,h,skyOpacity*(.72+.28*skyLight)*(1-washout))
         }
         const target=details?.current&&selected?directions.get(selected[0]):undefined
         const center=centerArt||centerLines||centerNames||centerBoundaries?regions.at(target??view,frameAt):undefined

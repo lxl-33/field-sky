@@ -17,11 +17,10 @@ async function render(){
         const previews=await page.evaluate(async()=>{
             const {loadTerrain}=await import('/js/terrain.js')
             const {localFrame,screenProject,clamp}=await import('/js/sky.js')
-            const {landscape}=await import('/js/landscape.js')
-            const {galaxyLayer}=await import('/js/galaxy.js')
+            const {loadGalaxy}=await import('/js/galaxy.js')
             const {starColor,starStyle}=await import('/js/star-style.js')
             const {stars}=await (await fetch('/catalog.json')).json()
-            const galaxy=galaxyLayer()
+            const galaxy=await loadGalaxy()
             const canvas=document.createElement('canvas')
             const w=canvas.width=900,h=canvas.height=312
             const ctx=canvas.getContext('2d')
@@ -36,10 +35,9 @@ async function render(){
                 const frame=localFrame(site,time)
                 const project=screenProject(view,0,fov,w,h)
                 const horizon=project({az:view.az,alt:0}).y
-                const draw=await loadTerrain(name)
-                const environment=draw(view,fov,w,h,1,true,{sun,brightness:.96,atmosphere:true,seconds:12})
+                const draw=await loadTerrain(name,galaxy)
+                const environment=draw(view,fov,w,h,1,true,{sun,brightness:.96,atmosphere:true,seconds:12,frame,milkyWay:.56*starlight})
                 environment.sky(ctx)
-                galaxy(ctx,frame,landscape(view,fov,w,h,true).ray,w,h,starlight)
                 for(const [id,ra,dec,magnitude] of stars){
                     const {x,y}=project(frame(ra,dec))
                     if(x<0||x>w||y<0||y>=horizon)continue

@@ -1,16 +1,20 @@
 import {Direction,rad} from './sky.js'
+import {galacticAxes,galacticLight} from './galaxy.js'
 import {terrainLight} from './terrain-light.js'
 
 export type Terrain='yangtze'|'cabin'
-type Light={sun:Direction,brightness:number,atmosphere:boolean,seconds:number,showGround?:boolean}
+type Light={sun:Direction,brightness:number,atmosphere:boolean,seconds:number,showGround?:boolean,frame?:Parameters<typeof galacticAxes>[0],milkyWay?:number}
 
-export async function loadTerrain(name:Terrain){
+export async function loadTerrain(name:Terrain|null,galaxy?:ImageBitmap|null){
     // Both panoramas start at north, with the astronomical horizon at row 256.
     const image=new Image()
-    image.src='terrain/'+name+'.webp'
-    await image.decode()
+    if(name){
+        image.src='terrain/'+name+'.webp'
+        await image.decode()
+    }
     const canvas=document.createElement('canvas')
     const gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,premultipliedAlpha:false,preserveDrawingBuffer:true})!
+    if(!gl)throw Error('WebGL unavailable')
     const program=gl.createProgram()!
     function shader(type:number,source:string){
         const part=gl.createShader(type)!
@@ -33,6 +37,7 @@ export async function loadTerrain(name:Terrain){
         uniform bool equidistant;
         uniform bool skyPass;
         ${terrainLight}
+        ${galacticLight}
         void main(){
             vec2 uv=plane*size*.5/focal;
             float angle=length(uv);
@@ -49,7 +54,9 @@ export async function loadTerrain(name:Terrain){
             vec2 compass=vec2(sin(azimuth),cos(azimuth));
             illumination(azimuth);
             if(skyPass){
-                gl_FragColor=vec4(skyColor(compass,altitude)*exposure,1.);
+                vec3 sky=atmosphere?skyColor(compass,altitude)*exposure:vec3(2.,5.,8.)/255.*pow(exposure,1./.6);
+                if(milkyWay>0.)sky+=milkyLight(compass,altitude);
+                gl_FragColor=vec4(sky,1.);
                 return;
             }
             // The upper quarter spans 22.5° of skyline. The rest reaches the nadir.
@@ -108,7 +115,8 @@ export async function loadTerrain(name:Terrain){
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrapY)
     }
     texture(0,gl.CLAMP_TO_EDGE)
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
+    if(name)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
+    else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
     gl.uniform1i(uniform('river'),Number(name==='yangtze'))
     // A repeatable noise field makes the same wind patterns visible on return.
     let seed=431
@@ -117,21 +125,38 @@ export async function loadTerrain(name:Terrain){
     gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,256,256,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,noise)
     gl.uniform1i(uniform('noiseMap'),1)
 
+    if(galaxy){
+        texture(2,gl.CLAMP_TO_EDGE)
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,galaxy)
+        gl.uniform1i(uniform('starClouds'),2)
+    }
+
     // Use one context and one buffer for both passes. The lower-resolution sky
     // goes behind the stars. The opaque terrain is composited in front of them.
-    let cached=''
+    let lastGround='',lastSky='',lastFrame:Light['frame']
+    const axes=new Float32Array(9)
     return (view:Direction,fov:number,w:number,h:number,dpr:number,equidistant:boolean,light:Light)=>{
-        const {sun,brightness,atmosphere,seconds,showGround=true}=light
+        const {sun,brightness,atmosphere,seconds,showGround=true,frame}=light
+        const intensity=galaxy&&frame?light.milkyWay??0:0
         const scale=Math.min(dpr,1920/Math.max(w,h))
         const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale))
         const sw=Math.ceil(width/2),sh=Math.ceil(height/2)
-        const key=[view.az,view.alt,fov,w,h,scale,equidistant,sun.az,sun.alt,brightness,atmosphere,seconds,showGround].join('/')
-        if(key!==cached){
+        // Neither daytime terrain nor fully dark terrain changes when just the
+        // stars move. Keep the two regions of the framebuffer independently.
+        const camera=[view.az,view.alt,fov,w,h,scale,equidistant,brightness,atmosphere,seconds].join('/')
+        const lit=atmosphere&&sun.alt> -15
+        const lighting=lit?camera+'/'+sun.az+'/'+sun.alt:camera
+        const groundKey=lit&&sun.alt>=14?camera+'/day':lighting
+        const skyKey=lighting+'/'+intensity
+        const updateGround=showGround&&groundKey!==lastGround
+        const updateSky=(atmosphere||intensity>0)&&(lastSky!==skyKey||intensity>0&&frame!==lastFrame)
+        if(updateGround||updateSky){
             // Overscan each pass by one texel so bilinear filtering at the
             // viewport edges never samples the other pass or transparent space.
             if(canvas.width!==width+2||canvas.height!==height+sh+4){
                 canvas.width=width+2
                 canvas.height=height+sh+4
+                lastGround=lastSky=''
             }
             gl.uniform2f(uniform('view'),view.az*rad,view.alt*rad)
             gl.uniform1i(uniform('equidistant'),Number(equidistant))
@@ -140,18 +165,33 @@ export async function loadTerrain(name:Terrain){
             gl.uniform1f(uniform('exposure'),Math.pow(brightness,.6))
             gl.uniform1i(uniform('atmosphere'),Number(atmosphere))
             gl.uniform1f(uniform('seconds'),seconds)
-            gl.clear(gl.COLOR_BUFFER_BIT)
             const pass=(y:number,pw:number,ph:number,sky:boolean)=>{
                 gl.viewport(0,y,pw+2,ph+2)
                 gl.uniform2f(uniform('size'),w*(pw+2)/pw,h*(ph+2)/ph)
                 gl.uniform1i(uniform('skyPass'),Number(sky))
                 gl.drawArrays(gl.TRIANGLES,0,3)
             }
-            if(showGround)pass(0,width,height,false)
-            if(atmosphere)pass(height+2,sw,sh,true)
-            cached=key
+            if(updateGround){
+                gl.enable(gl.SCISSOR_TEST)
+                gl.scissor(0,0,width+2,height+2)
+                gl.clear(gl.COLOR_BUFFER_BIT)
+                gl.disable(gl.SCISSOR_TEST)
+                pass(0,width,height,false)
+                lastGround=groundKey
+            }
+            if(updateSky){
+                gl.uniform1f(uniform('milkyWay'),intensity)
+                if(intensity&&frame&&frame!==lastFrame){
+                    galacticAxes(frame).forEach((v,i)=>axes.set(v,3*i))
+                    gl.uniformMatrix3fv(uniform('galactic'),false,axes)
+                    lastFrame=frame
+                }
+                pass(height+2,sw,sh,true)
+                lastSky=skyKey
+            }
         }
         return {
+            updateSky,
             sky:(ctx:CanvasRenderingContext2D)=>ctx.drawImage(canvas,1,1,sw,sh,0,0,w,h),
             ground:(ctx:CanvasRenderingContext2D)=>ctx.drawImage(canvas,1,sh+3,width,height,0,0,w,h)
         }

@@ -17,7 +17,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{historyTurns?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{historyTurns?:number,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
@@ -45,6 +45,10 @@ export async function loadConfig():Promise<Config>{
         const guide=c.guide??={}
         guide.readout='底部默认只显示所选天体的名称。如需方位和高度，在 layout.readout 中加入 coordinates。'
         guide.targetLabel='星名默认是纯文字。将 features.target.trackOnTap 设为 true 可恢复点击星名跟踪天体。'
+    }
+    if(c.features.milkyWay&&c.features.milkyWay.intensity===undefined){
+        c.features.milkyWay.intensity=.56
+        c.features.milkyWay.description='离线 Gaia DR2 银河底图。intensity 设置亮度（0–1），白天随晨昏光自然淡出。'
     }
     if(c.features.target)c.features.target.trackOnTap??=false
     if(c.features.ground){

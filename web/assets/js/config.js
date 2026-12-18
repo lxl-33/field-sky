@@ -34,6 +34,10 @@ export async function loadConfig() {
         guide.readout = '底部默认只显示所选天体的名称。如需方位和高度，在 layout.readout 中加入 coordinates。';
         guide.targetLabel = '星名默认是纯文字。将 features.target.trackOnTap 设为 true 可恢复点击星名跟踪天体。';
     }
+    if (c.features.milkyWay && c.features.milkyWay.intensity === undefined) {
+        c.features.milkyWay.intensity = .56;
+        c.features.milkyWay.description = '离线 Gaia DR2 银河底图。intensity 设置亮度（0–1），白天随晨昏光自然淡出。';
+    }
     if (c.features.target)
         (_a = c.features.target).trackOnTap ?? (_a.trackOnTap = false);
     if (c.features.ground) {

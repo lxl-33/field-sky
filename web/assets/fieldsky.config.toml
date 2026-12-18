@@ -272,7 +272,8 @@ description = "为部分亮星添加冷暖色与同色光晕，白天保留星�
 
 [features.milkyWay]
 enabled = true
-description = "按银道坐标绘制离线银河，随时间和视角移动，白天自动减淡。设为 false 隐藏。云纹为艺术模拟。"
+intensity = 0.56
+description = "NASA SVS 基于 Gaia DR2 制作的离线银河底图，按银道坐标随星空移动。intensity 设置亮度（0–1），大气开启时贴近地平线减弱，白天随晨昏光自然淡出。enabled = false 可跳过贴图加载。"
 
 [features.atmosphere]
 enabled = true
