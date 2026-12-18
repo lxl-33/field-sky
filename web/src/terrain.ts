@@ -198,7 +198,7 @@ export async function loadTerrain(name:Terrain){
         await image.decode()
     }
     const canvas=document.createElement('canvas')
-    const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false})!
+    const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true})!
     const program=gl.createProgram()!
     function shader(type:number,source:string){
         const part=gl.createShader(type)!
@@ -251,12 +251,19 @@ export async function loadTerrain(name:Terrain){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
     const uniform=(key:string)=>gl.getUniformLocation(program,key)
+    // The horizon stays fixed as time advances. Keep its projection until
+    // the camera, resolution or daylight actually changes.
+    let cached:{az:number,alt:number,fov:number,equidistant:boolean,day:number}|undefined
     return (ctx:CanvasRenderingContext2D,view:Direction,fov:number,w:number,h:number,equidistant:boolean,day:number)=>{
         if(canvas.width!==ctx.canvas.width||canvas.height!==ctx.canvas.height){
             canvas.width=ctx.canvas.width
             canvas.height=ctx.canvas.height
             gl.viewport(0,0,canvas.width,canvas.height)
+        }else if(cached&&cached.az===view.az&&cached.alt===view.alt&&cached.fov===fov&&cached.equidistant===equidistant&&cached.day===day){
+            ctx.drawImage(canvas,0,0,w,h)
+            return
         }
+        cached={az:view.az,alt:view.alt,fov,equidistant,day}
         gl.uniform2f(uniform('size'),canvas.width,canvas.height)
         gl.uniform2f(uniform('view'),view.az*rad,view.alt*rad)
         gl.uniform1i(uniform('equidistant'),Number(equidistant))

@@ -549,21 +549,32 @@ async function start() {
     let artIds=new Set([...plates.ids,...figures.map(f=>f.id)])
     const weights=new Map<string,number>()
     let frameAt=localFrame(site,clock.now())
+    // The visible set can change after the clock advances (e.g. a new
+    // constellation enters the centre). Resolve only the stars we need.
+    function directionFor(star:Star){
+        let d=directions.get(star[0])
+        if(!d){
+            d=frameAt(star[1],star[2])
+            directions.set(star[0],d)
+        }
+        return d
+    }
     function draw(now:number){
         if(document.hidden)return
-        if(now-lastTime>=Math.max(1000/30,1000/Math.max(1,clock.rate()))||lastTime===0){
-            clock.refresh()
+        const w=sky.clientWidth,h=sky.clientHeight,dpr=Math.min(devicePixelRatio,2)
+        if(lastTime===0||clock.frameDue(now-lastTime)){
             const ms=clock.now(), frame=localFrame(site,ms)
+            clock.refresh(false,ms)
             picker.update()
             frameAt=frame
             engine?.time(site,ms)
+            directions.clear()
             for(const s of patterns)directions.set(s[0],frame(s[1],s[2]))
-            for(const s of catalog.stars)directions.set(s[0],frame(s[1],s[2]))
             const solar=engine?null:solarDirections(site,ms)
             for(const p of planets)directions.set(p[0],solar?.get(p[0])??engine!.direction(p[0]))
+            if(selected)directionFor(selected)
             lastTime=now;dirty=true
         }
-        const w=sky.clientWidth,h=sky.clientHeight,dpr=Math.min(devicePixelRatio,2)
         if(overlay.width!==Math.round(w*dpr)||overlay.height!==Math.round(h*dpr)){
             overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr);dirty=true
         }
@@ -643,7 +654,7 @@ async function start() {
         const radius=(id:string)=>discRadius(id,fov,config.view.discScale)
         const points=new Map<string,ReturnType<typeof project>>()
         for(const s of plotted){
-            const p=project(directions.get(s[0])!)
+            const p=project(directionFor(s))
             const margin=layer(s[0])?4*radius(s[0]):50
             if(p.depth<=0||p.x< -margin||p.x>w+margin||p.y< -margin||p.y>h+margin)continue
             points.set(s[0],p)

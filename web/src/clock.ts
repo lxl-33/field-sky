@@ -7,6 +7,10 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     const toggle = document.getElementById('time-toggle')!
     const date = document.getElementById('date') as HTMLInputElement
     const strip = document.getElementById('timeline') as HTMLInputElement
+    const span=options.hoursEachSide*120*minute
+    const step=options.stepMinutes*minute
+    const glideMs=options.glideMs??0
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
     strip.min=String(-options.hoursEachSide*60)
     strip.max=String(options.hoursEachSide*60)
     strip.step=String(options.stepMinutes)
@@ -30,7 +34,18 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     let offsetMinutes = 0
     let base = 0
     let rate = 1
+    let drag:{id:number,x:number,start:number,preview:number,msPerPixel:number,lastX:number,lastAt:number,velocity:number}|undefined
+    let glide:{at:number,from:number,to:number}|undefined
+    function frameDue(elapsed:number){
+        return !!glide||(!drag&&elapsed>=1000/Math.min(30,Math.max(1,rate)))
+    }
     const now = () => {
+        if(drag)return drag.preview
+        if(glide){
+            const t=(performance.now()-glide.at)/glideMs
+            if(t<1)return glide.to+(glide.from-glide.to)*(1-t)**3
+            set(glide.to)
+        }
         if(epoch===null)return Date.now()
         const ms=epoch+(performance.now()-base)*rate
         if(ms>=latest&&rate!==0){
@@ -44,25 +59,35 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
     const latest = +new Date(options.lastYear+1,0,1)-1
     const bounded = (ms:number) => Math.max(earliest,Math.min(latest,ms))
     const set = (ms:number|null) => {
+        drag=undefined
+        glide=undefined
         epoch = ms === null ? (rate===1?null:Date.now()) : bounded(ms)
         offsetMinutes = epoch===null?0:(epoch-Date.now())/minute
         base = performance.now()
         redraw()
     }
-    function refresh(opening=false) {
+    let shownSecond=NaN,shownDay=NaN,inputMinute=NaN
+    function refresh(opening=false,ms=now()) {
         if(panel.hidden||(!opening&&panel.closest("dialog:not([open])")))return
-        const d = new Date(now())
-        const dayText=dayFormat.format(d),timeText=timeFormat.format(d)
-        if(day.textContent!==dayText)day.textContent=dayText
-        if(digits.textContent!==timeText)digits.textContent=timeText
-        strip.value='0'
-        // A fixed cursor over a moving scale. One full width spans twice hoursEachSide.
-        const span=options.hoursEachSide*120*minute
-        const phase=(d.getTime()%span)/span
-        strip.parentElement!.style.setProperty('--offset',-phase*Math.max(1,strip.clientWidth-16)+'px')
-        strip.setAttribute('aria-valuetext',format.format(d))
-        if(document.activeElement !== date)
-            date.value = new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+        // The scale is two tracks wide. Percentages also work before the dialog opens.
+        const phase=((ms%span)+span)%span/span
+        strip.parentElement!.style.setProperty('--offset',-50*phase+'%')
+        const second=Math.floor(ms/1000)
+        if(second!==shownSecond){
+            digits.textContent=timeFormat.format(ms)
+            strip.setAttribute('aria-valuetext',format.format(ms))
+            shownSecond=second
+        }
+        const local=ms-new Date(ms).getTimezoneOffset()*minute
+        const minutes=Math.floor(local/minute),days=Math.floor(minutes/1440)
+        if(days!==shownDay){
+            day.textContent=dayFormat.format(ms)
+            shownDay=days
+        }
+        if(!drag&&!glide&&document.activeElement!==date&&(minutes!==inputMinute||opening)){
+            date.value=new Date(local).toISOString().slice(0,16)
+            inputMinute=minutes
+        }
     }
     toggle.onclick = () => {
         panel.hidden = !panel.hidden
@@ -70,6 +95,7 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         refresh()
     }
     date.onchange = () => {
+        inputMinute=NaN
         const ms = new Date(date.value).getTime()
         if(date.validity.valid && Number.isFinite(ms)){set(ms);refresh()}
     }
@@ -78,31 +104,65 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         set(now()+minutes*minute)
         refresh()
     }
-    strip.oninput=()=>shift(Number(strip.value))
+    strip.oninput=()=>{
+        const delta=Number(strip.value)
+        strip.value='0'
+        if(!drag)shift(delta)
+    }
+    // WebView also moves a native range on touch, even after pointerdown
+    // was cancelled. Don't apply that absolute position on top of our drag.
+    strip.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})
     strip.onwheel=e=>{
         e.preventDefault()
         shift(Math.sign(e.deltaY||e.deltaX)*options.stepMinutes)
-    }
-    let drag:{id:number,x:number,ms:number,minutesPerPixel:number}|undefined
-    function scrub(x:number){
-        if(!drag)return
-        const steps=Math.round((drag.x-x)*drag.minutesPerPixel/options.stepMinutes)
-        set(drag.ms+steps*options.stepMinutes*minute)
-        refresh()
     }
     strip.onpointerdown=e=>{
         if(drag||e.button!==0)return
         e.preventDefault()
         strip.setPointerCapture(e.pointerId)
-        drag={id:e.pointerId,x:e.clientX,ms:now(),minutesPerPixel:options.hoursEachSide*120/Math.max(1,strip.clientWidth-16)}
+        const start=now()
+        if(glide)set(start)
+        drag={id:e.pointerId,x:e.clientX,start,preview:start,msPerPixel:span/Math.max(1,strip.clientWidth-16),
+            lastX:e.clientX,lastAt:e.timeStamp,velocity:0}
+        redraw()
     }
-    strip.onpointermove=e=>{if(e.pointerId===drag?.id)scrub(e.clientX)}
+    strip.onpointermove=e=>{
+        if(e.pointerId!==drag?.id)return
+        // Only the latest position reaches the next sky frame. Keep the saved
+        // offset and playback rate untouched throughout the preview.
+        const dt=e.timeStamp-drag.lastAt
+        const speed=(drag.lastX-e.clientX)/Math.max(8,dt)
+        drag.velocity=dt<80&&speed*drag.velocity>0 ? .6*speed+.4*drag.velocity : speed
+        drag.lastAt=e.timeStamp
+        drag.lastX=e.clientX
+        const preview=bounded(drag.start+(drag.x-e.clientX)*drag.msPerPixel)
+        if(preview===drag.preview)return
+        drag.preview=preview
+        redraw()
+    }
     strip.onpointerup=e=>{
         if(e.pointerId!==drag?.id)return
-        scrub(e.clientX)
-        drag=undefined
+        const {x,start,msPerPixel,lastAt,velocity}=drag
+        const delta=(x-e.clientX)*msPerPixel
+        const from=bounded(start+delta)
+        // A short cubic ease-out matches the release speed. A deliberate
+        // stop, a fine adjustment or a mouse drag should land precisely.
+        const flick=e.pointerType==='touch'&&Math.abs(x-e.clientX)>=10&&e.timeStamp-lastAt<70&&!reducedMotion.matches
+        const travel=flick?Math.max(0,Math.abs(velocity)-.15)*glideMs/3*msPerPixel:0
+        const extra=Math.sign(velocity)*Math.min(travel,span/12,10*minute)
+        const to=bounded(start+Math.round((delta+extra)/step)*step)
+        if(extra&&(to-from)*extra>0){
+            drag=undefined
+            glide={at:performance.now(),from,to}
+            redraw()
+        }else set(to===start&&epoch===null?null:to)
+        refresh()
     }
-    strip.onlostpointercapture=strip.onpointercancel=()=>{drag=undefined}
+    strip.onlostpointercapture=strip.onpointercancel=e=>{
+        if(e.pointerId!==drag?.id)return
+        drag=undefined
+        redraw()
+    }
     function live(){rate=1;set(null);refresh()}
     function setRate(value:number){
         if(!Number.isInteger(value)||value<0||value>maxRate||value===rate)return
@@ -112,5 +172,5 @@ export function observationClock(locale:string, options:TimeOptions, redraw:()=>
         refresh()
     }
     document.getElementById('live')!.onclick = live
-    return {now,refresh,live,setRate,rate:()=>rate,offset:()=>offsetMinutes,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
+    return {now,refresh,frameDue,live,setRate,rate:()=>rate,offset:()=>offsetMinutes,setOffset:(minutes:number)=>{set(minutes===0?null:Date.now()+minutes*minute);refresh()}}
 }

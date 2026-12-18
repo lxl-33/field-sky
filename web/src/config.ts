@@ -7,7 +7,7 @@ import {parse} from './vendor/smol-toml/index.js'
 import {clamp,validSite,Site} from './sky.js'
 
 type Range={value:number,min:number,max:number,step:number}
-export type TimeOptions={hoursEachSide:number,stepMinutes:number,firstYear:number,lastYear:number}
+export type TimeOptions={hoursEachSide:number,glideMs?:number,stepMinutes:number,firstYear:number,lastYear:number}
 type Preset={label:string,azimuth?:number,altitude?:number,fov?:number,offsetMinutes?:number}
 type Slot='top'|'readout'|'bottom'
 type Placement={id:string,xPercent:number,yPercent:number}
@@ -62,6 +62,12 @@ export async function loadConfig():Promise<Config>{
         ;(c.guide??={}).speed='features.speed.defaultRate: 300× (0–2003×) / layout.icons.speed'
     }
     if(c.features.speed)icons.speed??={visible:true,bottomOffsetPx:208}
+    // Android keeps the previous TOML on upgrade. Preserve custom ruler spans.
+    if(!c.guide?.timeline){
+        if(c.time.hoursEachSide===20)c.time.hoursEachSide=1
+        ;(c.guide??={}).timeline='time.hoursEachSide 控制半条时间尺对应的小时数，停下后按 time.stepMinutes 对齐调时量。time.glideMs 控制轻扫后的滑行时长（0–400 毫秒，0 关闭）。'
+    }
+    c.time.glideMs??=220
     for(const id of ['search','follow'] as const){
         if(!icons[id]&&c.layout.top.includes(id)){
             icons[id]={visible:true,bottomOffsetPx:id==='search'?156:104}
@@ -78,7 +84,8 @@ export async function loadConfig():Promise<Config>{
     for(const [key,r] of Object.entries({brightness:c.brightness,magnitude:c.magnitude})){
         if(![r.value,r.min,r.max,r.step].every(Number.isFinite)||r.step<=0||r.min>=r.max||r.value<r.min||r.value>r.max)throw Error(key)
     }
-    if(!(c.time.hoursEachSide>0 && c.time.stepMinutes>0 && c.time.firstYear<=c.time.lastYear))throw Error('time')
+    if(!(c.time.hoursEachSide>0 && c.time.stepMinutes>0 && c.time.firstYear<=c.time.lastYear
+        && Number.isFinite(c.time.glideMs)&&c.time.glideMs>=0&&c.time.glideMs<=400))throw Error('time')
     if(!(c.view.minFov>0 && c.view.minFov<=c.view.fov && c.view.fov<=c.view.maxFov && c.view.maxFov<180))throw Error('view.fov')
     return c
 }

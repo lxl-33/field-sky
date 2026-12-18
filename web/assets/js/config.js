@@ -1,7 +1,7 @@
 import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export async function loadConfig() {
-    var _a, _b;
+    var _a, _b, _c;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -50,6 +50,13 @@ export async function loadConfig() {
     }
     if (c.features.speed)
         icons.speed ?? (icons.speed = { visible: true, bottomOffsetPx: 208 });
+    // Android keeps the previous TOML on upgrade. Preserve custom ruler spans.
+    if (!c.guide?.timeline) {
+        if (c.time.hoursEachSide === 20)
+            c.time.hoursEachSide = 1;
+        (c.guide ?? (c.guide = {})).timeline = 'time.hoursEachSide 控制半条时间尺对应的小时数，停下后按 time.stepMinutes 对齐调时量。time.glideMs 控制轻扫后的滑行时长（0–400 毫秒，0 关闭）。';
+    }
+    (_b = c.time).glideMs ?? (_b.glideMs = 220);
     for (const id of ['search', 'follow']) {
         if (!icons[id] && c.layout.top.includes(id)) {
             icons[id] = { visible: true, bottomOffsetPx: id === 'search' ? 156 : 104 };
@@ -58,7 +65,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_b = c.features).centerLines ?? (_b.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_c = c.features).centerLines ?? (_c.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);
@@ -72,7 +79,8 @@ export async function loadConfig() {
         if (![r.value, r.min, r.max, r.step].every(Number.isFinite) || r.step <= 0 || r.min >= r.max || r.value < r.min || r.value > r.max)
             throw Error(key);
     }
-    if (!(c.time.hoursEachSide > 0 && c.time.stepMinutes > 0 && c.time.firstYear <= c.time.lastYear))
+    if (!(c.time.hoursEachSide > 0 && c.time.stepMinutes > 0 && c.time.firstYear <= c.time.lastYear
+        && Number.isFinite(c.time.glideMs) && c.time.glideMs >= 0 && c.time.glideMs <= 400))
         throw Error('time');
     if (!(c.view.minFov > 0 && c.view.minFov <= c.view.fov && c.view.fov <= c.view.maxFov && c.view.maxFov < 180))
         throw Error('view.fov');
