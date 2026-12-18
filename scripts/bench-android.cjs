@@ -1,4 +1,4 @@
-// Usage: node scripts/bench-android.cjs [day|summer-night|pan] [seconds per scene]
+// Usage: node scripts/bench-android.cjs [day|summer-night|pan|resources] [seconds per scene]
 // Foreground debug build, one device or ANDROID_SERIAL. Omit the scene to run all.
 // One temporary, unsaved configuration. The normal page is reloaded in finally.
 const {android}=require('./fieldsky-gpt.cjs')
@@ -25,11 +25,68 @@ function stats(times){
     const fps=1000*intervals.length/(times.at(-1)-times[0])
     return {frames:times.length,fps:+fps.toFixed(2),p50:pct(.5),p95:pct(.95),p99:pct(.99),over25:intervals.filter(v=>v>25).length}
 }
+// Capture both halves of this app's WebView. Never include unrelated browser processes.
+function memory(){
+    const shell=(...args)=>execFileSync('adb',['shell',...args],{encoding:'utf8',timeout:5000})
+    const rows=shell('ps','-A','-o','PID,NAME').trim().split('\n').map(r=>r.trim().split(/\s+/))
+    const processes=rows.filter(([,n])=>n==='org.fieldsky.app'||n?.startsWith('org.fieldsky.app:')&&n.includes('sandboxed_process'))
+    assert(processes.some(([,n])=>n==='org.fieldsky.app'),'missing app process')
+    const samples=processes.map(([pid])=>{
+        const report=shell('dumpsys','meminfo',pid)
+        const match=report.match(/TOTAL PSS:\s+(\d+)/)
+        assert(match,'missing PSS for '+pid)
+        return Number(match[1])
+    })
+    return {pssKiB:samples.reduce((a,b)=>a+b,0),processes:samples.length}
+}
+async function resources(page){
+    for(let n=0;n<40&&!await page.evaluate(()=>window.firstSky);n++)await wait(100)
+    const initial=await page.evaluate(()=>({
+        webViewFirstDrawMs:Math.round(window.firstSky??0),width:document.querySelector('#overlay').width,
+        fixture:window.benchmarkActive,visible:!document.hidden,rate:window.fieldSkyTool('sky_state',{}).state.rate
+    }))
+    console.log(JSON.stringify(initial))
+    assert(initial.fixture&&initial.visible&&initial.webViewFirstDrawMs>0&&initial.rate===300,'test scene did not render')
+    const tool=(name,args)=>page.evaluate(async([name,args])=>{
+        if(document.hidden||window.realTouch)throw Error('Scene interrupted')
+        const t=performance.now()
+        const result=await window.fieldSkyTool(name,args)
+        if(result.error)throw Error(result.error)
+        return Math.round(performance.now()-t)
+    },[name,args])
+    async function sample(stage){
+        await wait(1200)
+        const dom=await page.evaluate(()=>{
+            if(document.hidden||window.realTouch)throw Error('Scene interrupted')
+            const images=[...document.querySelectorAll('#plates img')]
+            return {images:images.length,loaded:new Set(images.filter(i=>i.src).map(i=>i.src)).size}
+        })
+        const readings=[memory(),memory(),memory()].sort((a,b)=>a.pssKiB-b.pssKiB)
+        console.log(JSON.stringify({stage,...dom,...readings[1]}))
+    }
+    await tool('sky_time',{localTime:'2026-06-21T23:00'})
+    await tool('sky_speed',{rate:0})
+    await sample('cabin')
+    const switches=[]
+    for(let n=0;n<8;n++){
+        switches.push(await tool('sky_terrain',{terrain:n%2?'cabin':'yangtze'}))
+        await wait(180)
+    }
+    console.log(JSON.stringify({terrainLoadMs:switches}))
+    await sample('afterSwitches')
+    await tool('sky_theme',{theme:'moonlight'})
+    for(let azimuth=0;azimuth<360;azimuth+=30){
+        await tool('sky_view',{azimuth,altitude:32,fov:64})
+        await wait(210)
+    }
+    await sample('moonlight')
+}
 async function run(){
+    const profile=process.argv[2]==='resources'
     const scenes=[['summer-night','23:00',27,false],['pan','23:00',27,true],['day','12:00',16,false]]
     const selected=scenes.filter(([name])=>!process.argv[2]||process.argv[2]==='all'||process.argv[2]===name)
     const duration=Number(process.argv[3]??4.8)*1000
-    assert(selected.length&&duration>=3000&&duration<=120000,'expected all, day, summer-night or pan and 3–120 seconds')
+    assert(profile||selected.length&&duration>=3000&&duration<=120000,'expected all, day, summer-night, pan or resources and 3–120 seconds')
     const {parse,stringify}=await import('../web/assets/js/vendor/smol-toml/index.js')
     const config=parse(fs.readFileSync('web/assets/fieldsky.config.toml','utf8'))
     Object.assign(config,{rememberPreferences:false,observer:{lat:31,lon:120},state:{}})
@@ -52,13 +109,29 @@ async function run(){
     try{
         assert.equal(await page.evaluate(()=>document.hidden),false,'bring FieldSky to the foreground')
         session=await page.context().newCDPSession(page)
-        const fixture=toml=>{
+        await session.send('Page.enable')
+        await session.send('Runtime.enable')
+        const fixture=(toml,profile)=>{
             const fetch=window.fetch.bind(window)
             window.fetch=(url,options)=>url==='fieldsky.config.toml'?Promise.resolve(new Response(toml)):fetch(url,options)
+            window.benchmarkActive=true
+            if(!profile)return
+            document.addEventListener('pointerdown',e=>{if(e.isTrusted)window.realTouch=true},true)
+            const proto=CanvasRenderingContext2D.prototype
+            const clear=proto.clearRect
+            proto.clearRect=function(...args){
+                if(this.canvas.id==='overlay'){
+                    proto.clearRect=clear
+                    queueMicrotask(()=>{window.firstSky=performance.now()})
+                }
+                return clear.apply(this,args)
+            }
         }
-        ;({identifier}=await session.send('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture+')('+JSON.stringify(stringify(config))+')'}))
+        ;({identifier}=await session.send('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture+')('+JSON.stringify(stringify(config))+','+profile+')'}))
         await page.reload({waitUntil:'domcontentloaded',timeout:10000})
         await ready()
+        assert(await page.evaluate(()=>window.benchmarkActive),'WebView did not load the temporary configuration')
+        if(profile)return await resources(page)
         console.log(await page.evaluate(()=>{
             const {display,rate,timezone}=window.fieldSkyTool('sky_state',{}).state
             return {timezone,gpuGalaxy:performance.getEntriesByType('resource').some(e=>e.name.endsWith('/milky-way.webp')),size:[innerWidth,innerHeight],dpr:devicePixelRatio,rate,terrain:display.terrain,layers:display.layers,galaxy:display.milkyWay,

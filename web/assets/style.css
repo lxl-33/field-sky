@@ -26,7 +26,7 @@ main{
 }
 main>canvas,#plates{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #overlay,#plates,.controls,#slot-floating{pointer-events:none}
-#plates{overflow:hidden;opacity:var(--art-opacity,.35)}
+#plates{isolation:isolate;overflow:hidden;opacity:var(--art-opacity,.35)}
 #plates img{position:absolute;left:0;top:0;width:512px;height:512px;transform-origin:0 0}
 body.night{filter:grayscale(1) sepia(1) saturate(10) hue-rotate(310deg) brightness(.65)}
 body.night:after{content:"";position:fixed;inset:0;background:red;mix-blend-mode:multiply;pointer-events:none;z-index:9}

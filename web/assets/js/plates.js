@@ -83,13 +83,15 @@ export async function loadPlates(layer, catalog, manifest) {
     });
     return {
         ids: new Set(plates.map(p => p.id)),
-        draw(weights, frame, project, view, w, h, fov, equidistant) {
+        draw(weights, frame, project, view, w, h, fov, equidistant, keepRecent = false) {
             const hidden = weights.size === 0;
             if (layer.hidden !== hidden)
                 layer.hidden = hidden;
             generation++;
+            // A new centered plate starts at zero opacity. A single empty
+            // frame during the crossfade must not flush the whole cache.
             if (hidden) {
-                retire(0);
+                retire(keepRecent ? 3 : 0);
                 return;
             }
             const scale = Math.min(w, h) / (2 * Math.tan(fov * rad / 2));

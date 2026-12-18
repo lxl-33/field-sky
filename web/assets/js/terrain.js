@@ -2,12 +2,6 @@ import { rad } from './sky.js';
 import { galacticAxes, galacticLight } from './galaxy.js';
 import { terrainLight } from './terrain-light.js';
 export async function loadTerrain(name, galaxy) {
-    // Both panoramas start at north, with the astronomical horizon at row 256.
-    const image = new Image();
-    if (name) {
-        image.src = 'terrain/' + name + '.webp';
-        await image.decode();
-    }
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
     if (!gl)
@@ -20,6 +14,7 @@ export async function loadTerrain(name, galaxy) {
         if (!gl.getShaderParameter(part, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(part));
         gl.attachShader(program, part);
+        gl.deleteShader(part);
     }
     shader(gl.VERTEX_SHADER, `
         attribute vec2 point;
@@ -108,24 +103,53 @@ export async function loadTerrain(name, galaxy) {
         return locations.get(key);
     }
     function texture(unit, wrapY) {
+        const handle = gl.createTexture();
+        if (!handle)
+            throw Error('WebGL texture allocation failed');
         gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.bindTexture(gl.TEXTURE_2D, handle);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrapY);
+        return handle;
     }
-    texture(0, gl.CLAMP_TO_EDGE);
-    if (name)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    else
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.uniform1i(uniform('river'), Number(name === 'yangtze'));
+    let lastGround = '', lastSky = '', lastFrame;
+    let panorama = null;
+    // Both panoramas share a projection. Keep rendering the current one while
+    // the next is decoded, and only replace it after a successful upload.
+    async function changeTerrain(next) {
+        const image = new Image();
+        if (next) {
+            image.src = 'terrain/' + next + '.webp';
+            await image.decode();
+        }
+        const replacement = texture(0, gl.CLAMP_TO_EDGE);
+        try {
+            if (next)
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+            else
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            if (gl.getError() !== gl.NO_ERROR || gl.isContextLost())
+                throw Error('Terrain upload failed');
+        }
+        catch (error) {
+            gl.deleteTexture(replacement);
+            gl.bindTexture(gl.TEXTURE_2D, panorama);
+            throw error;
+        }
+        gl.deleteTexture(panorama);
+        panorama = replacement;
+        gl.uniform1i(uniform('river'), Number(next === 'yangtze'));
+        lastGround = lastSky = '';
+    }
+    await changeTerrain(name);
     // A repeatable noise field makes the same wind patterns visible on return.
     let seed = 431;
     const noise = Uint8Array.from({ length: 256 * 256 }, () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 24));
     texture(1, gl.REPEAT);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 256, 256, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, noise);
     gl.uniform1i(uniform('noiseMap'), 1);
+    const hasGalaxy = !!galaxy;
     if (galaxy) {
         texture(2, gl.CLAMP_TO_EDGE);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, galaxy);
@@ -133,12 +157,11 @@ export async function loadTerrain(name, galaxy) {
     }
     // Use one context and one buffer for both passes. The lower-resolution sky
     // goes behind the stars. The opaque terrain is composited in front of them.
-    let lastGround = '', lastSky = '', lastFrame;
     const axes = new Float32Array(9);
     let previousSun;
-    return (view, fov, w, h, dpr, equidistant, light) => {
+    function draw(view, fov, w, h, dpr, equidistant, light) {
         const { sun, brightness, atmosphere, seconds, showGround = true, frame } = light;
-        const intensity = galaxy && frame ? light.milkyWay ?? 0 : 0;
+        const intensity = hasGalaxy && frame ? light.milkyWay ?? 0 : 0;
         const scale = Math.min(dpr, 1920 / Math.max(w, h));
         const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
         const sw = Math.ceil(width / 2), sh = Math.ceil(height / 2);
@@ -202,5 +225,6 @@ export async function loadTerrain(name, galaxy) {
             sky: (ctx) => ctx.drawImage(canvas, 1, 1, sw, sh, 0, 0, w, h),
             ground: (ctx) => ctx.drawImage(canvas, 1, sh + 3, width, height, 0, 0, w, h)
         };
-    };
+    }
+    return Object.assign(draw, { changeTerrain });
 }

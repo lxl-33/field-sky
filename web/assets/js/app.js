@@ -35,7 +35,24 @@ async function start() {
     var _a, _b;
     const config = await loadConfig();
     const enabled = (id) => config.features[id]?.enabled === true;
-    const galaxyMap = enabled('milkyWay') ? loadGalaxy().catch(error => { console.warn(error); return null; }) : null;
+    const ground = config.features.ground;
+    if (ground && !Number.isFinite(ground.fadeDegrees))
+        ground.fadeDegrees = 40;
+    if (ground && ground.terrain !== 'yangtze' && ground.terrain !== 'cabin')
+        ground.terrain = 'cabin';
+    async function environmentFor(name) {
+        const map = enabled('milkyWay') ? await loadGalaxy().catch(error => { console.warn(error); return null; }) : null;
+        try {
+            const drawGround = name || map ? await loadTerrain(name, map).catch(error => { console.warn(error); return null; }) : null;
+            const fallbackGalaxy = !drawGround && map ? galaxyLayer(map) : null;
+            return { drawGround, fallbackGalaxy, galaxy: !!map };
+        }
+        finally {
+            // The GPU or the fallback sampler owns its copy after upload.
+            map?.close();
+        }
+    }
+    const environmentReady = environmentFor(ground?.enabled ? ground.terrain : null);
     const intensity = config.features.milkyWay?.intensity;
     const galaxyGain = Number.isFinite(intensity) ? clamp(intensity, 0, 1) : .56;
     const initial = (id) => enabled(id) && config.features[id].initial === true;
@@ -77,7 +94,14 @@ async function start() {
     if (!verse.styles && !verse.style && !config.layout.top.includes('starVerse') && !config.layout.bottom.includes('starVerse') &&
         !config.layout.readout.includes('starVerse') && !config.layout.floating?.some(item => item.id === 'starVerse'))
         config.layout.top.push('starVerse');
-    await starVerse(verse, locale.tag, state, msg);
+    // Decode the environment while independent catalogues and the opening
+    // verse load. Plate registration only depends on the star catalogue.
+    const starsReady = fetch('catalog.json').then(r => r.json());
+    const [catalog, regions, figures, initialPlates, environment] = await Promise.all([
+        starsReady, constellationMap(locale.tag), fetch('art.json').then(r => r.json()),
+        starsReady.then(c => loadPlates(el('plates'), c, enabled('art') ? config.theme.entries[config.theme.active].manifest : null)),
+        environmentReady, starVerse(verse, locale.tag, state, msg)
+    ]);
     for (const node of Array.from(document.querySelectorAll('[data-text]'))) {
         node.textContent = msg[node.dataset.text];
     }
@@ -86,10 +110,7 @@ async function start() {
     field('query').setAttribute('aria-label', msg.search);
     const dimmer = field('brightness');
     rangeInput(dimmer, config.brightness, null);
-    const catalog = await (await fetch('catalog.json')).json();
-    const regions = await constellationMap(locale.tag);
-    const figures = await (await fetch('art.json')).json();
-    let plates = await loadPlates(el('plates'), catalog, enabled('art') ? config.theme.entries[config.theme.active].manifest : null);
+    let plates = initialPlates;
     let drawArt = artLayer(figures.filter(f => !plates.ids.has(f.id)));
     const constellationStars = new Set();
     for (const [a, b] of catalog.lines) {
@@ -112,7 +133,6 @@ async function start() {
     const options = config.features.constellations;
     const emphasis = clamp(options?.starEmphasis ?? .9, 0, 1);
     const lineOpacity = clamp(options?.lineOpacity ?? .32, 0, 1);
-    const starStyles = new Map(catalog.stars.map(star => [star, starStyle(star[3], contrast)]));
     const artGroups = new Map();
     for (const [id, [start, count]] of Object.entries(catalog.groups)) {
         for (const hip of new Set(catalog.lines.slice(start, start + count).flat())) {
@@ -124,15 +144,7 @@ async function start() {
     }
     let site = { lat: 0, lon: 0 }, view = { az: wrap(config.view.azimuth), alt: clamp(config.view.altitude, -90, 90) }, fov = clamp(config.view.fov, config.view.minFov, config.view.maxFov);
     let selected, following = false, centerLines = initial('centerLines'), lines = initial('lines') && !centerLines, dirty = true, lastTime = 0;
-    const ground = config.features.ground;
-    if (ground && !Number.isFinite(ground.fadeDegrees))
-        ground.fadeDegrees = 40;
-    if (ground && ground.terrain !== 'yangtze' && ground.terrain !== 'cabin')
-        ground.terrain = 'cabin';
-    const galaxy = await galaxyMap;
-    const terrainName = ground?.enabled ? ground.terrain : null;
-    let drawGround = terrainName || galaxy ? await loadTerrain(terrainName, galaxy).catch(error => { console.warn(error); return null; }) : null;
-    const fallbackGalaxy = !drawGround && galaxy ? galaxyLayer(galaxy) : null;
+    let { drawGround, fallbackGalaxy, galaxy } = environment;
     let lastSkyOpacity = -1;
     const maxTransparency = Number.isFinite(ground?.maxTransparency) ? clamp(ground.maxTransparency, 0, 0.8) : 0.8;
     if (ground)
@@ -184,11 +196,28 @@ async function start() {
     let lineStars = lines || centerLines;
     let focusedStars;
     const visible = (s) => s[3] <= limit || (lineStars && (focusedStars ?? constellationStars).has(s[0]));
+    // Catalogued stars are fixed in J2000. Cache only those needed at the
+    // current magnitude limit and rotate their unit vectors in one basis.
+    function prepare(star) {
+        if (planets.includes(star))
+            return { star };
+        const a = star[1] * rad, d = star[2] * rad, c = Math.cos(d);
+        return { star, x: c * Math.cos(a), y: c * Math.sin(a), z: Math.sin(d), style: starStyle(star[3], contrast) };
+    }
+    const prepared = new Map();
     let plotted = [];
+    const onScreen = [];
     const layer = (id) => id === 'Moon' ? 2 : id === 'Sun' ? 1 : 0;
     function updateVisibility() {
         // Paint the opaque discs over the star field, with the Moon nearest.
-        plotted = objects.filter(visible).sort((a, b) => layer(a[0]) - layer(b[0]));
+        plotted = objects.filter(visible).sort((a, b) => layer(a[0]) - layer(b[0])).map(star => {
+            let item = prepared.get(star);
+            if (!item) {
+                item = prepare(star);
+                prepared.set(star, item);
+            }
+            return item;
+        });
         engine?.limitMagnitude(limit, lineStars);
         dirty = true;
     }
@@ -411,7 +440,14 @@ async function start() {
         for (const item of terrainChoices)
             item.disabled = true;
         try {
-            drawGround = await loadTerrain(choice, galaxy);
+            if (drawGround)
+                await drawGround.changeTerrain(choice);
+            else {
+                const retry = await environmentFor(choice);
+                if (!retry.drawGround || galaxy && !retry.galaxy)
+                    throw Error('Environment unavailable');
+                ({ drawGround, fallbackGalaxy, galaxy } = retry);
+            }
             ground.terrain = choice;
             dirty = true;
             showTerrain(choice);
@@ -886,7 +922,7 @@ async function start() {
             if (alpha && (!centerArt || center === id))
                 weights.set(id, alpha);
         }
-        plates.draw(weights, frameAt, project, view, w, h, fov, equidistant);
+        plates.draw(weights, frameAt, project, view, w, h, fov, equidistant, art || centerArt);
         if (weights.size)
             drawArt(pen, frameAt, project, view, fov, w, h, equidistant, weights);
         regions.draw(pen, frameAt, project, Math.min(w, h) * 45 / fov, layers.opacity, boundaries, centerBoundaries ? centers : undefined);
@@ -894,12 +930,16 @@ async function start() {
         const occupied = [];
         const radius = (id) => discRadius(id, fov, config.view.discScale);
         points.clear();
-        for (const s of plotted) {
-            const p = project(directionFor(s));
+        onScreen.length = 0;
+        const projectStar = project.fromAxes([frameAt(0, 0), frameAt(90, 0), frameAt(0, 90)]);
+        for (const item of plotted) {
+            const s = item.star;
+            const p = item.style ? projectStar(item.x, item.y, item.z) : project(directionFor(s));
             const margin = layer(s[0]) ? 4 * radius(s[0]) : 50;
             if (p.depth <= 0 || p.x < -margin || p.x > w + margin || p.y < -margin || p.y > h + margin)
                 continue;
             points.set(s[0], p);
+            onScreen.push(item);
         }
         // Draw the trace first so a star's core always covers the join.
         pen.save();
@@ -940,11 +980,9 @@ async function start() {
         }
         const visibility = starVisibility(daylight, skyLight, colorful);
         const showNames = actions.visible('starNames');
-        for (const s of plotted) {
+        for (const { star: s, style: baseStyle } of onScreen) {
             const p = points.get(s[0]);
-            if (!p)
-                continue;
-            if (details?.has(s[0]) && (!drawGround || groundOpacity < 1 || directions.get(s[0]).alt >= 0))
+            if (details?.has(s[0]) && (!drawGround || groundOpacity < 1 || directionFor(s).alt >= 0))
                 hits.set(s[0], [{ x: p.x, y: p.y, width: 16 }]);
             let strength = 0;
             if (emphasis && constellationStars.has(s[0])) {
@@ -966,7 +1004,7 @@ async function start() {
                 drawDisc(pen, p.x, p.y, r, lightDirection);
             }
             else if (canvasSky || boost > 0) {
-                const style = boost ? starStyle(s[3], contrast, boost) : starStyles.get(s);
+                const style = boost ? starStyle(s[3], contrast, boost) : baseStyle;
                 const rgb = colorful ? starColor(s[0]) : '240,247,255';
                 // Reuse a GPU-backed halo sprite per spectral tint. The core
                 // stays a subpixel circle at the exact projected coordinates.

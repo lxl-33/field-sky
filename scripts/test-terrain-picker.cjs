@@ -25,6 +25,26 @@ const fs=require('node:fs')
         config.features.ground.terrain='prairie'
         delete config.features.ground.initial
         await page.addInitScript(({defaults,saved})=>{
+            const usage=window.terrainUsage={contexts:0,uploads:0,closed:0,live:0}
+            const context=HTMLCanvasElement.prototype.getContext
+            HTMLCanvasElement.prototype.getContext=function(type,...rest){
+                const result=context.call(this,type,...rest)
+                if(type==='webgl'&&result)usage.contexts++
+                return result
+            }
+            const gl=WebGLRenderingContext.prototype
+            const upload=gl.texImage2D,create=gl.createTexture,drop=gl.deleteTexture
+            gl.texImage2D=function(...args){
+                if(args.at(-1) instanceof ImageBitmap&&args.at(-1).width===4096)usage.uploads++
+                return upload.apply(this,args)
+            }
+            gl.createTexture=function(){usage.live++;return create.call(this)}
+            gl.deleteTexture=function(texture){if(texture)usage.live--;return drop.call(this,texture)}
+            const close=ImageBitmap.prototype.close
+            ImageBitmap.prototype.close=function(){
+                if(this.width===4096)usage.closed++
+                return close.call(this)
+            }
             if(localStorage.getItem('fieldsky.config.toml'))return
             localStorage.setItem('fieldsky.config.source',defaults)
             localStorage.setItem('fieldsky.config.toml',saved)
@@ -146,6 +166,11 @@ const fs=require('node:fs')
         await picker.locator('[data-terrain=cabin]').click()
         await picker.waitFor({state:'hidden'})
         await selected('cabin')
+        for(let n=0;n<8;n++){
+            const name=n%2?'cabin':'yangtze'
+            assert.equal((await tool(name)).terrain,name)
+        }
+        assert.deepEqual(await page.evaluate(()=>window.terrainUsage),{contexts:1,uploads:1,closed:1,live:3})
         const saved=parse(await page.evaluate(()=>localStorage.getItem('fieldsky.config.toml')))
         saved.features.ground.initial=false
         saved.language='en'
