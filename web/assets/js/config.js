@@ -2,7 +2,7 @@ import { parse } from './vendor/smol-toml/index.js';
 import { clamp, validSite } from './sky.js';
 export const defaultAccent = '#e4c592';
 export async function loadConfig() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o;
     const defaults = await (await fetch('fieldsky.config.toml')).text();
     const stored = !window.FieldSky && localStorage.getItem('fieldsky.config.source') === defaults ? localStorage.getItem('fieldsky.config.toml') : null;
     if (!window.FieldSky && !stored) {
@@ -21,17 +21,23 @@ export async function loadConfig() {
         if (!old || 'fitFov' in old)
             c.features.starModel = { enabled: old?.enabled ?? true, startFov: 8, maxDiameter: .42 };
         guide.boundedZoom = '双指和滚轮直接缩放。features.zoom.pinchGain 默认 0.5，指距翻倍时画面放大约 1.41 倍。wheelGain 默认 0.0008，限制单次滚轮幅度。圆面按 B−V 近似着色，大小只用于辨星。';
-        guide.singleStar = '星图视场小于 features.starModel.startFov 后按整屏实际绘制的恒星计数，包含边缘星点。暗星表未就绪或同时看到多颗时不放大星点。只剩同一颗 180 毫秒后，继续放大才增大该星，直径上限为屏幕短边的 maxDiameter（默认 0.42）。缩小、移开或出现第二颗时恢复。视场不大于 2 度时显示计数并在手动缩放时保持天区，拖动可解除。view.minFov 是分开紧密星对的视场下限。';
     }
     if (c.features.starModel) {
-        const start = (_a = c.features.starModel).startFov ?? (_a.startFov = 8);
-        const diameter = (_b = c.features.starModel).maxDiameter ?? (_b.maxDiameter = .42);
+        if (c.features.starModel.growthGain === undefined || !c.guide?.singleStar) {
+            (_a = c.features.starModel).growthGain ?? (_a.growthGain = 1.35);
+            (c.guide ?? (c.guide = {})).singleStar = '星图视场小于 features.starModel.startFov 后，手动放大跟住双指中点或滚轮附近的星。拖动可解除。整屏只剩同一颗星持续 180 毫秒后，继续放大才逐渐增大星点。边缘星也计数，暗星表未就绪时不放大。growthGain 控制星点增速（0.5–2，默认 1.35），默认指距翻倍时直径约变为 1.6 倍，上限为屏幕短边的 maxDiameter（默认 0.42）。缩小时先还原星点。视场不大于 2 度时显示计数。view.minFov 是分开紧密星对的视场下限。';
+        }
+        const growth = c.features.starModel.growthGain;
+        if (!(Number.isFinite(growth) && growth >= .5 && growth <= 2))
+            throw Error('features.starModel.growthGain');
+        const start = (_b = c.features.starModel).startFov ?? (_b.startFov = 8);
+        const diameter = (_c = c.features.starModel).maxDiameter ?? (_c.maxDiameter = .42);
         if (!(Number.isFinite(start) && start > 0 && Number.isFinite(diameter) && diameter >= 0 && diameter <= 1))
             throw Error('features.starModel');
     }
     if (c.features.zoom) {
-        (_c = c.features.zoom).pinchGain ?? (_c.pinchGain = .5);
-        (_d = c.features.zoom).wheelGain ?? (_d.wheelGain = .0008);
+        (_d = c.features.zoom).pinchGain ?? (_d.pinchGain = .5);
+        (_e = c.features.zoom).wheelGain ?? (_e.wheelGain = .0008);
     }
     if (!c.guide?.zoomStars && !c.features.zoomStars) {
         c.features.zoomStars = { enabled: true, startFov: 64, file: 'sky/faint.bin' };
@@ -66,11 +72,11 @@ export async function loadConfig() {
         c.features.milkyWay.description = '离线 Gaia DR2 银河底图。intensity 设置亮度（0–1），白天随晨昏光自然淡出。';
     }
     if (c.features.target)
-        (_e = c.features.target).trackOnTap ?? (_e.trackOnTap = false);
+        (_f = c.features.target).trackOnTap ?? (_f.trackOnTap = false);
     if (c.features.ground) {
-        (_f = c.features.ground).keepGroundOnPan ?? (_f.keepGroundOnPan = true);
-        (_g = c.features.ground).initial ?? (_g.initial = true);
-        (_h = c.features.ground).dynamic ?? (_h.dynamic = true);
+        (_g = c.features.ground).keepGroundOnPan ?? (_g.keepGroundOnPan = true);
+        (_h = c.features.ground).initial ?? (_h.initial = true);
+        (_j = c.features.ground).dynamic ?? (_j.dynamic = true);
     }
     if (!c.guide?.objectDetails && !c.features.objectDetails) {
         c.features.objectDetails = { enabled: true, catalog: 'encyclopedia/index.json' };
@@ -90,7 +96,7 @@ export async function loadConfig() {
         c.layout.top.splice(c.layout.top.indexOf('search') + 1, 0, 'weather');
     }
     // Retire the old home shortcut without losing custom menu placements.
-    const icons = (_j = c.layout).icons ?? (_j.icons = {});
+    const icons = (_k = c.layout).icons ?? (_k.icons = {});
     if (icons.search) {
         if (icons.search.visible !== false && !c.layout.top.includes('search') && !c.layout.bottom.includes('search'))
             c.layout.top.unshift('search');
@@ -127,9 +133,9 @@ export async function loadConfig() {
         guide.speedSwipe = '向左快划快进，向右快划后退。features.speed.swipePxPerMs 为快划速度门槛（CSS 像素/毫秒，0 关闭）。';
         guide.speed = 'features.speed.defaultRate 设置启动倍速（−1101 至 2003），负数后退，0 暂停，1 正常走时。';
     }
-    (_k = c.time).glideMs ?? (_k.glideMs = 850);
+    (_l = c.time).glideMs ?? (_l.glideMs = 850);
     if (c.features.speed) {
-        const threshold = (_l = c.features.speed).swipePxPerMs ?? (_l.swipePxPerMs = 1.1);
+        const threshold = (_m = c.features.speed).swipePxPerMs ?? (_m.swipePxPerMs = 1.1);
         if (!Number.isFinite(threshold) || threshold < 0)
             throw Error('features.speed.swipePxPerMs');
     }
@@ -139,7 +145,7 @@ export async function loadConfig() {
     }
     // Keep the previous all-lines preference when upgrading a saved configuration.
     if (c.features.lines?.enabled)
-        (_m = c.features).centerLines ?? (_m.centerLines = { enabled: true, initial: false, stepMs: 240 });
+        (_o = c.features).centerLines ?? (_o.centerLines = { enabled: true, initial: false, stepMs: 240 });
     c.observer ?? (c.observer = null);
     for (const entry of Object.values(c.theme.entries))
         entry.manifest ?? (entry.manifest = null);

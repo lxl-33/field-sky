@@ -4,23 +4,25 @@ const {desktop,connect}=require('./fieldsky-gpt.cjs')
 const {starLens}=require('../web/assets/js/star-model.js')
 
 const lens=starLens(),a=['HIP 1'],b=['Gaia 2']
-function frame(now,stars,complete=true){
+function frame(now,stars,complete=true,reduced=true){
     lens.begin(390,844,.42)
     for(const args of stars)lens.add(...args)
-    lens.finish(now,complete,true)
+    lens.finish(now,complete,reduced)
 }
 const one=[[a,44,700]]
 frame(0,one)
-assert.ok(lens.adjust(.5,100))
+assert.equal(lens.adjust(.5,100),false) // The sky still responds during confirmation.
 frame(101,one)
 assert.equal(lens.radius(a[0]),0)
 frame(200,one)
 assert.equal(lens.radius(a[0]),0)
-assert.ok(lens.adjust(.5,201))
+assert.ok(lens.adjust(Math.SQRT1_2,201))
 frame(202,one)
-assert.ok(lens.radius(a[0])>0)
-lens.adjust(.01,203)
-frame(204,one)
+assert.ok(Math.abs(lens.radius(a[0])-1.597)<.002)
+for(let i=0;i<7;i++){
+    lens.adjust(.01,203+i)
+    frame(203+i,one)
+}
 assert.ok(Math.abs(lens.radius(a[0])*2/390-.42)<.001)
 assert.equal(lens.hit(65,710),a)
 for(const [x,y] of [[0,0],[389,843],[0,420],[389,1],[44,700]]){
@@ -38,6 +40,24 @@ frame(1400,one,false)
 assert.equal(lens.single,false)
 frame(1500,[])
 assert.equal(lens.single,false)
+const pair=[...one,[b,270,420,.88]]
+frame(1600,pair)
+lens.pointAt(260,430)
+assert.equal(lens.focus().star,b)
+frame(1650,[[a,260,430],[b,221,421,.88]])
+assert.equal(lens.focus().star,b) // Do not switch as the guide moves towards the centre.
+assert.equal(lens.single,false)
+lens.reset()
+assert.equal(lens.focus(),undefined)
+frame(1700,one)
+frame(1900,one)
+lens.adjust(.001,1901)
+frame(2000,one,true,false)
+const firstStep=lens.radius(a[0])
+assert.ok(firstStep>1&&firstStep<=Math.exp(.18))
+lens.adjust(1.05,2001)
+frame(2017,one,true,false)
+assert.ok(lens.radius(a[0])<firstStep)
 
 async function test(){
     const {page,close}=await desktop(true)
@@ -65,7 +85,11 @@ async function test(){
             await run('sky_adjust',{setting:'brightness',value:0})
             await page.evaluate(()=>{
                 const ctx=document.querySelector('#overlay').getContext('2d')
-                const gradient=ctx.createRadialGradient,clear=ctx.clearRect
+                const gradient=ctx.createRadialGradient,clear=ctx.clearRect,arc=ctx.arc
+                ctx.arc=function(x,y,r){
+                    if(Math.hypot(x-195,y-422)<1)window.pointRadius=r
+                    return arc.apply(this,arguments)
+                }
                 ctx.clearRect=function(...args){window.disc=0;return clear.apply(this,args)}
                 ctx.createRadialGradient=function(x,y,a,u,v,r){
                     if(Math.hypot(x-195,y-422)<1)window.disc=r
@@ -82,11 +106,11 @@ async function test(){
         const {stars}=require('../web/assets/catalog.json')
         const bytes=readFileSync('web/assets/sky/faint.bin')
         const dim=faintLayer(new Uint8Array(bytes).buffer).find(BigInt(gaia.slice(5)))
-        const view=async(id,fov)=>{
+        const view=async(id,fov,offset=0)=>{
             const [,ra,dec]=id===gaia?dim:stars.find(s=>s[0]===id)
             const ms=Date.parse((await run('sky_state',{})).state.time)
             const pos=localFrame({lat:30.5728,lon:104.0668},ms)(ra,dec)
-            await run('sky_view',{azimuth:pos.az,altitude:pos.alt,fov})
+            await run('sky_view',{azimuth:pos.az-offset/Math.cos(pos.alt*Math.PI/180),altitude:pos.alt,fov})
             await frames()
         }
         // Rigel and its faint companion remain two even inside the same halo.
@@ -99,17 +123,49 @@ async function test(){
         await page.waitForTimeout(520)
         assert.match(await count.textContent(),/2 颗/)
         await run('sky_speed',{rate:0})
+        // Both stars used to leave the screen together at 0.05 degrees.
+        await view('HIP 24436',.1,.034)
+        assert.match(await count.textContent(),/2 颗/)
+        await page.evaluate(()=>{
+            const el=document.querySelector('#star-count')
+            window.labels=[]
+            window.counterObserver=new MutationObserver(()=>window.labels.push(el.textContent))
+            window.counterObserver.observe(el,{childList:true})
+        })
+        const session=await page.context().newCDPSession(page)
+        const touch=(type,...xs)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:xs.map((x,id)=>({x,y:422,id}))})
+        for(let i=0;i<14;i++){
+            await touch('touchStart',300,360)
+            await touch('touchMove',270,390)
+            await touch('touchEnd')
+            await frames()
+            if((await count.textContent()).includes('可继续放大'))break
+        }
+        await page.waitForFunction(()=>document.querySelector('#star-count').textContent.includes('可继续放大'))
+        const labels=await page.evaluate(()=>{window.counterObserver.disconnect();return window.labels})
+        assert.ok(!labels.some(t=>t.includes('内 0 颗')),JSON.stringify(labels))
+        assert.equal((await run('sky_state',{})).state.selected,null)
+        assert.equal(await size(),0)
         for(const [id,file,fov] of [[gaia,'gaia',.15],['HIP 24436','rigel',.001],['HIP 27989','betelgeuse',.15]]){
             await view(id,fov)
             await page.waitForFunction(()=>document.querySelector('#star-count').textContent.includes('可继续放大'))
             assert.equal(await size(),0)
             assert.equal((await run('sky_state',{})).state.selected,null)
             await page.screenshot({path:'build/zoom-single-'+file+'.png'})
-            await wheel(-180)
+            const core=await page.evaluate(()=>window.pointRadius)
+            await touch('touchStart',145,245)
+            await touch('touchMove',95,295)
+            await touch('touchEnd')
             await page.waitForFunction(()=>window.disc>1)
+            await page.waitForTimeout(550)
             const small=await size()
-            for(let n=0;n<8;n++)await wheel(-180)
-            await page.waitForFunction(()=>window.disc>130)
+            const ratio=small/1.6/core // Gradient extends to 1.6 times the visible disc radius.
+            assert.ok(Math.abs(ratio-1.597)<.05,'Unexpected diameter ratio '+ratio)
+            await page.waitForTimeout(120)
+            assert.ok(Math.abs(await size()-small)<.1)
+            for(let n=0;n<48&&!(await count.textContent()).includes('已达上限');n++)await wheel(-180)
+            await page.waitForFunction(()=>document.querySelector('#star-count').textContent.includes('已达上限'))
+            assert.ok(Math.abs((await size())/1.6-81.9)<.01)
             assert.ok((await size())>small)
             assert.ok(Math.abs((await run('sky_state',{})).state.fov-fov)<.00001)
             assert.match(await count.textContent(),/已达上限/)
@@ -118,7 +174,7 @@ async function test(){
                 await page.mouse.click(223,422)
                 assert.equal((await run('sky_state',{})).state.selected,id)
             }else{
-                for(let n=0;n<8;n++)await wheel(180)
+                for(let n=0;n<48&&await size();n++)await wheel(180)
                 await page.waitForFunction(()=>!window.disc)
             }
         }
@@ -136,7 +192,7 @@ async function test(){
         assert.ok(await count.isHidden())
         assert.equal(await size(),0)
         assert.deepEqual(errors,[])
-        console.log('Full-screen count, edge/overlapping stars, stable identity, no tap, reverse, cap, offline failure and opt-out passed')
+        console.log('Off-centre pinch, full-screen count, stable identity, gradual growth, release, reverse, cap, offline failure and opt-out passed')
     }finally{await close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

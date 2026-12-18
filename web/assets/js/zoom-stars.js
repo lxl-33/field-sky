@@ -106,9 +106,10 @@ export function faintLayer(buffer) {
                     const code = data.getUint8(tile.start + i / 4 * stride + 5);
                     ctx.fillStyle = 'rgb(' + starColor(code === 255 ? null : code * 4 / 254 - .5, mag, fov, colourGain) + ')';
                 }
+                const core = .8 + .32 * gain - .08 * (mag - 6);
                 ctx.globalAlpha = visibility * alpha * starFade(mag, 6, limit) * (1 - .12 * (mag - 6));
                 if (countStar && ctx.globalAlpha > 0)
-                    countStar(record(tile, i / 4), p.x, p.y);
+                    countStar(record(tile, i / 4), p.x, p.y, core);
                 if (selectable && ctx.globalAlpha > 0) {
                     if (used === visible.length) {
                         const larger = new Float32Array(used * 2);
@@ -121,7 +122,7 @@ export function faintLayer(buffer) {
                     visible[used++] = i / 4;
                 }
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, .8 + .32 * gain - .08 * (mag - 6), 0, 2 * Math.PI);
+                ctx.arc(p.x, p.y, core, 0, 2 * Math.PI);
                 ctx.fill();
             }
         }

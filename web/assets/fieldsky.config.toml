@@ -7,7 +7,7 @@ glassBlurPx = 12
 artOpacity = 0.24
 
 [guide]
-singleStar = "星图视场小于 features.starModel.startFov 后按整屏实际绘制的恒星计数，包含边缘星点。暗星表未就绪或同时看到多颗时不放大星点。只剩同一颗 180 毫秒后，继续放大才增大该星，直径上限为屏幕短边的 maxDiameter（默认 0.42）。缩小、移开或出现第二颗时恢复。视场不大于 2 度时显示计数并在手动缩放时保持天区，拖动可解除。view.minFov 是分开紧密星对的视场下限。"
+singleStar = "星图视场小于 features.starModel.startFov 后，手动放大跟住双指中点或滚轮附近的星。拖动可解除。整屏只剩同一颗星持续 180 毫秒后，继续放大才逐渐增大星点。边缘星也计数，暗星表未就绪时不放大。growthGain 控制星点增速（0.5–2，默认 1.35），默认指距翻倍时直径约变为 1.6 倍，上限为屏幕短边的 maxDiameter（默认 0.42）。缩小时先还原星点。视场不大于 2 度时显示计数。view.minFov 是分开紧密星对的视场下限。"
 boundedZoom = "双指和滚轮直接缩放。features.zoom.pinchGain 默认 0.5，指距翻倍时画面放大约 1.41 倍。wheelGain 默认 0.0008，限制单次滚轮幅度。圆面按 B−V 近似着色，大小只用于辨星。"
 gaiaSearch = "开启 features.search 和 features.zoomStars 后，searchById 默认允许按完整 Gaia DR3 编号查暗星。可粘贴数字，或输入 Gaia 2965695877329800960。手动搜索与 sky_search 共用按需加载的 FSZ3 星表。关闭 searchById 后仍可检索已有名称和已点选的星。文件不可用时保留原搜索。"
 starParameters = "features.objectDetails.parameters 指向离线光谱、有效温度与距离表。首次打开恒星卡时加载，空字符串停用。无可靠匹配则略去该项，人工百科保留专门核对的距离。"
@@ -209,6 +209,7 @@ file = "sky/faint.bin"
 enabled = true
 startFov = 8
 maxDiameter = 0.42
+growthGain = 1.35
 description = "整屏只有一颗恒星时继续放大色点"
 
 [features.zoom]

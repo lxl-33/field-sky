@@ -3,60 +3,96 @@ import { starColor } from './star-style.js';
 // Observe the actual drawing passes, including faint stars at the screen
 // edges. Never infer uniqueness from a selection or a centre hit test.
 export function starLens() {
-    let count = 0, width = 0, height = 0, diameter = 0;
-    let first, only;
+    const points = [];
+    let width = 0, height = 0, maxRadius = 0, gain = 1.35;
+    let only, aim, pinned;
     let since = 0, last = 0, target = 0, amount = 0, r = 0;
     const delay = 180;
-    function begin(w, h, fraction) {
-        count = 0;
-        first = undefined;
+    function begin(w, h, fraction, growthGain = 1.35) {
+        points.length = 0;
         width = w;
         height = h;
-        diameter = Math.min(w, h) * fraction;
+        maxRadius = Math.min(w, h) * fraction / 2;
+        gain = growthGain;
     }
-    function add(star, x, y, margin = 1) {
-        if (x < -margin || x > width + margin || y < -margin || y > height + margin)
+    function add(star, x, y, core = 1) {
+        if (x < -core || x > width + core || y < -core || y > height + core)
             return;
-        if (++count === 1)
-            first = { star, x, y };
+        points.push({ star, x, y, core });
     }
-    function reset() {
+    function pointAt(x, y) {
+        if (aim && Math.hypot(x - aim.x, y - aim.y) < 24)
+            return;
+        aim = { x, y };
+        pinned = undefined;
+    }
+    // A pinch guides the camera only. It cannot select a star or exclude
+    // any neighbour from the full-screen count.
+    function focus() {
+        if (!aim || !points.length)
+            return;
+        let closest, best = Infinity;
+        for (const p of points) {
+            if (p.star[0] === pinned)
+                return p;
+            const distance = (p.x - aim.x) ** 2 + (p.y - aim.y) ** 2;
+            if (distance < best) {
+                best = distance;
+                closest = p;
+            }
+        }
+        pinned = closest?.star[0];
+        return closest;
+    }
+    function clearDisc() {
         only = undefined;
         target = amount = r = 0;
     }
+    function reset() {
+        clearDisc();
+        points.length = 0;
+        aim = pinned = undefined;
+    }
+    const limit = () => only ? Math.max(0, Math.log(maxRadius / only.core)) : 0;
     function finish(now, complete, reduced = false) {
-        if (!complete || count !== 1 || !first) {
-            reset();
+        if (!complete || points.length !== 1) {
+            clearDisc();
             return;
         }
+        const first = points[0];
         if (first.star[0] !== only?.star[0]) {
-            reset();
-            since = now;
+            clearDisc();
+            since = last = now;
         }
         only = first;
-        const t = reduced ? 1 : 1 - Math.exp(-clamp(now - last, 0, 60) / 65);
+        const dt = clamp(now - last, 0, 50);
         last = now;
-        amount += t * (target - amount);
-        if (Math.abs(amount - target) < .002)
-            amount = target;
-        r = diameter * .5 * amount * amount * (3 - 2 * amount);
+        target = Math.min(target, limit());
+        // Smooth log radius, including on slow frames. Never interpolate
+        // from zero to a screen-sized disc in pixel space.
+        const delta = target - amount;
+        amount += reduced || Math.abs(delta) < .001 ? delta : clamp(delta * (1 - Math.exp(-dt / 72)), -.0036 * dt, .0036 * dt);
+        r = amount > 0 ? Math.min(maxRadius, only.core * Math.exp(amount)) : 0;
     }
     function adjust(factor, now) {
-        if (!only || factor >= 1 && target === 0)
+        if (!only || now - since < delay || factor >= 1 && target === 0)
             return false;
-        // Wait for a stable ID, then require further outward motion. Three
-        // doublings of finger distance at the default gain span the full disc.
-        if (now - since >= delay)
-            target = clamp(target - Math.log2(factor) / 1.5, 0, 1);
+        // Cap the distance left to travel after a fast swipe. Reversing
+        // direction brakes any outstanding growth immediately.
+        if (factor > 1 && target > amount)
+            target = amount;
+        if (factor < 1 && target < amount)
+            target = amount;
+        target = clamp(target - Math.log(factor) * gain, Math.max(0, amount - .7), Math.min(limit(), amount + .7));
         return true;
     }
     function draw(ctx, intensity) {
-        if (!only || r <= 1)
+        if (!only || !r)
             return;
         const { star, x, y } = only;
         const rgb = starColor(star[6], 0, 0, intensity);
         ctx.save();
-        ctx.globalAlpha = clamp((r - 1) / 5, 0, 1);
+        ctx.globalAlpha = clamp(amount / .65, 0, 1);
         const light = ctx.createRadialGradient(x, y, 0, x, y, r * 1.6);
         const channels = rgb.split(',').map(Number);
         const tint = (k) => 'rgb(' + channels.map(v => Math.round(v * k)).join(',') + ')';
@@ -73,15 +109,19 @@ export function starLens() {
         ctx.restore();
     }
     function status(zh, now) {
+        const count = points.length;
         if (!only)
             return zh ? '视野内 ' + count + ' 颗恒星' : count + (count === 1 ? ' star' : ' stars') + ' in view';
         if (now - since < delay)
             return zh ? '正在确认星点' : 'Checking star';
-        if (target >= 1)
+        if (amount >= limit())
             return zh ? '仅 1 颗 · 已达上限' : 'One star · Maximum zoom';
         return zh ? '仅 1 颗 · 可继续放大' : 'One star · Zoom in to enlarge';
     }
     const hit = (x, y) => only && r >= 6 && Math.hypot(x - only.x, y - only.y) <= r ? only.star : undefined;
-    return { begin, add, finish, draw, hit, adjust, status, reset, radius: (id) => only?.star[0] === id ? r : 0,
+    return { begin, add, finish, draw, hit, adjust, status, reset, pointAt, focus,
+        get nearEdge() { return only && !r && Math.min(only.x, width - only.x, only.y, height - only.y) < maxRadius + 8; },
+        get guide() { return only ?? (pinned ? points.find(p => p.star[0] === pinned) : undefined); },
+        radius: (id) => only?.star[0] === id ? r : 0,
         get single() { return !!only; }, animating: (now) => !!only && (now - since < delay || amount !== target) };
 }

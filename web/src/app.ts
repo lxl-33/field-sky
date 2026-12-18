@@ -501,6 +501,7 @@ async function start() {
         },()=>hasSite?site:null,locale.tag.startsWith('zh'),detailOptions.parameters??'sky/physics.bin'):undefined
     const model=config.features.starModel
     const lensEnabled=enabled('zoom')&&enabled('starModel')&&(model.maxDiameter??.42)>0
+    const lensFov=model?.startFov??8
     const counter=document.createElement('output')
     counter.id='star-count'
     counter.hidden=true
@@ -568,7 +569,10 @@ async function start() {
     const wheelGain=setting(config.features.zoom?.wheelGain,.0008,.0001,.003)
     function zoomSky(factor:number){
         holdField=lensEnabled
-        if(lens.adjust(factor,performance.now())){
+        // Keep moving the sky during confirmation and while a disc would
+        // be clipped. Once isolated, only new input can grow the star.
+        const frameStar=factor<1&&lens.nearEdge&&fov>config.view.minFov&&!trackingTarget
+        if(!frameStar&&lens.adjust(factor,performance.now())){
             zoomTarget=undefined
             dirty=true
             return
@@ -584,6 +588,10 @@ async function start() {
         const point={x:e.clientX,y:e.clientY}
         tap=!pointers.size&&e.button===0?point:undefined
         pointers.set(e.pointerId,point)
+        if(lensEnabled&&pointers.size===2){
+            const [a,b]=pointers.values()
+            lens.pointAt((a.x+b.x)/2,(a.y+b.y)/2)
+        }
         anchor=point
         panning=false
     }
@@ -676,7 +684,12 @@ async function start() {
             dismiss=false
         }
     }
-    sky.onwheel=e=>{if(!enabled('zoom'))return;e.preventDefault();zoomSky(Math.exp(clamp(e.deltaY*wheelGain,-.16,.16)))}
+    sky.onwheel=e=>{
+        if(!enabled('zoom'))return
+        e.preventDefault()
+        if(lensEnabled)lens.pointAt(e.clientX,e.clientY)
+        zoomSky(Math.exp(clamp(e.deltaY*wheelGain,-.16,.16)))
+    }
     if(enabled('follow')&&state.following===true)track(true)
     if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
     if(enabled('speed')){
@@ -790,7 +803,7 @@ async function start() {
             // At 300× time a narrow field can cross the phone in less than
             // the confirmation delay. Keep its J2000 centre while zooming
             // without choosing a star. Dragging or changing views releases it.
-            if(holdField&&fov<=2&&!motion&&!trackingTarget&&!following){
+            if(holdField&&fov<=lensFov&&!motion&&!trackingTarget&&!following){
                 const dot=(axis:Direction)=>Math.cos((view.az-axis.az)*rad)*Math.cos(view.alt*rad)*Math.cos(axis.alt*rad)
                     +Math.sin(view.alt*rad)*Math.sin(axis.alt*rad)
                 const x=dot(frameAt(0,0)),y=dot(frameAt(90,0)),z=dot(frameAt(0,90))
@@ -833,12 +846,23 @@ async function start() {
             // Follow the gesture in log space, so equal finger ratios feel
             // alike at every scale. Do not accumulate overshoot at the stops.
             const dt=clamp(now-zoomTime,1,50)
+            const previous=fov
             const delta=Math.log(zoomTarget/fov)
             zoomTime=now
             if(reducedMotion.matches||Math.abs(delta)<.002){
                 fov=zoomTarget
                 zoomTarget=undefined
             }else fov*=Math.exp(clamp(delta*(1-Math.exp(-dt/56)),-.006*dt,.006*dt))
+            if(fov<previous&&holdField&&!motion&&!following&&!trackingTarget){
+                const point=lens.focus()
+                if(point){
+                    // Follow the same projected point as the field narrows.
+                    // Its screen offset contracts gently with each zoom step.
+                    const move=1-(fov/previous)**1.75
+                    view=landscape(view,previous,w,h,equidistant).ray(w/2+(point.x-w/2)*move,h/2+(point.y-h/2)*move)
+                    view.az=wrap(view.az)
+                }
+            }
             dirty=true
         }
         if(!dirty)return
@@ -979,8 +1003,8 @@ async function start() {
         const visibility=starVisibility(daylight,skyLight,colorful)
         faintSelectable=!!(cards&&details&&depth>6)
         opaqueGround=!!drawGround&&groundOpacity===1
-        const inspect=lensEnabled&&fov<(model.startFov??8)&&!motion&&!following
-        lens.begin(w,h,model?.maxDiameter??.42)
+        const inspect=lensEnabled&&fov<lensFov&&!motion&&!following&&!(aimingAtTarget&&selected&&planets.includes(selected))
+        lens.begin(w,h,model?.maxDiameter??.42,model?.growthGain)
         const countStar=inspect?(s:Star,x:number,y:number,margin=1)=>{
             if(!opaqueGround||directionFor(s).alt>=0)lens.add(s,x,y,margin)
         }:undefined
@@ -1006,11 +1030,11 @@ async function start() {
                 pen.globalAlpha*=Math.max(trace,starFade(s[3],limit,depth))
             }
             const r=radius(s[0])
+            const style=boost?starStyle(s[3],contrast,boost):baseStyle
             if(r){
                 const lightDirection=s[0]==='Moon'?moonLight(directions.get('Moon')!,sun,project):undefined
                 drawDisc(pen,p.x,p.y,r,lightDirection)
             }else if(canvasSky||boost>0){
-                const style=boost?starStyle(s[3],contrast,boost):baseStyle
                 const rgb=starColor(s[6],s[3],fov,colourGain)
                 // Reuse a GPU-backed halo sprite per spectral tint. The core
                 // stays a subpixel circle at the exact projected coordinates.
@@ -1029,7 +1053,7 @@ async function start() {
                 pen.fill()
                 pen.globalAlpha=opacity
             }
-            if(baseStyle&&countStar&&pen.globalAlpha>0)countStar(s,p.x,p.y,baseStyle.radius+.32*gain)
+            if(baseStyle&&style&&countStar&&pen.globalAlpha>0)countStar(s,p.x,p.y,style.radius+.32*gain)
             if(showNames&&(s[4]||s[5])&&s[3]<1.5){
                 pen.fillStyle=colorful&&daylight>.25?'#e2efff':'#82969b'
                 pen.font='12px sans-serif'
@@ -1060,10 +1084,20 @@ async function start() {
         for(const [id,box] of regions.boxes)
             if(details?.has(id)&&(!drawGround||groundOpacity<1||directionFor(targets.get(id)!).alt>=0))hits.set(id,[box])
         lens.finish(now,complete,reducedMotion.matches)
+        // Dim catalogue points can be subpixel. Keep the current point
+        // legible through confirmation without changing the core diameter.
+        const guide=lens.guide
+        if(guide&&guide.core<1.8){
+            const {x,y,star,core}=guide
+            const rgb=starColor(star[6],star[3],fov,colourGain)
+            pen.save()
+            pen.globalAlpha=clamp((lensFov-fov)/lensFov*2,0,1)*clamp(1.8-core,0,1)
+            pen.drawImage(haloFor(rgb),x-8,y-8,16,16)
+            pen.fillStyle='rgb('+rgb+')'
+            pen.beginPath();pen.arc(x,y,core,0,2*Math.PI);pen.fill()
+            pen.restore()
+        }
         if(lens.single){
-            // Stop narrowing the chart as soon as isolation is possible.
-            // A reverse gesture must always be able to reopen the field.
-            if(zoomTarget!==undefined&&zoomTarget<fov)zoomTarget=undefined
             lens.draw(pen,colourGain)
             if(lens.animating(now))dirty=true
         }

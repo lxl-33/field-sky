@@ -17,7 +17,7 @@ export type Config={
     glassOpacity:number,glassBlurPx:number,artOpacity:number,theme:{active:string,entries:Record<string,{name:string,manifest:string|null}>},
     view:{discScale?:number,projection?:"fixed"|"perspective",azimuth:number,altitude:number,fov:number,minFov:number,maxFov:number},observer:Site|null,
     brightness:Range,magnitude:Range&{contrast?:number},time:TimeOptions,tracking:{smoothingMs:number,deadbandDegrees:number},
-    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{startFov?:number,maxDiameter?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
+    features:Record<string,WeatherOptions&VerseOptions&DetailsOptions&{startFov?:number,maxDiameter?:number,growthGain?:number,pinchGain?:number,wheelGain?:number,searchById?:boolean,historyTurns?:number,description?:string,intensity?:number,promptOnStart?:boolean,trackOnTap?:boolean,defaultRate?:number,swipePxPerMs?:number,startPx?:number,jitterPx?:number,maxYawGain?:number,file?:string,volume?:number,initial?:boolean,stepMs?:number,maxDurationMs?:number,fadeMs?:number,starEmphasis?:number,lineOpacity?:number,dynamic?:boolean,keepGroundOnPan?:boolean,blackBelowHorizon?:boolean,fadeDegrees?:number,maxTransparency?:number,terrain?:Terrain}>,layout:Record<Slot,string[]>&{icons?:Icons,iconRow?:boolean,iconOrder?:string[],floating?:Placement[],edgeInsetPx?:number,toolsXPercent?:number,toolsYPercent?:number},presets:Record<string,Preset>
 }
 export const defaultAccent='#e4c592'
 export async function loadConfig():Promise<Config>{
@@ -34,9 +34,14 @@ export async function loadConfig():Promise<Config>{
         const old=c.features.starModel
         if(!old||'fitFov' in old)c.features.starModel={enabled:old?.enabled??true,startFov:8,maxDiameter:.42}
         guide.boundedZoom='双指和滚轮直接缩放。features.zoom.pinchGain 默认 0.5，指距翻倍时画面放大约 1.41 倍。wheelGain 默认 0.0008，限制单次滚轮幅度。圆面按 B−V 近似着色，大小只用于辨星。'
-        guide.singleStar='星图视场小于 features.starModel.startFov 后按整屏实际绘制的恒星计数，包含边缘星点。暗星表未就绪或同时看到多颗时不放大星点。只剩同一颗 180 毫秒后，继续放大才增大该星，直径上限为屏幕短边的 maxDiameter（默认 0.42）。缩小、移开或出现第二颗时恢复。视场不大于 2 度时显示计数并在手动缩放时保持天区，拖动可解除。view.minFov 是分开紧密星对的视场下限。'
     }
     if(c.features.starModel){
+        if(c.features.starModel.growthGain===undefined||!c.guide?.singleStar){
+            c.features.starModel.growthGain??=1.35
+            ;(c.guide??={}).singleStar='星图视场小于 features.starModel.startFov 后，手动放大跟住双指中点或滚轮附近的星。拖动可解除。整屏只剩同一颗星持续 180 毫秒后，继续放大才逐渐增大星点。边缘星也计数，暗星表未就绪时不放大。growthGain 控制星点增速（0.5–2，默认 1.35），默认指距翻倍时直径约变为 1.6 倍，上限为屏幕短边的 maxDiameter（默认 0.42）。缩小时先还原星点。视场不大于 2 度时显示计数。view.minFov 是分开紧密星对的视场下限。'
+        }
+        const growth=c.features.starModel.growthGain
+        if(!(Number.isFinite(growth)&&growth>=.5&&growth<=2))throw Error('features.starModel.growthGain')
         const start=c.features.starModel.startFov??=8
         const diameter=c.features.starModel.maxDiameter??=.42
         if(!(Number.isFinite(start)&&start>0&&Number.isFinite(diameter)&&diameter>=0&&diameter<=1))throw Error('features.starModel')
