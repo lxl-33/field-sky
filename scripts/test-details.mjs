@@ -57,3 +57,17 @@ for(const event of may.nearby){
 assert.equal(travel(new Date(2027,0,31)).departure.getMonth(),5)
 assert.equal(travel(new Date(2020,1,29)).nearby.length,0)
 console.log('Sirius light travel and historical dates passed')
+
+const shoulder=entries['HIP 27989']
+for(const query of ['参宿四','Betelgeuse','HIP 27989'])assert.equal(search(stars,query)[0][0],'HIP 27989')
+assert.equal(shoulder.related,'Ori')
+assert.deepEqual(shoulder.guide.ids,['HIP 27989','HIP 24436'])
+assert.ok(!shoulder.guide.closed&&!shoulder.lightMonths)
+for(const link of [shoulder.source,...shoulder.references])assert.equal(new URL(link).protocol,'https:')
+for(const lang of ['zh','en']){
+    const copy=shoulder[lang]
+    assert.equal(copy.facts.length,3)
+    assert.ok(copy.stories.length>=3&&copy.poem.quote)
+    for(const item of [...copy.stories,copy.poem])assert.ok(item.credit&&item.body.split('\n\n').length>=3)
+}
+console.log('Betelgeuse names, red and blue comparison, references and timeline policy passed')

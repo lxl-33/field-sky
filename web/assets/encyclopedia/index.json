@@ -36,6 +36,53 @@
       "sections": [["The sword","Look south of the belt for a short string of stars. In dark skies the Orion Nebula, M42, appears as a misty patch in the middle. Try binoculars."],["Two traditions","In Greek myth Orion was a hunter. In Chinese astronomy the belt and four surrounding stars form the seven principal stars of Shen."],["Find Sirius","Extend the belt to the southeast to find Sirius in Canis Major."]]
     }
   },
+  "HIP 27989": {
+    "accent": "#ffac82",
+    "guide": {"ids":["HIP 27989","HIP 24436"],"zh":"猎户座冷暖对照","en":"Orion’s colour contrast","fitFov":42,"searchable":true},
+    "related":"Ori",
+    "source":"https://science.nasa.gov/missions/hubble/what-is-betelgeuse-inside-the-strange-volatile-star/",
+    "references":[
+      "https://science.nasa.gov/missions/hubble/hubble-sees-red-supergiant-star-betelgeuse-slowly-recovering-after-blowing-its-top/",
+      "https://science.nasa.gov/solar-system/skywatching/night-sky-network/betelgeuse-and-the-crab-nebula/",
+      "https://ftp.theoi.com/Olympios/HephaistosFavour.html",
+      "https://zh.wikisource.org/zh-hans/晉書/卷011",
+      "https://zh.wikisource.org/zh-hans/蜀道難_(李白)"
+    ],
+    "zh":{
+      "subtitle":"Betelgeuse   ·   猎户座 α",
+      "highlights":["腰带三星","参宿四","参宿七"],
+      "intro":"找到猎户座的腰带三星，往东北看，肩头泛橙红光的就是参宿四。沿对角线望向另一头，蓝白的参宿七在猎人的脚边。",
+      "facts":[["星表视星等","0.42"],["类型","红超巨星"],["距离","数百光年"]],
+      "sections":[
+        ["哪颗星更亮？","等猎户座升高，先看两颗星的颜色，再记下哪颗更亮。隔几周回到同一地点，等它们升到相近的高度再比一次。参宿四的亮度会变，星图上的 0.42 等是星表参考值。"],
+        ["一颗星给自己遮了光","2019 年末，参宿四暗了下去。哈勃望远镜早些时候在紫外光中看到了向外运动的热物质。天文学家据此推断，喷出的物质冷却后形成尘埃，恰好挡住了一部分朝向地球的星光。"],
+        ["这束光走了多久","它的光要走几百年才能到达地球。不同测量给出的距离仍有差别，很难把今晚的星光对应到地球上的某一年。"]
+      ],
+      "stories":[
+        {"title":"猎人的肩上坐着谁","body":"希腊故事里，猎人俄里翁失明后被逐出希俄斯岛。他到了利姆诺斯岛，向锻造之神赫淮斯托斯求助。\n\n神让侍从刻达利翁给他带路。猎人把向导扛上肩头，向导指路，猎人迈步。他们一路向东，传说太阳神在那里让猎人重见光明。\n\n再看猎人的肩头，很容易想象那里坐着一位向导。古代故事讲的是猎人，并没有把向导指认为参宿四。","credit":"赫西俄德《天文》残篇 4，见《星变记》32 转述"},
+        {"title":"中国 · 同一颗星，左右两肩","body":"把腰带三星想成并排站立的三位将军。《晋书·天文志》接着为四周的亮星逐一安排了位置。\n\n执笔的人把东北那颗写作左肩，交给左将。换到希腊猎人的图像里，面向你的猎人却用自己的右肩托着这颗星。\n\n两种说法可以在同一片天空里相遇。看图时先找腰带的东北方，即使画面旋转，也能认出这颗橙红的星。","credit":"《晋书》卷十一《天文志上》· 参十星；NASA 哈勃望远镜"},
+        {"title":"英国 · 赫歇尔记下的变化","body":"1836 年，约翰·赫歇尔记录了参宿四的亮度变化。冬夜里一眼就能认出的猎人，肩头的光却有时强，有时弱。\n\n后来观测者积累了更长的记录。其中一段节律大约四百天，另有长达数年的起伏，偶尔还会出现超出惯常节律的变化。\n\n今晚可以给自己的记录留下一行。写下日期，再写参宿四与参宿七谁更亮。下一次抬头，就有了能对照的那一夜。","credit":"NASA《What Is Betelgeuse?》"}
+      ],
+      "poem":{"title":"伸手去摸星星的人","quote":"扪参历井仰胁息，以手抚膺坐长叹。","body":"李白写到青泥岭，先让行人走上一段弯路。山路绕着岩峰盘旋，才走百步，已转了许多道弯。\n\n接着，手伸向天上的参宿，仿佛又穿过了井宿。人仰着头，气都不敢大口喘。到下一句，那只手收了回来，按在自己的胸口。\n\n诗里的“参”指整片参宿。今晚从参宿四望回腰带三星，试着把这一片星空想成近在指掌之间，便能体会诗人笔下山路的高度。","credit":"唐 · 李白《蜀道难》"}
+    },
+    "en":{
+      "subtitle":"Alpha Orionis   ·   Orion",
+      "highlights":["belt","Betelgeuse","Rigel"],
+      "intro":"Northeast of the belt, orange Betelgeuse marks Orion’s shoulder. Look diagonally across to blue-white Rigel at his foot.",
+      "facts":[["Catalog mag.","0.42"],["Type","Red supergiant"],["Distance","Hundreds of ly"]],
+      "sections":[
+        ["Which looks brighter?","Wait until Orion is high. Compare the two colours, then note which star looks brighter. Try again a few weeks later at a similar altitude. Betelgeuse varies, so the chart uses a reference magnitude of 0.42."],
+        ["A veil of its own making","In late 2019 Betelgeuse faded. Earlier ultraviolet observations from Hubble had caught hot material moving outwards. Astronomers concluded that the ejecta cooled, forming dust that blocked some of the light travelling our way."],
+        ["Centuries in transit","The light arriving tonight left hundreds of years ago. Distance estimates still differ too much to tie its departure to a particular year on Earth."]
+      ],
+      "stories":[
+        {"title":"A passenger on the hunter’s shoulder","body":"In one Greek account, Orion was blinded and driven from Chios. On Lemnos he appealed to Hephaestus, god of the forge.\n\nHephaestus lent him a guide named Cedalion. Orion lifted the guide onto his shoulders. One pointed the way and the other walked, heading east until, the story goes, the Sun restored Orion’s sight.\n\nThe bright shoulder is a good place to picture that passenger. The ancient tale concerns the hunter and leaves the guide’s place among the stars unspecified.","credit":"Hesiod, Astronomy, fragment 4, preserved in Catasterisms 32"},
+        {"title":"China · Two shoulders for one star","body":"Imagine three generals standing in a row along the belt. The astronomical treatise in the Book of Jin assigns posts to the four lights around them.\n\nThe writers place the General of the Left on the northeastern shoulder. In the familiar Greek figure, the hunter faces us and the same star marks his right shoulder.\n\nFind the northeastern corner relative to the belt. Even when the chart turns, the orange light still occupies that corner.","credit":"Book of Jin, vol. 11, Treatise on Astronomy · NASA Hubble"},
+        {"title":"Britain · A change Herschel recorded","body":"In 1836 John Herschel documented changes in the light of Betelgeuse. The hunter was easy to recognise from one winter to the next, but the brightness of his shoulder varied.\n\nLonger records revealed a rhythm of about four hundred days and another spanning several years. Occasionally the star departs from both patterns.\n\nStart a record of your own with tonight’s date and the name of the brighter star, Betelgeuse or Rigel. Next time you look up, you will have a night to compare it with.","credit":"NASA, What Is Betelgeuse?"}
+      ],
+      "poem":{"title":"A hand reaches for the stars","quote":"I touch Shen, pass through the Well, look up and hold my breath. My hand comes to my chest as I sit and sigh.","body":"Li Bai takes his traveller up Qingni Ridge on a path that twists around the crags. A hundred steps bring turn after turn.\n\nNow a hand reaches up to the stars of Shen and passes through the Well. The traveller scarcely dares to breathe. A moment later that same hand comes back to rest against the chest.\n\nShen in this poem is a whole group of stars. Trace it from Betelgeuse back to the belt and imagine it within arm’s reach. That is how high the poet has taken us.","credit":"Li Bai, The Hard Road to Shu · Tang dynasty, free translation"}
+    }
+  },
   "HIP 32349": {
     "accent": "#86dcff",
     "lightMonths": 103,

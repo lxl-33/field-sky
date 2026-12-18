@@ -1,0 +1,58 @@
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const {desktop,connect}=require('./fieldsky-gpt.cjs')
+async function test(){
+    const {page,close}=await desktop(true)
+    try{
+        const errors=[]
+        page.on('pageerror',error=>errors.push(String(error)))
+        page.setDefaultTimeout(8000)
+        for(const lang of ['zh','en']){
+            const zh=lang==='zh'
+            const config=fs.readFileSync('web/assets/fieldsky.config.toml','utf8')
+                .replace('language = "auto"','language = "'+lang+'"')
+                .replace('durationMs = 1200','durationMs = 0')
+            await page.setViewportSize({width:zh?390:360,height:zh?844:740})
+            await page.route('**/fieldsky.config.toml',r=>r.fulfill({body:config}))
+            await page.reload()
+            const run=await connect(page)
+            await run('sky_city',{city:'成都'})
+            await run('sky_speed',{rate:0})
+            await run('sky_time',{localTime:'2026-12-19T00:15'})
+            await run('sky_adjust',{setting:'brightness',value:0})
+            await run('sky_view',{azimuth:180,altitude:45,fov:42})
+            const sheet=page.locator('#object-details')
+            await run('sky_panel',{panel:'search'})
+            await page.fill('#query',zh?'参宿四':'Betelgeuse')
+            await page.press('#query','Enter')
+            await sheet.waitFor()
+            assert.equal(await sheet.locator('h2').textContent(),zh?'参宿四':'Betelgeuse')
+            await sheet.locator('.guide-toggle').click()
+            assert.equal(await sheet.locator('.guide-toggle').getAttribute('aria-pressed'),'true')
+            await page.waitForFunction(()=>document.querySelector('.guide-toggle+small').hidden)
+            assert.ok(await sheet.locator('.reading').evaluate(el=>el.scrollHeight<=el.clientHeight+1))
+            assert.equal(await sheet.locator('.portrait').evaluate(el=>getComputedStyle(el,'::after').backgroundColor),'rgb(255, 172, 130)')
+            await page.screenshot({path:'build/betelgeuse-'+lang+'.png'})
+            await sheet.locator('footer button').last().click()
+            const chapters=sheet.locator('.chapters button')
+            assert.equal(await chapters.count(),4)
+            for(const i of [1,2,3,0]){
+                await chapters.nth(i).click()
+                const content=sheet.locator('.reading')
+                if(i)assert.ok((await sheet.locator('.story-panel cite').count())>=1)
+                if(i===3)assert.match(await sheet.locator('blockquote').textContent(),zh?/扪参/:/Shen/)
+                assert.ok(await content.evaluate(n=>n.scrollWidth<=n.clientWidth+1))
+                await content.evaluate(n=>n.scrollTop=n.scrollHeight)
+                if(i===2)assert.ok(await content.evaluate(n=>n.scrollTop>0))
+            }
+            await run('sky_night',{on:true})
+            await sheet.locator('.related button').first().click()
+            assert.equal(await sheet.locator('h2').textContent(),zh?'猎户座':'Orion')
+            assert.equal((await run('sky_state',{})).state.night,true)
+            await page.unroute('**/fieldsky.config.toml')
+        }
+        assert.deepEqual(errors,[])
+        console.log('Betelgeuse in Chinese and English: search, guide, chapters, scrolling, night mode and Orion link passed')
+    }finally{await close()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

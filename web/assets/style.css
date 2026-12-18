@@ -298,9 +298,10 @@ input[type=search]:focus{outline:none;border-color:color-mix(in srgb,var(--accen
 #object-details small{font-size:13px;color:#b2c6d6;white-space:pre-wrap}
 #object-details .dismiss{position:absolute;right:-10px;top:24px;font:25px/1 sans-serif;width:44px;padding:0;color:#bacbd5}
 .portrait{float:right;width:88px;height:66px;margin:-5px 0 0;background:radial-gradient(closest-side,#c9984522,transparent)}
+#object-details.stellar[data-level="1"]{max-height:max(53dvh,min(470px,70dvh))}
 #object-details.basic-star h2{overflow-wrap:anywhere;font-size:21px;font-variant-numeric:tabular-nums}
-#object-details.basic-star .portrait:empty{width:62px;background:radial-gradient(circle,#fff 1px,var(--guide-color) 3px,color-mix(in srgb,var(--guide-color) 35%,transparent) 7px,transparent 33px)}
-#object-details.basic-star .portrait:empty:after{background:var(--guide-color)}
+#object-details.stellar .portrait:empty{width:62px;background:radial-gradient(circle,#fff 1px,var(--guide-color) 3px,color-mix(in srgb,var(--guide-color) 35%,transparent) 7px,transparent 33px)}
+#object-details.stellar .portrait:empty:after{background:var(--guide-color)}
 #object-details.basic-star small{overflow-wrap:anywhere}
 #object-details.basic-star .facts strong{overflow-wrap:anywhere}
 .portrait img{width:100%;height:100%;object-fit:contain;transform:scale(1.33);pointer-events:none}
