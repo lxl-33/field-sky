@@ -32,7 +32,7 @@ const pen = overlay.getContext('2d');
 const field = (id) => el(id);
 const report = (text) => el('status').textContent = text;
 async function start() {
-    var _a, _b, _c;
+    var _a, _b;
     const config = await loadConfig();
     const enabled = (id) => config.features[id]?.enabled === true;
     const galaxy = enabled('milkyWay') ? galaxyLayer() : null;
@@ -580,7 +580,7 @@ async function start() {
     }
     document.addEventListener('pointerdown', closeMenu);
     document.addEventListener('keydown', closeMenu);
-    configureMenuIcons(menus, (_c = config.layout).icons ?? (_c.icons = {}), enabled('menuDrag'), flushState);
+    configureMenuIcons(menus, config.layout, enabled('menuDrag'), flushState);
     let lastSnapshot = '';
     el('verse-apply').addEventListener('click', flushState);
     function flushState() {
@@ -592,7 +592,7 @@ async function start() {
             selected: selected?.[0] ?? '', query: field('query').value,
             ...(hasSite ? { observer: site } : {}),
             ...Object.fromEntries(panels.map(([, id]) => [id, !el(id).hidden])) };
-        const signature = JSON.stringify([snapshot, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, ground?.terrain, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
+        const signature = JSON.stringify([snapshot, config.interface, config.theme.active, config.artOpacity, config.glassOpacity, config.glassBlurPx, config.layout.icons, config.layout.iconRow, config.layout.iconOrder, ground?.terrain, verse.styles, state.lastVerse, state.verseSeen, state.verseRecent]);
         if (signature === lastSnapshot)
             return;
         if (config.rememberPreferences)

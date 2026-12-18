@@ -36,10 +36,12 @@ export function skyActions(c) {
         const changed = Object.values(home).filter(id => node(id).hasAttribute('data-ai-hidden'));
         for (const id of changed)
             node(id).removeAttribute('data-ai-hidden');
+        if (changed.length)
+            document.querySelector('main').dispatchEvent(new Event('skyDock'));
         return changed.length > 0;
     }
     function appearance() {
-        return { city: cityName(), theme: config.theme.active, themes: Object.keys(config.theme.entries), artOpacity: config.artOpacity,
+        return { iconRow: config.layout.iconRow !== false, city: cityName(), theme: config.theme.active, themes: Object.keys(config.theme.entries), artOpacity: config.artOpacity,
             hiddenControls: Object.entries(home).filter(([, id]) => node(id).hasAttribute('data-ai-hidden')).map(([key]) => key),
             accent: config.interface?.accent, opacity: config.glassOpacity, blur: config.glassBlurPx,
             brightness: Number(node('brightness').value), magnitude: Number(node('magnitude').value),
@@ -102,8 +104,13 @@ export function skyActions(c) {
                     if (a.icon === 'all' || key === a.icon)
                         node(id).toggleAttribute('data-ai-hidden', args.show === false);
                 }
+                document.querySelector('main').dispatchEvent(new Event('skyDock'));
                 return appearance();
             }
+            case 'sky_dock':
+                if ((config.layout.iconRow !== false) !== args.on)
+                    node('dock-toggle').click();
+                return appearance();
             case 'sky_theme':
                 if (!enabled('art'))
                     return disabled('art');
@@ -171,6 +178,8 @@ export function skyActions(c) {
                 const el = node(key === 'aiChat' ? 'ai-chat' : ['tools', 'graphics'].includes(key) ? key + '-menu' : key);
                 if (!icon || el.hidden)
                     return disabled(key);
+                if (config.layout.iconRow !== false)
+                    node('dock-toggle').click();
                 const previous = { ...icon }, before = el.style.cssText;
                 icon.xPercent = Number(a.x);
                 icon.yPercent = Number(a.y);

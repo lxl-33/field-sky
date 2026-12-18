@@ -1,27 +1,29 @@
+import {homeDock,iconKey} from './dock.js'
+import type {Config} from './config.js'
 import {clamp} from './sky.js'
 
-import type {Icons} from './preferences.js'
-
-export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,draggable:boolean,save:()=>void){
+export function configureMenuIcons(menus:HTMLDetailsElement[],settings:Config['layout'],draggable:boolean,save:()=>void){
+    const icons=settings.icons??={}
     const bounds=document.createElement('div')
     bounds.className='menu-drag-bounds'
     menus[0].parentElement!.append(bounds)
     const shortcuts=Array.from(document.querySelectorAll<HTMLButtonElement>('button.shortcut'))
-    for(const menu of [...menus,...shortcuts]){
+    const items=[...menus,...shortcuts]
+    const dock=homeDock(items,settings,bounds,save)
+    for(const menu of items){
         const handle=menu.querySelector('summary')??menu
         const panel=menu.querySelector<HTMLElement>('.menu-frame')
-        const id=menu.id==='ai-chat'?'aiChat':menu.id.replace(/-menu$/,'') as keyof Icons
+        const id=iconKey(menu)
         const icon=icons[id]??={visible:true}
         icon.bottomOffsetPx??={tools:52,graphics:0,follow:104,search:156,speed:208,aiChat:72}[id]
-        if(typeof icon.bottomOffsetPx==='number'&&Number.isFinite(icon.bottomOffsetPx)&&!menu.style.top)
-            menu.style.setProperty('--icon-offset',icon.bottomOffsetPx+'px')
         let drag:{id:number,x:number,y:number,left:number,top:number,moved:boolean}|undefined
         let suppressClick=false
         function layout(){
             if(menu.hidden)return
+            if(Number.isFinite(icon.bottomOffsetPx))menu.style.setProperty('--icon-offset',icon.bottomOffsetPx+'px')
             const area=bounds.getBoundingClientRect()
             const {xPercent,yPercent}=icon
-            if(typeof xPercent==='number'&&Number.isFinite(xPercent)&&typeof yPercent==='number'&&Number.isFinite(yPercent)){
+            if(!dock.row()&&typeof xPercent==='number'&&Number.isFinite(xPercent)&&typeof yPercent==='number'&&Number.isFinite(yPercent)){
                 menu.style.left=area.left-bounds.parentElement!.getBoundingClientRect().left+clamp(xPercent,0,100)/100*Math.max(0,area.width-handle.offsetWidth)+'px'
                 menu.style.top=area.top-bounds.parentElement!.getBoundingClientRect().top+clamp(yPercent,0,100)/100*Math.max(0,area.height-handle.offsetHeight)+'px'
                 menu.style.bottom='auto'
@@ -37,7 +39,7 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,dragga
             panel.style.maxHeight=Math.max(0,Math.max(above,below)-4)+'px'
         }
         menu.addEventListener('skyLayout',layout)
-        new ResizeObserver(layout).observe(bounds)
+
         layout()
         if(!draggable)continue
         handle.classList.add('draggable-menu-handle')
@@ -53,6 +55,7 @@ export function configureMenuIcons(menus:HTMLDetailsElement[],icons:Icons,dragga
             const dx=event.clientX-drag.x,dy=event.clientY-drag.y
             if(!drag.moved&&Math.hypot(dx,dy)<6)return
             drag.moved=true
+            if(dock.row()){dock.reorder(menu,event.clientX);return}
             const area=bounds.getBoundingClientRect()
             icon.xPercent=100*clamp((drag.left+dx-area.left)/Math.max(1,area.width-handle.offsetWidth),0,1)
             icon.yPercent=100*clamp((drag.top+dy-area.top)/Math.max(1,area.height-handle.offsetHeight),0,1)
