@@ -1,6 +1,7 @@
 import {setupChat} from './chat.js'
 import {sitePicker} from './site-picker.js'
 import {skyActions} from './sky-actions.js'
+import {isStellar,starModel} from './star-model.js'
 import {starCards} from './star-cards.js'
 import {traditionalNames} from './star-names.js'
 import {starFade,zoomLimit,zoomStars} from './zoom-stars.js'
@@ -490,11 +491,16 @@ async function start() {
             const id=regions.at(frameAt(s[1],s[2]),frameAt)
             return regions.labels.find(l=>l.id===id)?.name??''
         },()=>hasSite?site:null,locale.tag.startsWith('zh'),detailOptions.parameters??'sky/physics.bin'):undefined
+    const model=enabled('starModel')?starModel(locale.tag.startsWith('zh')):undefined
+    function showModel(id:string){
+        const star=targets.get(id)
+        if(star)model?.(star,title(star),actions.visible('colorStars')?clamp(config.features.colorStars.intensity??.9,0,1):0)
+    }
     const details=enabled('objectDetails')&&(detailOptions.catalog||cards)
         ?await objectDetails(detailOptions,locale.tag.startsWith('zh'),id=>title(targets.get(id)!),id=>{
             if(details?.current===id)centerOn(targets.get(id)!)
             else selectTarget(targets.get(id)!,true)
-        },()=>{dirty=true},cards).catch(error=>{console.warn(error);return null}):null
+        },()=>{dirty=true},cards,model?showModel:undefined).catch(error=>{console.warn(error);return null}):null
     let faintSelectable=false,opaqueGround=false
     const hits=new Map<string,LabelBox[]>()
     function selectTarget(s:Star,open:boolean){
@@ -549,8 +555,19 @@ async function start() {
     let tap:{x:number,y:number}|undefined
     let anchor:{x:number,y:number}|undefined
     let panning=false
+    let pinchAtLimit=false
+    function zoomSky(next:number,atLimit:boolean){
+        if(atLimit&&next<fov&&model&&selected&&isStellar(selected[0])){
+            const w=sky.clientWidth,h=sky.clientHeight
+            const p=screenProject(view,0,fov,w,h,equidistant)(directionFor(selected))
+            if(p.depth>0&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)showModel(selected[0])
+        }
+        fov=clamp(next,config.view.minFov,config.view.maxFov)
+        dirty=true
+    }
     function startGesture(e:PointerEvent){
-        (e.currentTarget as Element).setPointerCapture(e.pointerId)
+        pinchAtLimit=fov===config.view.minFov
+        ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
         const point={x:e.clientX,y:e.clientY}
         tap=!pointers.size&&e.button===0?point:undefined
         pointers.set(e.pointerId,point)
@@ -587,7 +604,7 @@ async function start() {
         if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap=undefined
         const before=pointers.size===2?distance():0
         pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
-        if(before>0&&enabled('zoom'))fov=clamp(fov*before/Math.max(1,distance()),config.view.minFov,config.view.maxFov)
+        if(before>0&&enabled('zoom'))zoomSky(fov*before/Math.max(1,distance()),pinchAtLimit)
         else if(pointers.size===1&&anchor&&enabled('pan')){
             // Keep raw pointers for pinch. Move the pan anchor only outside the jitter band.
             let dx=e.clientX-anchor.x,dy=e.clientY-anchor.y
@@ -645,7 +662,7 @@ async function start() {
             dismiss=false
         }
     }
-    sky.onwheel=e=>{if(!enabled('zoom'))return;e.preventDefault();fov=clamp(fov*Math.exp(e.deltaY*.002),config.view.minFov,config.view.maxFov);dirty=true}
+    sky.onwheel=e=>{if(!enabled('zoom'))return;e.preventDefault();zoomSky(fov*Math.exp(e.deltaY*.002),fov===config.view.minFov)}
     if(enabled('follow')&&state.following===true)track(true)
     if(enabled('time'))clock.setOffset(number('offsetMinutes',0))
     if(enabled('speed')){

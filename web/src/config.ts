@@ -25,6 +25,10 @@ export async function loadConfig():Promise<Config>{
     const stored=!window.FieldSky&&localStorage.getItem('fieldsky.config.source')===defaults?localStorage.getItem('fieldsky.config.toml'):null
     if(!window.FieldSky&&!stored){localStorage.removeItem('fieldsky.config.toml');localStorage.setItem('fieldsky.config.source',defaults)}
     const c=parse(stored??defaults) as unknown as Config
+    if(!c.guide?.starModel&&!c.features.starModel){
+        c.features.starModel={enabled:true}
+        ;(c.guide??={}).starModel='features.starModel 开启恒星卡的 3D 模型。选中视野内恒星并将星图放到上限后，再张开双指或向上滚轮也可进入。拖动旋转，双指缩放，点倍率复位。颜色沿用 colorStars 和 B−V，缺测显示中性白。模型尺寸、表面和连续放大的纹理均为示意。'
+    }
     // Older Android installations keep the bundled 8° stop in the saved TOML.
     if(!c.guide?.deepZoom){
         if(c.view.minFov===8)c.view.minFov=.25
