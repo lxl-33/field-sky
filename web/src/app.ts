@@ -304,7 +304,8 @@ async function start() {
     const picker=speedPicker(clock,msg)
     bindEditor('speed',el<HTMLDialogElement>('speed-editor'),'speed-custom',picker.prepare)
     bindEditor('search',searchEditor,'query')
-    if(enabled('aiChat')&&enabled('skyTools')&&bridge?.supportsChat?.()){
+    const chatAvailable=enabled('aiChat')&&enabled('skyTools')&&bridge?.supportsChat?.()
+    if(chatAvailable){
         bindEditor('ai-chat',el<HTMLDialogElement>('chat-editor'),'chat-input')
         setupChat(msg,config.features.aiChat.historyTurns)
     }
@@ -563,6 +564,11 @@ async function start() {
     const jitterPx=setting(pan?.jitterPx,1.5,0,4)
     const maxYawGain=setting(pan?.maxYawGain,2,1,5)
     let tap:{x:number,y:number}|undefined
+    let pendingTap:{x:number,y:number,timer:number}|undefined
+    function cancelTap(){
+        if(pendingTap)window.clearTimeout(pendingTap.timer)
+        pendingTap=undefined
+    }
     let anchor:{x:number,y:number}|undefined
     let panning=false
     const pinchGain=setting(config.features.zoom?.pinchGain,.5,.1,1)
@@ -587,6 +593,7 @@ async function start() {
         (e.currentTarget as Element).setPointerCapture(e.pointerId)
         const point={x:e.clientX,y:e.clientY}
         tap=!pointers.size&&e.button===0?point:undefined
+        if(!tap)cancelTap()
         pointers.set(e.pointerId,point)
         if(lensEnabled&&pointers.size===2){
             const [a,b]=pointers.values()
@@ -598,23 +605,41 @@ async function start() {
     sky.onpointerup=e=>{
         if(!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)return
         tap=undefined
+        const x=e.clientX,y=e.clientY
+        if(!chatAvailable){
+            selectAt(x,y)
+            return
+        }
+        const previous=pendingTap
+        cancelTap()
+        if(previous&&Math.hypot(x-previous.x,y-previous.y)<=32){
+            el('ai-chat').click()
+            return
+        }
+        if(previous)selectAt(previous.x,previous.y)
+        pendingTap={x,y,timer:window.setTimeout(()=>{
+            pendingTap=undefined
+            selectAt(x,y)
+        },300)}
+    }
+    function selectAt(x:number,y:number){
         if(actions.restoreHome())return
         // Choose the closest point, independently of catalogue draw order.
         let nearest:Star|undefined,label:Star|undefined,best=15
         for(const [id,boxes] of hits){
             const star=targets.get(id)!
             for(const b of boxes){
-                const dx=Math.abs(e.clientX-b.x),dy=Math.abs(e.clientY-b.y)
+                const dx=Math.abs(x-b.x),dy=Math.abs(y-b.y)
                 if(b===boxes[0]&&!patterns.includes(star)){
                     const distance=Math.hypot(dx,dy)
                     if(distance<best){best=distance;nearest=star}
                 }else if(dx<=b.width/2+5&&dy<=12)label=star
             }
         }
-        const dim=faintSelectable?faint?.pick(e.clientX,e.clientY,Math.min(best,10),
+        const dim=faintSelectable?faint?.pick(x,y,Math.min(best,10),
             s=>!opaqueGround||frameAt(s[1],s[2]).alt>=0):undefined
         if(dim)nearest=targets.get(dim[0])??dim
-        const magnified=cards&&details?lens.hit(e.clientX,e.clientY):undefined
+        const magnified=cards&&details?lens.hit(x,y):undefined
         const target=magnified??(dim||best<=5?nearest:label??nearest)
         if(target){
             if(!targets.has(target[0]))targets.set(target[0],target)
@@ -623,7 +648,10 @@ async function start() {
     }
     function moveGesture(e:PointerEvent){
         if(!pointers.has(e.pointerId))return
-        if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap=undefined
+        if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8){
+            tap=undefined
+            cancelTap()
+        }
         const before=pointers.size===2?distance():0
         pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
         if(before>0&&enabled('zoom'))zoomSky((Math.max(24,before)/Math.max(24,distance()))**pinchGain)
@@ -723,6 +751,17 @@ async function start() {
         }else if(current.contains(event.target as Node))return
         current.open=false
     }
+    function pauseForInteraction(event:Event){
+        const target=event.target
+        if(target!==sky||event.type==='wheel')cancelTap()
+        if(enabled('speed')&&target instanceof Element&&
+            !target.closest('#speed, #speed-editor, #time-panel, #time-toggle'))clock.setRate(0)
+    }
+    document.addEventListener('pointerdown',pauseForInteraction,true)
+    document.addEventListener('wheel',pauseForInteraction,{capture:true,passive:true})
+    document.addEventListener('click',event=>{
+        if(event.detail===0)pauseForInteraction(event)
+    },true)
     document.addEventListener('pointerdown',closeMenu)
     document.addEventListener('keydown',closeMenu)
     configureMenuIcons(menus,config.layout,enabled('menuDrag'),flushState)
